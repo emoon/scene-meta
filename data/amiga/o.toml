@@ -1011,8 +1011,9 @@ source = "script"
 [demozoo.234247]
 title = "Ooh! It's Obscene V"
 group = "Anarchy"
-source = "script"
+source = "ai"
 disks = ["Anarchy-Obscene05A.adf", "Anarchy-Obscene05B.adf"]
+events = [{ at = 12.0, key = "lmb" }]
 note = "the sweep only reached disk 1 of 2"
 
 [demozoo.210713]
@@ -1537,8 +1538,9 @@ run = "worst"
 title = "Out of Style III"
 group = "The SandS / Storm Studios"
 source = "ai"
-result = "unknown"
-note = "rundemo remains at Please wait, loading... through the 60s a1200_060_ks31 probe."
+machine = "a1200_060_ks31"
+boot = "hd"
+run = "rundemo"
 
 [demozoo.233630]
 title = "Out of Swapping"

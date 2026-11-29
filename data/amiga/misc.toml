@@ -58,7 +58,8 @@ run = ".plong.exe"
 [demozoo.87231]
 title = "@party Party demo"
 group = "Syntax Party Crew"
-source = "script"
+source = "ai"
+disks = ["AT500.adf"]
 
 [demozoo.25676]
 title = "[choke]"

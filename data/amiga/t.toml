@@ -5376,8 +5376,9 @@ run = "MWI-Thud_remix.decrunched"
 [demozoo.18862]
 title = "Thug Life"
 group = "Essence"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
+run = "THUG_LIF.EXE"
 
 [demozoo.364423]
 title = "Thulindata 3"

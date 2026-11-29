@@ -2181,7 +2181,9 @@ note = "asks for disk 1 again 7 s after disk 2 loaded, which no swap can say: th
 [demozoo.2183]
 title = "Megademo"
 group = "Cryptoburners"
-source = "script"
+source = "ai"
+machine = "a500_ks12"
+ending = "interactive"
 
 [demozoo.5206]
 title = "Megademo"

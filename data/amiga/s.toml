@@ -8029,8 +8029,9 @@ source = "script"
 [demozoo.31915]
 title = "Strange Days"
 group = "Venture"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
+run = "demo.exe"
 
 [demozoo.221439]
 title = "Strange Demo"
@@ -8977,8 +8978,9 @@ source = "script"
 [demozoo.165994]
 title = "Super Mega Kewl 4k Intro"
 group = "Digger"
-source = "script"
+source = "ai"
 machine = "a1200"
+run = "4kb-020.exe"
 
 [demozoo.156349]
 title = "Super Pimpero"
@@ -9761,10 +9763,11 @@ machine = "a1200_fast"
 [demozoo.7534]
 title = "Switchback"
 group = "Rebels"
-source = "script"
+source = "ai"
 machine = "a1200"
-disks = ["dd-rbs1.dms", "dd-rbs2.dms"]
-events = [{ at = 280.2, disk = 2 }]
+boot = "hd"
+run = "SB.Exe"
+assign = { REBELS = "DEMO:" }
 
 [demozoo.231736]
 title = "Switchblade's Balls"

@@ -957,7 +957,8 @@ source = "script"
 [demozoo.199697]
 title = "Batman is a Motherfucker"
 group = "Arise"
-source = "script"
+source = "ai"
+events = [{ at = 12.0, key = "lmb" }]
 
 [demozoo.316180]
 title = "Batman Rises"

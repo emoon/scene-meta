@@ -5330,7 +5330,8 @@ machine = "a500_1mb"
 [demozoo.211404]
 title = "Frustration"
 group = "Vamps"
-source = "script"
+source = "ai"
+run = "Vamps-frustration"
 
 [demozoo.318225]
 title = "Frustro"

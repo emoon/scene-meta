@@ -1852,7 +1852,8 @@ source = "script"
 [demozoo.160452]
 title = "Everyway"
 group = "H0ffman"
-source = "script"
+source = "ai"
+disks = ["Hoffman-Everyway-A500.adf"]
 
 [demozoo.18450]
 title = "Everywhere"

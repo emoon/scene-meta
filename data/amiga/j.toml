@@ -1004,8 +1004,9 @@ machine = "a1200"
 title = "Juletro 1994"
 group = "Vanity"
 source = "ai"
-result = "unknown"
-note = "A1200 KS3.1 asks for a December day (01–24) at the CLI. The player has no numeric key events."
+machine = "a1200_ks31"
+boot = "hd"
+events = [{ at = 25.0, key = "1" }, { at = 25.2, key = "2" }, { at = 25.4, key = "return" }]
 
 [demozoo.216664]
 title = "Julpiltens Stora Och Lilla Scroll"

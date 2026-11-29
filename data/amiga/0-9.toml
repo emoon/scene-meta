@@ -2201,7 +2201,8 @@ machine = "a1200"
 [demozoo.1924]
 title = "7th Sense"
 group = "End of Century 1999"
-source = "script"
+source = "ai"
+events = [{ at = 18.0, key = "rmb" }]
 
 [demozoo.257776]
 title = "8 Channel Soundtracker Intro"

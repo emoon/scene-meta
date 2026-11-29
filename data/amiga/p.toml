@@ -678,7 +678,8 @@ run = "tlu-pdn.exe"
 [demozoo.296084]
 title = "Parental Interference"
 group = "Software of Sweden"
-source = "script"
+source = "ai"
+disks = ["SOS_ParInterf.adf"]
 
 [demozoo.250556]
 title = "Paris Copenhagen Oslo"

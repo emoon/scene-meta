@@ -309,8 +309,9 @@ source = "script"
 [demozoo.174681]
 title = "Idi Ami(n)ga"
 group = "Boozoholics"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
+run = "IdiAmiga.exe"
 
 [demozoo.19405]
 title = "Idoru"
@@ -390,8 +391,9 @@ source = "script"
 [demozoo.27135]
 title = "Ilex"
 group = "Mystic"
-source = "script"
+source = "ai"
 machine = "a1200"
+disks = ["Mystic-Ilex.adf"]
 
 [demozoo.104956]
 title = "Ill"

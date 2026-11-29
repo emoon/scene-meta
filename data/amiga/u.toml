@@ -22,8 +22,10 @@ source = "script"
 [demozoo.94349]
 title = "Ubehageligt Død Tetris"
 group = "Blueberry"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
+result = "unknown"
+note = "Release executable missing from the mirrored competition pack."
 
 [demozoo.242713]
 title = "Ubq"

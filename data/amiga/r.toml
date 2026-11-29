@@ -2434,8 +2434,11 @@ source = "script"
 [demozoo.361828]
 title = "RGB and Focus"
 group = "Joel Hagen"
-source = "script"
-result = "unknown"
+source = "ai"
+machine = "a500_2mb_chip"
+boot = "floppy"
+events = [{ at = 22.0, key = "1" }, { at = 22.3, key = "return" }]
+run = "film"
 
 [demozoo.210960]
 title = "RGB Bump"
@@ -2960,10 +2963,11 @@ run = "40k.axis.rootcanal"
 [demozoo.169901]
 title = "ROOTro"
 group = "DTS"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
 disks = ["rootro-disk_1.dms", "rootro-disk_2.dms"]
-events = [{ at = 264.7, disk = 2 }]
+end = 254.0
+ending = "exit"
 
 [demozoo.6954]
 title = "Roots"
@@ -3448,9 +3452,9 @@ machine = "a1200"
 [demozoo.39804]
 title = "Rycerze okraglego stolca"
 group = "Odbyt"
-source = "script"
+source = "ai"
 machine = "a1200"
-run = "ODB-ROS.005"
+run = "odb-ry~1/rycerze.exe"
 
 [demozoo.325757]
 title = "Rydzyk Skurwysynu"

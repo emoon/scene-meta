@@ -926,7 +926,8 @@ source = "script"
 [demozoo.2157]
 title = "Death And Drek"
 group = "Quackers / Academy"
-source = "script"
+source = "ai"
+events = [{ at = 30.0, key = "lmb" }]
 
 [demozoo.300930]
 title = "Death Dance"
