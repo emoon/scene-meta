@@ -2,40 +2,59 @@
 title = "V.O.I.D"
 group = "Quadriga"
 source = "script"
+end = 298.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.242714]
 title = "Va?"
 group = "Elefantklubben"
 source = "script"
+area = [320, 256]
 
 [demozoo.236533]
 title = "Vaaleansininen huivi"
 group = "Carillon"
 source = "script"
 events = [{ at = 30.0, key = "lmb" }]
+end = 210.0
+ending = "exit"
+area = [640, 256]
 
 [demozoo.342445]
 title = "VAAU"
 group = "Numpties"
 source = "script"
 machine = "a1200_030"
+end = 198.6
+ending = "exit"
+area = [342, 256]
 
 [demozoo.70702]
 title = "Vabank"
 group = "High Quality"
 source = "script"
 machine = "a1200"
+end = 182.2
+ending = "loop"
+area = [320, 258]
 
 [demozoo.252357]
 title = "Vacation"
 group = "Oblivion"
 source = "script"
+end = 167.8
+ending = "still"
+area = [704, 281]
 
 [demozoo.252953]
 title = "Vacation 2"
 group = "Passion"
 source = "script"
 machine = "a1200_fast"
+end = 293.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.178668]
 title = "Vach"
@@ -43,58 +62,85 @@ group = "Deathless"
 source = "script"
 machine = "a1200_fast"
 run = "vach.exe"
+end = 183.3
+ending = "still"
+area = [640, 261]
 
 [demozoo.156633]
 title = "Vactro 2"
 group = "Angels"
 source = "script"
+end = 740.0
+ending = "loop"
+area = [704, 285]
 
 [demozoo.32006]
 title = "Vacuum"
 group = "Amacon"
 source = "script"
 machine = "a1200"
+area = [656, 256]
 
 [demozoo.119623]
 title = "Vade Intro"
 group = "New Generation Crew"
 source = "script"
+end = 646.1
+ending = "loop"
+area = [640, 280]
 
 [demozoo.224698]
 title = "Vafflus"
 group = "Warfare"
 source = "script"
+end = 487.3
+ending = "loop"
+area = [352, 254]
 
 [demozoo.223392]
 title = "Vagabond"
 group = "Simplex Inc."
 source = "script"
+end = 299.2
+ending = "loop"
+area = [336, 209]
 
 [demozoo.224988]
 title = "Vagina - Joke Intro"
 group = "Vitun Elitet"
 source = "script"
 machine = "a1200"
+end = 128.3
+ending = "exit"
+area = [320, 255]
 
 [demozoo.22472]
 title = "Vaginal Massacre"
 group = "U.D.O."
 source = "script"
+area = [928, 288]
 
 [demozoo.37744]
 title = "vaihda"
 group = "Jumalauta"
 source = "script"
+area = [320, 255]
 
 [demozoo.195017]
 title = "Valaistus"
 group = "Zigag / Destiny"
 source = "script"
+end = 370.8
+ending = "loop"
+area = [320, 268]
 
 [demozoo.195606]
 title = "Valentines Day"
 group = "Maniacs"
 source = "script"
+end = 86.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.8261]
 title = "Valhalla"
@@ -102,69 +148,98 @@ group = "Loonies"
 source = "script"
 machine = "a1200_fast"
 run = "Valhalla.nofpu"
+end = 525.0
+ending = "loop"
+area = [320, 200]
 
 [demozoo.233662]
 title = "Valis"
 group = "Applause"
 source = "script"
 machine = "a1200"
+area = [672, 261]
 
 [demozoo.168114]
 title = "Vallejo Amplifier"
 group = "The Electronic Knights"
 source = "script"
+area = [256, 224]
 
 [demozoo.244286]
 title = "Valløby"
 group = "Fnuque"
 source = "script"
 machine = "a1200_fast"
+end = 159.9
+ending = "loop"
+area = [640, 512]
 
 [demozoo.246765]
 title = "Vamptro"
 group = "Interactive"
 source = "script"
+end = 775.9
+ending = "loop"
+area = [640, 256]
 
 [demozoo.228149]
 title = "Van It"
 group = "HJK"
 source = "script"
+area = [320, 260]
 
 [demozoo.255477]
 title = "Vaporization (of the Sushieating Species)"
 group = "Ram Jam"
 source = "script"
+end = 851.8
+ending = "loop"
+area = [320, 260]
 
 [demozoo.177748]
 title = "Varathron"
 group = "Suspect"
 source = "script"
+end = 421.6
+ending = "still"
+area = [722, 556]
 
 [demozoo.195516]
 title = "Varathron"
 group = "Kane"
 source = "script"
+end = 421.6
+ending = "still"
+area = [722, 556]
 
 [demozoo.295014]
 title = "VarezMUI 2.0"
 group = "Resistance"
 source = "script"
 machine = "a1200_fast"
+area = [640, 256]
 
 [demozoo.32737]
 title = "Vart är mitt F.O.L."
 group = "G'Force"
 source = "script"
+area = [352, 256]
 
 [demozoo.306146]
 title = "Vartin Intro"
 group = "Stream"
 source = "script"
+end = 441.8
+ending = "loop"
+area = [320, 197]
 
 [demozoo.100516]
 title = "Vatten"
 group = "Five Finger Punch"
 source = "script"
+end = 218.0
+ending = "exit"
+area = [688, 288]
 
 [demozoo.4909]
 title = "Vauxhall"
@@ -176,475 +251,629 @@ result = "unknown"
 title = "VecBalls"
 group = "The Timecircle"
 source = "script"
+end = 422.5
+ending = "loop"
+area = [352, 240]
 
 [demozoo.215943]
 title = "Veccies"
 group = "Goonies 2041"
 source = "script"
+end = 864.8
+ending = "loop"
+area = [345, 270]
 
 [demozoo.241358]
 title = "Vecmania"
 group = "D-Mob"
 source = "script"
+area = [352, 272]
 
 [demozoo.258718]
 title = "Vectalizer"
 group = "Slipstream"
 source = "script"
+end = 191.6
+ending = "loop"
+area = [640, 256]
 
 [demozoo.9613]
 title = "Vector"
 group = "Pussy"
 source = "script"
+area = [688, 268]
 
 [demozoo.124213]
 title = "Vector"
 group = "OKS Import Division"
 source = "script"
+area = [640, 256]
 
 [demozoo.230089]
 title = "Vector"
 group = "Trinomic"
 source = "script"
+area = [320, 271]
 
 [demozoo.242114]
 title = "Vector"
 group = "Ecstasy"
 source = "script"
+end = 303.4
+ending = "loop"
+area = [320, 197]
 
 [demozoo.243154]
 title = "Vector"
 group = "Outlaws"
 source = "script"
+area = [368, 256]
 
 [demozoo.348690]
 title = "Vector"
 group = "INXS"
 source = "script"
+area = [716, 264]
 
 [demozoo.117906]
 title = "Vector Ball"
 group = "No Limits"
 source = "script"
+area = [360, 266]
 
 [demozoo.221011]
 title = "Vector Ball"
 group = "Catch 22"
 source = "script"
+end = 101.8
+ending = "exit"
+area = [320, 272]
 
 [demozoo.231741]
 title = "Vector Ball Logo"
 group = "Crusaders"
 source = "script"
+area = [704, 256]
 
 [demozoo.154541]
 title = "Vector Balls"
 group = "TomSoft"
 source = "script"
+area = [768, 275]
 
 [demozoo.230503]
 title = "Vector Balls"
 group = "Reality"
 source = "script"
+area = [640, 266]
 
 [demozoo.294345]
 title = "Vector Balls v1.2"
 group = "TomSoft"
 source = "script"
+area = [640, 275]
 
 [demozoo.265244]
 title = "Vector Beast"
 group = "Vision Factory"
 source = "script"
+area = [640, 256]
 
 [demozoo.188245]
 title = "Vector Bob Demo"
 group = "The Silents"
 source = "script"
+area = [704, 260]
 
 [demozoo.230448]
 title = "Vector Bobs"
 group = "Bamiga Sector One / Quoram"
 source = "script"
+area = [320, 214]
 
 [demozoo.315447]
 title = "Vector Bobs"
 group = "Modesty"
 source = "script"
+end = 259.2
+ending = "loop"
+area = [320, 268]
 
 [demozoo.151967]
 title = "Vector Bobs 90"
 group = "Anarchy"
 source = "script"
+end = 597.3
+ending = "loop"
+area = [365, 264]
 
 [demozoo.247214]
 title = "Vector Bobs aka Molecules"
 group = "It"
 source = "script"
+area = [320, 279]
 
 [demozoo.261141]
 title = "Vector Bugs"
 group = "Zenith"
 source = "script"
+area = [320, 268]
 
 [demozoo.136507]
 title = "Vector Demo"
 group = "Threat"
 source = "script"
+area = [339, 263]
 
 [demozoo.137282]
 title = "Vector Demo"
 group = "Live Act"
 source = "script"
+area = [320, 256]
 
 [demozoo.212364]
 title = "Vector Demo"
 group = "Energy"
 source = "script"
+area = [328, 268]
 
 [demozoo.220587]
 title = "Vector Demo"
 group = "Dual Access / Amilink Computing"
 source = "script"
+area = [640, 256]
 
 [demozoo.223839]
 title = "Vector Demo"
 group = "Danish Dragons"
 source = "script"
+area = [358, 286]
 
 [demozoo.229242]
 title = "Vector Demo"
 group = "Elite Inc."
 source = "script"
+area = [640, 256]
 
 [demozoo.229423]
 title = "Vector Demo"
 group = "Abandon"
 source = "script"
+area = [384, 256]
 
 [demozoo.232927]
 title = "Vector Demo"
 group = "The Hacking Relation"
 source = "script"
+end = 367.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.241359]
 title = "Vector Demo"
 group = "D-Mob"
 source = "script"
+area = [320, 255]
 
 [demozoo.243744]
 title = "Vector Demo"
 group = "Fairlight"
 source = "script"
+end = 272.1
+ending = "loop"
+area = [343, 256]
 
 [demozoo.317418]
 title = "Vector Demo"
 group = "Spice"
 source = "script"
+area = [365, 261]
 
 [demozoo.153772]
 title = "Vector Demo (aka 264 Line Object, Interpol)"
 group = "North Star"
 source = "script"
+area = [368, 235]
 
 [demozoo.232928]
 title = "Vector Demo 3"
 group = "The Hacking Relation"
 source = "script"
+end = 475.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.232929]
 title = "Vector Demo 4"
 group = "The Hacking Relation"
 source = "script"
+area = [320, 255]
 
 [demozoo.234964]
 title = "Vector Demo v0.1"
 group = "Australian Crackers United"
 source = "script"
+end = 29.8
+ending = "loop"
+area = [368, 185]
 
 [demozoo.154114]
 title = "Vector Designer v1.0"
 group = "The Special Brothers"
 source = "script"
+end = 141.9
+ending = "loop"
+area = [640, 271]
 
 [demozoo.131523]
 title = "Vector Dream"
 group = "Amaze"
 source = "script"
+area = [704, 273]
 
 [demozoo.121887]
 title = "Vector Dreams"
 group = "Ksylitol"
 source = "script"
 machine = "a1200"
+end = 101.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.229889]
 title = "Vector Dreams 1"
 group = "The Style Council"
 source = "script"
+end = 404.7
+ending = "loop"
+area = [352, 264]
 
 [demozoo.9190]
 title = "Vector Editor"
 group = "Phoenix"
 source = "script"
+area = [688, 265]
 
 [demozoo.112465]
 title = "Vector Equ"
 group = "Phenomena"
 source = "script"
+end = 655.7
+ending = "loop"
+area = [640, 256]
 
 [demozoo.169516]
 title = "Vector Equalizer aka 3rd Intro"
 group = "Phalanx"
 source = "script"
+end = 529.3
+ending = "loop"
+area = [344, 276]
 
 [demozoo.19072]
 title = "Vector Exterminator"
 group = "Shining"
 source = "script"
+area = [352, 272]
 
 [demozoo.165579]
 title = "Vector Eye-Candy"
 group = "iNSANE"
 source = "script"
+area = [320, 256]
 
 [demozoo.22234]
 title = "Vector Fart 2"
 group = "Scoopex"
 source = "script"
 machine = "a500_ks12"
+area = [320, 200]
 
 [demozoo.216454]
 title = "Vector Fun"
 group = "Northern Lights"
 source = "script"
+area = [640, 264]
 
 [demozoo.253457]
 title = "Vector Gfx"
 group = "Panic"
 source = "script"
+area = [326, 287]
 
 [demozoo.232678]
 title = "Vector Graphics Megademo"
 group = "Threat"
 source = "script"
+area = [318, 244]
 
 [demozoo.229130]
 title = "Vector Hangover -Think Of Glenz-"
 group = "Vectra"
 source = "script"
+end = 361.6
+ending = "exit"
+area = [320, 256]
 
 [demozoo.165034]
 title = "Vector Imperium"
 group = "Gate"
 source = "script"
+area = [320, 269]
 
 [demozoo.210444]
 title = "Vector Import"
 group = "Paranoid"
 source = "script"
+area = [349, 286]
 
 [demozoo.195641]
 title = "Vector Inspiration From a Man in Danger"
 group = "Compact Inc."
 source = "script"
+area = [640, 268]
 
 [demozoo.153770]
 title = "Vector Intro"
 group = "The Prophets AG"
 source = "script"
+end = 525.3
+ending = "loop"
+area = [320, 159]
 
 [demozoo.190280]
 title = "Vector Intro"
 group = "Pendle Europa"
 source = "script"
+area = [640, 256]
 
 [demozoo.209620]
 title = "Vector Intro"
 group = "Light"
 source = "script"
+end = 202.4
+ending = "loop"
+area = [672, 264]
 
 [demozoo.214033]
 title = "Vector Intro"
 group = "Overload"
 source = "script"
+area = [640, 256]
 
 [demozoo.215944]
 title = "Vector Intro"
 group = "Goonies 2041"
 source = "script"
+area = [320, 200]
 
 [demozoo.216787]
 title = "Vector Intro"
 group = "DutchCrack"
 source = "script"
+area = [320, 280]
 
 [demozoo.223454]
 title = "Vector Intro"
 group = "The Perfect Crime"
 source = "script"
+end = 335.5
+ending = "loop"
+area = [320, 256]
 
 [demozoo.233687]
 title = "Vector Intro"
 group = "Altair"
 source = "script"
+end = 555.0
+ending = "loop"
+area = [670, 226]
 
 [demozoo.235178]
 title = "Vector Intro"
 group = "Arcane"
 source = "script"
+end = 254.1
+ending = "loop"
+area = [640, 256]
 
 [demozoo.236549]
 title = "Vector Intro"
 group = "Cascade 1733"
 source = "script"
+area = [640, 268]
 
 [demozoo.250626]
 title = "Vector Intro"
 group = "Metallians"
 source = "script"
+area = [320, 240]
 
 [demozoo.255340]
 title = "Vector Intro"
 group = "Rage"
 source = "script"
+area = [320, 256]
 
 [demozoo.243038]
 title = "Vector Letters"
 group = "Enemies"
 source = "script"
+end = 260.1
+ending = "loop"
+area = [640, 256]
 
 [demozoo.238597]
 title = "Vector Logo"
 group = "Black Monks"
 source = "script"
+area = [640, 256]
 
 [demozoo.262512]
 title = "Vector Magic"
 group = "The Powerlords"
 source = "script"
+area = [656, 256]
 
 [demozoo.262511]
 title = "Vector Magic Preview"
 group = "The Powerlords"
 source = "script"
+area = [640, 259]
 
 [demozoo.232930]
 title = "Vector Objects -Vobs-"
 group = "The Hacking Relation"
 source = "script"
+end = 726.2
+ending = "loop"
+area = [320, 236]
 
 [demozoo.253783]
 title = "Vector Part"
 group = "Phoenix"
 source = "script"
+area = [320, 260]
 
 [demozoo.92372]
 title = "Vector Preview"
 group = "Complex"
 source = "script"
+end = 356.2
+ending = "loop"
+area = [352, 244]
 
 [demozoo.208311]
 title = "Vector Scroll"
 group = "Tribe / Unique"
 source = "script"
+area = [640, 256]
 
 [demozoo.221583]
 title = "Vector Scroll"
 group = "The Living Box"
 source = "script"
+area = [640, 256]
 
 [demozoo.392038]
 title = "Vector Shock"
 group = "BlackTech"
 source = "script"
+area = [384, 231]
 
 [demozoo.221179]
 title = "Vector Vocation"
 group = "Nova"
 source = "script"
 machine = "a500_1mb"
+area = [224, 256]
 
 [demozoo.262739]
 title = "Vector-Ference"
 group = "The Special Brothers"
 source = "script"
+area = [640, 268]
 
 [demozoo.248252]
 title = "Vector-Intro"
 group = "Complex"
 source = "script"
+area = [304, 182]
 
 [demozoo.230297]
 title = "Vector-Logo"
 group = "Quartex"
 source = "script"
+end = 268.7
+ending = "loop"
+area = [368, 253]
 
 [demozoo.242852]
 title = "Vectorama"
 group = "End of Century 1999"
 source = "script"
+end = 396.9
+ending = "exit"
+area = [320, 192]
 
 [demozoo.137715]
 title = "Vectorball"
 group = "Phenomena"
 source = "script"
+area = [336, 257]
 
 [demozoo.110]
 title = "Vectorballs"
 group = "Impact Inc."
 source = "script"
+area = [704, 255]
 
 [demozoo.47310]
 title = "Vectorballs"
 group = "Dual Crew"
 source = "script"
+area = [640, 260]
 
 [demozoo.246371]
 title = "Vectorballs"
 group = "Hypnosis"
 source = "script"
+end = 39.2
+ending = "still"
+area = [320, 256]
 
 [demozoo.249158]
 title = "Vectorballs"
 group = "Level 4"
 source = "script"
+area = [319, 263]
 
 [demozoo.208124]
 title = "Vectorballs 1989"
 group = "Storm"
 source = "script"
+end = 251.8
+ending = "loop"
+area = [287, 236]
 
 [demozoo.26521]
 title = "Vectorballs Demo"
 group = "Mystix"
 source = "script"
+area = [320, 256]
 
 [demozoo.246370]
 title = "Vectorballs v3.0"
 group = "Hypnosis"
 source = "script"
+area = [320, 244]
 
 [demozoo.6924]
 title = "Vectorbirds"
 group = "Panic"
 source = "script"
+area = [343, 288]
 
 [demozoo.232542]
 title = "Vectorbobs"
 group = "Magnetic Fields"
 source = "script"
+area = [320, 239]
 
 [demozoo.257020]
 title = "Vectorbobs Intro"
 group = "Savage"
 source = "script"
+area = [357, 122]
 
 [demozoo.238653]
 title = "Vectorcubes"
 group = "Bonzai"
 source = "script"
 machine = "a1200"
+end = 138.4
+ending = "loop"
+area = [640, 259]
 
 [demozoo.168271]
 title = "Vectordance"
@@ -655,254 +884,350 @@ source = "ai"
 title = "Vectordance 2"
 group = "Cult"
 source = "script"
+end = 735.0
+ending = "loop"
+area = [352, 288]
 
 [demozoo.147103]
 title = "Vectordemo"
 group = "Celtic"
 source = "script"
+end = 249.3
+ending = "loop"
+area = [320, 200]
 
 [demozoo.265594]
 title = "Vectoria"
 group = "Vectors"
 source = "script"
+area = [384, 285]
 
 [demozoo.262957]
 title = "Vectorintro V1.0"
 group = "Them"
 source = "script"
+end = 73.7
+ending = "loop"
+area = [320, 212]
 
 [demozoo.374653]
 title = "Vectorius Simplicissimus"
 group = "Starlight"
 source = "script"
+area = [365, 274]
 
 [demozoo.152263]
 title = "Vectorize"
 group = "Red Sector Inc."
 source = "script"
+end = 270.3
+ending = "exit"
+area = [320, 256]
 
 [demozoo.233518]
 title = "Vectorlogos"
 group = "Level 4 / Alpha Flight"
 source = "script"
+area = [640, 259]
 
 [demozoo.262690]
 title = "Vectorluni"
 group = "Electronic Artists"
 source = "script"
+area = [320, 244]
 
 [demozoo.22194]
 title = "Vectormania"
 group = "Phenomena"
 source = "script"
+end = 424.4
+ending = "exit"
+area = [320, 261]
 
 [demozoo.229689]
 title = "Vectormania"
 group = "Tech"
 source = "script"
+area = [358, 256]
 
 [demozoo.233270]
 title = "Vectormania"
 group = "The Sunriders / X-Factor"
 source = "script"
+area = [320, 200]
 
 [demozoo.265284]
 title = "Vectormania"
 group = "Visdom"
 source = "script"
+area = [640, 240]
 
 [demozoo.137712]
 title = "Vectors"
 group = "Public Enemies"
 source = "script"
+area = [686, 272]
 
 [demozoo.212617]
 title = "Vectors"
 group = "Securitate"
 source = "script"
+end = 407.7
+ending = "loop"
+area = [736, 259]
 
 [demozoo.215356]
 title = "Vectors"
 group = "Master Crew"
 source = "script"
 machine = "a500_ks12"
+area = [640, 256]
 
 [demozoo.245116]
 title = "Vectors"
 group = "Grace"
 source = "script"
+area = [736, 257]
 
 [demozoo.251639]
 title = "Vectors"
 group = "Mystix"
 source = "script"
+area = [640, 274]
 
 [demozoo.252741]
 title = "Vectors"
 group = "Omicron"
 source = "script"
+end = 367.3
+ending = "loop"
+area = [320, 251]
 
 [demozoo.253784]
 title = "Vectors"
 group = "Phoenix"
 source = "script"
+area = [688, 265]
 
 [demozoo.282259]
 title = "Vectors"
 group = "Mercenary"
 source = "script"
+end = 704.0
+ending = "loop"
+area = [640, 256]
 
 [demozoo.338892]
 title = "Vectors Again?"
 group = "TomSoft"
 source = "script"
+area = [678, 263]
 
 [demozoo.21918]
 title = "Vectors For All"
 group = "Vertigo"
 source = "script"
+area = [352, 276]
 
 [demozoo.206806]
 title = "Vectors n' Logos"
 group = "Action"
 source = "script"
+end = 340.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.245604]
 title = "Vectors Only"
 group = "Talent"
 source = "script"
+end = 172.2
+ending = "exit"
+area = [320, 181]
 
 [demozoo.304189]
 title = "Vectors32"
 group = "Vectors"
 source = "script"
+end = 71.7
+ending = "exit"
+area = [320, 201]
 
 [demozoo.154721]
 title = "Vectorscroll"
 group = "Magnetic Fields"
 source = "script"
+area = [320, 248]
 
 [demozoo.229575]
 title = "Vectorscroller"
 group = "Pulsar"
 source = "script"
 machine = "a500_512k"
+area = [768, 286]
 
 [demozoo.232931]
 title = "Vectorsine"
 group = "The Hacking Relation"
 source = "script"
+end = 242.7
+ending = "loop"
+area = [288, 256]
 
 [demozoo.119230]
 title = "Vectory"
 group = "Rebels"
 source = "script"
+end = 304.9
+ending = "loop"
+area = [656, 257]
 
 [demozoo.224766]
 title = "Vectory"
 group = "Ravish"
 source = "script"
+area = [352, 209]
 
 [demozoo.287330]
 title = "Vectory"
 group = "Septic"
 source = "script"
+area = [368, 284]
 
 [demozoo.216740]
 title = "Vectory Intro"
 group = "Rebels"
 source = "script"
+end = 75.6
+ending = "loop"
+area = [700, 264]
 
 [demozoo.246974]
 title = "Vectraz"
 group = "Inner City"
 source = "script"
+area = [304, 251]
 
 [demozoo.22214]
 title = "Vectrex"
 group = "Scoopex"
 source = "script"
+end = 297.7
+ending = "loop"
+area = [640, 259]
 
 [demozoo.221897]
 title = "Vectris"
 group = "Toxic Trooper"
 source = "script"
+area = [365, 286]
 
 [demozoo.227820]
 title = "Vectro"
 group = "Marram"
 source = "script"
+end = 244.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.244465]
 title = "Vectro"
 group = "Frantic"
 source = "script"
+end = 822.3
+ending = "loop"
+area = [704, 256]
 
 [demozoo.172156]
 title = "Vedder 40 Birthro"
 group = "iNSANE"
 source = "script"
+area = [640, 256]
 
 [demozoo.178417]
 title = "Vegemite - Beyond Taste"
 group = "Frontier"
 source = "script"
+end = 44.7
+ending = "exit"
+area = [706, 568]
 
 [demozoo.209772]
 title = "Veil of Sorrow 2"
 group = "Gamma"
 source = "script"
+area = [320, 8]
 
 [demozoo.215652]
 title = "Vektor Demo"
 group = "Tracheen"
 source = "script"
+area = [640, 259]
 
 [demozoo.229736]
 title = "Vektor Demo"
 group = "Amiga Industries"
 source = "script"
+area = [365, 251]
 
 [demozoo.233519]
 title = "Vektor Demo"
 group = "Demons"
 source = "script"
+end = 225.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.160604]
 title = "Vektor Dreamz"
 group = "Absolute!"
 source = "script"
+end = 288.0
+ending = "loop"
+area = [640, 512]
 
 [demozoo.254351]
 title = "Vektor Hektor"
 group = "PowerDrive"
 source = "script"
+end = 487.1
+ending = "loop"
+area = [352, 256]
 
 [demozoo.253917]
 title = "Vektor Scroll"
 group = "Piranhas / Aces"
 source = "script"
+end = 642.2
+ending = "loop"
+area = [352, 215]
 
 [demozoo.248253]
 title = "VektoriJa Viuhahdus"
 group = "Complex / Scoopex"
 source = "script"
+area = [336, 224]
 
 [demozoo.240497]
 title = "Vektors Forever"
 group = "Defjam"
 source = "script"
+area = [320, 256]
 
 [demozoo.253169]
 title = "Veloci-Vendors"
 group = "Parallax"
 source = "script"
+area = [640, 512]
 
 [demozoo.144833]
 title = "Velociraptore"
 group = "Melting Pot"
 source = "script"
 machine = "a1200"
+end = 113.7
+ending = "loop"
+area = [624, 512]
 
 [demozoo.24867]
 title = "Velocity"
@@ -915,108 +1240,146 @@ note = "requires PowerPC / PowerUP and CyberGraphX RTG (ELF e_machine=0x14)"
 title = "Velvet Creation"
 group = "Extince"
 source = "script"
+area = [336, 269]
 
 [demozoo.21835]
 title = "Vendetta"
 group = "Nuance"
 source = "script"
 machine = "a1200_fast"
+area = [640, 534]
 
 [demozoo.254905]
 title = "Vengeance"
 group = "Pure Metal Coders"
 source = "script"
+end = 279.1
+ending = "loop"
+area = [368, 263]
 
 [demozoo.228397]
 title = "Venitian Blind Sin-Wave"
 group = "Dr. Trog"
 source = "script"
+area = [704, 256]
 
 [demozoo.246098]
 title = "Venlo Copy Party"
 group = "Hotline"
 source = "script"
+area = [652, 260]
 
 [demozoo.265245]
 title = "Venlo Party Demo"
 group = "Vision Factory"
 source = "script"
+end = 270.3
+ending = "loop"
+area = [319, 252]
 
 [demozoo.189353]
 title = "Ventilator"
 group = "A.S.A. / T.B.K."
 source = "script"
 machine = "a1200"
+end = 201.3
+ending = "still"
+area = [640, 260]
 
 [demozoo.225299]
 title = "Ventilatör"
 group = "Dgf"
 source = "script"
+area = [320, 256]
 
 [demozoo.196068]
 title = "Vention's Intro"
 group = "Kefrens"
 source = "script"
+end = 346.0
+ending = "exit"
+area = [352, 261]
 
 [demozoo.2059]
 title = "Ventro"
 group = "Vendetta Productions"
 source = "script"
+area = [704, 265]
 
 [demozoo.328983]
 title = "Venture - Feeling Like Fucking A Dog"
 group = "Alpha Flight"
 source = "script"
+area = [320, 157]
 
 [demozoo.222190]
 title = "Venue BBS"
 group = "Genetics"
 source = "script"
 machine = "a1200"
+area = [336, 268]
 
 [demozoo.229774]
 title = "Verdict Pack 17 Intro"
 group = "Orion"
 source = "script"
+end = 206.8
+ending = "loop"
+area = [352, 275]
 
 [demozoo.260107]
 title = "Versitro -Very Simple Intro-"
 group = "Symbiosis"
 source = "script"
 machine = "a1200"
+area = [352, 199]
 
 [demozoo.36112]
 title = "Versor"
 group = "Anadune"
 source = "script"
 machine = "a1200_fast"
+area = [656, 256]
 
 [demozoo.210448]
 title = "Vertex"
 group = "Red Chrome"
 source = "script"
 run = "Vertex"
+end = 291.6
+ending = "exit"
+area = [688, 542]
 
 [demozoo.154433]
 title = "Vertical Insanity"
 group = "Razor 1911"
 source = "script"
+end = 577.7
+ending = "loop"
+area = [320, 280]
 
 [demozoo.265281]
 title = "Vertical Pulse"
 group = "Visdom"
 source = "script"
+area = [352, 275]
 
 [demozoo.32537]
 title = "Vertigo"
 group = "Abyss"
 source = "script"
 machine = "a1200_fast"
+end = 349.4
+ending = "loop"
+area = [640, 256]
 
 [demozoo.109183]
 title = "Vertigo"
 group = "Y-Crew"
 source = "script"
+end = 258.6
+ending = "exit"
+area = [736, 286]
 
 [demozoo.42035]
 title = "Vertus"
@@ -1024,6 +1387,7 @@ group = "Potion"
 source = "script"
 machine = "a1200"
 run = "Vertus.exe"
+area = [320, 200]
 
 [demozoo.247702]
 title = "Very Angry"
@@ -1037,112 +1401,164 @@ title = "Very Best Demo"
 group = "Apathy"
 source = "script"
 machine = "a1200"
+end = 175.0
+ending = "loop"
+area = [320, 255]
 
 [demozoo.253744]
 title = "Very Drunk"
 group = "Phuture 303"
 source = "script"
+end = 518.6
+ending = "loop"
+area = [320, 240]
 
 [demozoo.246141]
 title = "Very Easy Intro"
 group = "Horizon"
 source = "script"
+end = 271.3
+ending = "loop"
+area = [352, 244]
 
 [demozoo.189779]
 title = "Very First Intro"
 group = "Antiriad"
 source = "script"
+end = 173.3
+ending = "loop"
+area = [704, 256]
 
 [demozoo.240055]
 title = "Very First Intro"
 group = "Mirage International / Deathstar"
 source = "script"
+end = 675.1
+ending = "loop"
+area = [320, 288]
 
 [demozoo.249590]
 title = "Very First Intro"
 group = "Mad Elks"
 source = "script"
+end = 657.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.286571]
 title = "Very First Intro"
 group = "X-Factor"
 source = "script"
+area = [320, 244]
 
 [demozoo.329361]
 title = "Very First Intro"
 group = "The Bladerunners"
 source = "script"
+end = 120.7
+ending = "loop"
+area = [320, 256]
 
 [demozoo.351848]
 title = "Very First Intro"
 group = "Magnetic Fields"
 source = "script"
+end = 145.0
+ending = "loop"
+area = [832, 256]
 
 [demozoo.225008]
 title = "Very Good Intro"
 group = "The Dream Masters"
 source = "script"
+end = 355.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.173654]
 title = "Very Hard"
 group = "Hardcore Mofokkahz"
 source = "script"
+area = [352, 256]
 
 [demozoo.214675]
 title = "Very New Stuff 14.04.1988 Intro"
 group = "PHR Crew"
 source = "script"
+area = [624, 268]
 
 [demozoo.214677]
 title = "Very New Stuff 29.04.1988 Intro"
 group = "PHR Crew"
 source = "script"
+area = [624, 268]
 
 [demozoo.218079]
 title = "Very Quickly Coded Proggy"
 group = "European Software Agency"
 source = "script"
+area = [320, 256]
 
 [demozoo.218546]
 title = "Very Small Intro"
 group = "Krypton Force"
 source = "script"
+end = 397.3
+ending = "loop"
+area = [640, 277]
 
 [demozoo.223097]
 title = "Very Small Intro"
 group = "Destroyers"
 source = "script"
+area = [320, 259]
 
 [demozoo.292878]
 title = "Very Small Intro"
 group = "Eternity"
 source = "script"
+end = 91.3
+ending = "loop"
+area = [654, 270]
 
 [demozoo.191777]
 title = "Very Small Shitty Tro"
 group = "Przyjaciele Stefana B. / 8 Bits"
 source = "script"
 machine = "a1200"
+end = 132.5
+ending = "exit"
+area = [640, 256]
 
 [demozoo.241080]
 title = "Very Tired"
 group = "Diffusion"
 source = "script"
+end = 152.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.262510]
 title = "Very Usual"
 group = "The Powerlords"
 source = "script"
+end = 584.1
+ending = "loop"
+area = [736, 256]
 
 [demozoo.96612]
 title = "Vesc"
 group = "Rebels"
 source = "script"
+end = 437.5
+ending = "loop"
+area = [320, 260]
 
 [demozoo.223520]
 title = "Vexar Intro"
 group = "Vexar"
 source = "script"
+area = [320, 200]
 
 [demozoo.32972]
 title = "Vi Elsker Darkhawk"
@@ -1154,43 +1570,53 @@ machine = "a1200_fast"
 title = "Vi Naar Det Nok"
 group = "Bacteria"
 source = "script"
+area = [320, 256]
 
 [demozoo.183490]
 title = "Vi Skal På Ferie"
 group = "Co-Co Arts"
 source = "script"
+end = 273.8
+ending = "loop"
+area = [352, 276]
 
 [demozoo.229576]
 title = "Via Porno II"
 group = "Pulsar"
 source = "script"
 machine = "a500_ks12"
+area = [640, 256]
 
 [demozoo.224872]
 title = "Viaje Al Centro de la Tierra"
 group = "Peninsul Team"
 source = "script"
+area = [327, 255]
 
 [demozoo.33980]
 title = "Vibes"
 group = "Oops!"
 source = "script"
 machine = "a1200"
+area = [648, 199]
 
 [demozoo.214163]
 title = "Vibrating Arrow"
 group = "Red Rats"
 source = "script"
+area = [320, 200]
 
 [demozoo.221967]
 title = "Vibrations"
 group = "Pici"
 source = "script"
+area = [352, 278]
 
 [demozoo.261140]
 title = "Vibrations"
 group = "Zenith"
 source = "script"
+area = [640, 103]
 
 [demozoo.56217]
 title = "Vice"
@@ -1198,89 +1624,121 @@ group = "V-Nom"
 source = "script"
 machine = "a1200"
 run = "start"
+area = [320, 256]
 
 [demozoo.233945]
 title = "Victims 1St"
 group = "Animators"
 source = "script"
+area = [640, 259]
 
 [demozoo.260268]
 title = "Victims of the Future"
 group = "Syntex"
 source = "script"
 machine = "a500_1mb"
+end = 276.3
+ending = "loop"
+area = [320, 278]
 
 [demozoo.252954]
 title = "Victor's Victor"
 group = "Passion"
 source = "script"
 machine = "a1200"
+end = 15.1
+ending = "still"
+area = [624, 256]
 
 [demozoo.81068]
 title = "Victory"
 group = "V-Nom"
 source = "script"
 machine = "a1200_fast"
+end = 204.7
+ending = "exit"
+area = [320, 256]
 
 [demozoo.185947]
 title = "Victory"
 group = "Headway"
 source = "script"
 machine = "a1200"
+end = 859.7
+ending = "loop"
+area = [688, 574]
 
 [demozoo.312871]
 title = "Vidar"
 group = "The Magic Circle"
 source = "script"
+area = [355, 236]
 
 [demozoo.100936]
 title = "Vidar!"
 group = "Stone Arts"
 source = "script"
 machine = "a1200"
+area = [736, 287]
 
 [demozoo.265342]
 title = "VidGen v1.0"
 group = "Vision"
 source = "script"
+end = 27.9
+ending = "exit"
+area = [352, 52]
 
 [demozoo.242936]
 title = "Vidi Mice 1.0"
 group = "Endless Piracy"
 source = "script"
+area = [640, 256]
 
 [demozoo.222317]
 title = "Viking E-Dude"
 group = "ERS 98"
 source = "script"
 machine = "a1200"
+end = 90.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.114783]
 title = "Villed Factors - History of Vectors"
 group = "23 Celsius Crew"
 source = "script"
+area = [336, 249]
 
 [demozoo.254522]
 title = "Vindication"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200_fast"
+end = 300.5
+ending = "exit"
+area = [320, 255]
 
 [demozoo.318905]
 title = "Vindication"
 group = "Arttec"
 source = "script"
+area = [320, 256]
 
 [demozoo.213301]
 title = "Vinh's BBS"
 group = "LSD"
 source = "script"
+area = [320, 245]
 
 [demozoo.22590]
 title = "Vinner"
 group = "Baseballs"
 source = "script"
 machine = "a1200_fast"
+end = 46.5
+ending = "exit"
+area = [642, 200]
 
 [demozoo.342443]
 title = "Vintage Glow"
@@ -1298,26 +1756,35 @@ run = "8f"
 title = "Vintertid"
 group = "Direct"
 source = "script"
+area = [320, 280]
 
 [demozoo.257502]
 title = "Violation 70 - menu"
 group = "Scoopex"
 source = "script"
+end = 273.5
+ending = "loop"
+area = [320, 256]
 
 [demozoo.257506]
 title = "Violation 84 intro"
 group = "Scoopex"
 source = "script"
+area = [720, 222]
 
 [demozoo.28973]
 title = "Violator"
 group = "Absence"
 source = "script"
+end = 455.5
+ending = "exit"
+area = [352, 230]
 
 [demozoo.393924]
 title = "Violence"
 group = "Anthrox"
 source = "script"
+area = [320, 256]
 
 [demozoo.23772]
 title = "Violent Dumb (The Demo)"
@@ -1330,21 +1797,29 @@ note = "requires PowerPC / WarpOS (powerpc.library)"
 title = "Violin Power"
 group = "Creators"
 source = "script"
+area = [320, 256]
 
 [demozoo.182835]
 title = "Viper's Demo"
 group = "Viper"
 source = "script"
+end = 277.7
+ending = "loop"
+area = [800, 260]
 
 [demozoo.250920]
 title = "Viper's Party Demo"
 group = "Mirage International"
 source = "script"
+area = [384, 248]
 
 [demozoo.156034]
 title = "Virgill 42 Birthtro"
 group = "iNSANE"
 source = "script"
+end = 755.2
+ending = "loop"
+area = [704, 260]
 
 [demozoo.18873]
 title = "Virtual"
@@ -1358,39 +1833,60 @@ title = "Virtual Conspiracy 95 Party Invitation"
 group = "Moment 22"
 source = "script"
 events = [{ at = 30.0, key = "lamiga_v" }]
+end = 153.1
+ending = "loop"
+area = [640, 256]
 
 [demozoo.29784]
 title = "Virtual Conspiracy Intro"
 group = "iNSANE"
 source = "script"
 machine = "a1200_fast"
+end = 210.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.30469]
 title = "Virtual Illusion"
 group = "Illusion"
 source = "script"
 machine = "a1200"
+end = 618.7
+ending = "still"
+area = [320, 256]
 
 [demozoo.1939]
 title = "Virtual Intelligence"
 group = "Horizon"
 source = "script"
+end = 322.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.206719]
 title = "Virtual Intelligence - Party Version"
 group = "Horizon"
 source = "script"
+end = 231.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.5796]
 title = "Virtual Journey"
 group = "Defiance"
 source = "script"
 machine = "a1200"
+end = 720.0
+ending = "loop"
+area = [704, 568]
 
 [demozoo.390582]
 title = "Virtual Kanser Deluxe"
 group = "Project Zero"
 source = "script"
+end = 95.0
+ending = "loop"
+area = [320, 288]
 
 [demozoo.5318]
 title = "Virtual Meltdown"
@@ -1405,6 +1901,9 @@ title = "Virtual Pain"
 group = "Jelly"
 source = "script"
 machine = "a1200"
+end = 445.0
+ending = "loop"
+area = [682, 280]
 
 [demozoo.21612]
 title = "Virtual Pancakes"
@@ -1418,6 +1917,7 @@ title = "Virtual World"
 group = "TomSoft"
 source = "script"
 events = [{ at = 30.0, key = "lmb" }]
+area = [320, 260]
 
 [demozoo.197374]
 title = "Virus Boot"
@@ -1429,111 +1929,150 @@ result = "unknown"
 title = "Virus Destruction Kit v1.0"
 group = "Tartan Army"
 source = "script"
+area = [640, 256]
 
 [demozoo.260812]
 title = "Virus Hunter v4.3"
 group = "The Band"
 source = "script"
+area = [640, 256]
 
 [demozoo.254496]
 title = "Virus Protector v2.0 Intro"
 group = "Pseudo-Ops"
 source = "script"
+area = [640, 256]
 
 [demozoo.235444]
 title = "Virus Terminator 2.0"
 group = "Bamiga Sector One"
 source = "script"
+end = 371.0
+ending = "loop"
+area = [352, 200]
 
 [demozoo.262736]
 title = "Viruskiller Update Intro"
 group = "The Special Brothers"
 source = "script"
+end = 241.0
+ending = "loop"
+area = [320, 191]
 
 [demozoo.263612]
 title = "Viruskiller V1.0 Intro"
 group = "Tristar"
 source = "script"
+area = [704, 272]
 
 [demozoo.220483]
 title = "Visibility"
 group = "Toxic Track"
 source = "script"
+end = 168.6
+ending = "loop"
+area = [640, 259]
 
 [demozoo.248742]
 title = "Visible World Preview"
 group = "Madwizards"
 source = "script"
 machine = "a1200_fast"
+end = 106.1
+ending = "exit"
+area = [320, 255]
 
 [demozoo.7614]
 title = "Vision"
 group = "Oxygene"
 source = "script"
 machine = "a1200_fast"
+area = [320, 256]
 
 [demozoo.224582]
 title = "Vision"
 group = "Software Runners from Hell"
 source = "script"
+area = [704, 284]
 
 [demozoo.217534]
 title = "Vision Party Demo"
 group = "Lazer"
 source = "script"
+end = 632.5
+ending = "loop"
+area = [736, 263]
 
 [demozoo.246643]
 title = "Vision Thing BBS & Endor BBS"
 group = "Infect"
 source = "script"
 machine = "a1200_fast"
+area = [640, 286]
 
 [demozoo.177836]
 title = "Vision-Party-Intro"
 group = "Pegasus"
 source = "script"
+area = [320, 200]
 
 [demozoo.255478]
 title = "Visions"
 group = "Ram Jam"
 source = "script"
 events = [{ at = 120.0, key = "rmb" }]
+end = 300.0
+ending = "loop"
+area = [640, 253]
 
 [demozoo.322615]
 title = "Visor Beams"
 group = "Nah-Kolor"
 source = "script"
 machine = "a500_1mb"
+end = 584.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.246688]
 title = "Vistademo 1991"
 group = "Image"
 source = "script"
+area = [352, 250]
 
 [demozoo.10363]
 title = "Visual Distortion"
 group = "Anarchy"
 source = "script"
+end = 313.9
+ending = "loop"
+area = [320, 272]
 
 [demozoo.221306]
 title = "Visual Dream"
 group = "Cromex"
 source = "script"
+end = 431.3
+ending = "exit"
+area = [880, 274]
 
 [demozoo.182978]
 title = "Visual Impression"
 group = "Mean Machine"
 source = "script"
+area = [352, 260]
 
 [demozoo.195573]
 title = "Visual Intensity 2 - Headlinetro"
 group = "Dual Format"
 source = "script"
+area = [320, 256]
 
 [demozoo.213311]
 title = "Visual Party Invitation"
 group = "Zelax"
 source = "script"
+area = [640, 256]
 
 [demozoo.92791]
 title = "Vita di Merda"
@@ -1541,27 +2080,40 @@ group = "Figa Production"
 source = "script"
 machine = "a1200"
 run = "VitaDiMerda.exe"
+end = 103.4
+ending = "exit"
+area = [640, 260]
 
 [demozoo.342961]
 title = "Vitae"
 group = "Marquee Design"
 source = "script"
+area = [640, 256]
 
 [demozoo.139137]
 title = "Vital"
 group = "Mystic"
 source = "script"
 machine = "a500_2mb_chip"
+end = 625.0
+ending = "loop"
+area = [336, 256]
 
 [demozoo.22196]
 title = "Vitsippe Hater"
 group = "Dual Crew"
 source = "script"
+end = 330.4
+ending = "loop"
+area = [640, 260]
 
 [demozoo.378809]
 title = "Vittu"
 group = "Vitun Elitet"
 source = "script"
+end = 47.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.254258]
 title = "Vittuliukaste -Vittu, pakko kai tää on julkasta ku tuli tehtyä-"
@@ -1577,58 +2129,79 @@ group = "Kinky"
 source = "script"
 machine = "a1200"
 run = "vitun"
+area = [320, 256]
 
 [demozoo.109896]
 title = "Vitusatana"
 group = "Sonik Clique / CNCD"
 source = "script"
+area = [194, 280]
 
 [demozoo.333085]
 title = "Vituttaa"
 group = "Bloodsuckers"
 source = "script"
+end = 552.4
+ending = "loop"
+area = [704, 282]
 
 [demozoo.27712]
 title = "Vivat Slovakia"
 group = "Vegatronik"
 source = "script"
 machine = "a1200"
+end = 47.5
+ending = "still"
+area = [624, 30]
 
 [demozoo.21052]
 title = "Vivid"
 group = "Iris"
 source = "script"
+area = [384, 284]
 
 [demozoo.253818]
 title = "Vivisect 4"
 group = "Phenomena"
 source = "script"
+end = 195.0
+ending = "loop"
+area = [320, 276]
 
 [demozoo.97929]
 title = "Vixen"
 group = "Interactive"
 source = "script"
+end = 381.5
+ending = "loop"
+area = [352, 287]
 
 [demozoo.385553]
 title = "Vixtro"
 group = "Awesome Games"
 source = "script"
+end = 131.8
+ending = "loop"
+area = [320, 200]
 
 [demozoo.262379]
 title = "Viz and Chase"
 group = "The Silents"
 source = "script"
 run = "ib"
+area = [352, 258]
 
 [demozoo.213303]
 title = "Viz Book Of Crap Jokes Advertise"
 group = "LSD"
 source = "script"
+area = [678, 256]
 
 [demozoo.260788]
 title = "Vizawrite v1.0"
 group = "The Bitstoppers"
 source = "script"
+area = [391, 256]
 
 [demozoo.368480]
 title = "VM i OS"
@@ -1636,27 +2209,32 @@ group = "T.E.T. Offensiven"
 source = "script"
 machine = "a1200_030"
 run = "3.dat"
+area = [320, 198]
 
 [demozoo.160498]
 title = "VOD"
 group = "Void / Candle"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.261736]
 title = "Vodka Dreams"
 group = "Vixen"
 source = "script"
+area = [320, 252]
 
 [demozoo.249834]
 title = "Voice Bridge"
 group = "Maniacs"
 source = "script"
+area = [640, 256]
 
 [demozoo.248571]
 title = "Voice From Another Planet 2  - Menu"
 group = "Laserdance"
 source = "script"
+area = [640, 263]
 
 [demozoo.28497]
 title = "Voices From The Dark"
@@ -1668,43 +2246,55 @@ machine = "a1200_fast"
 title = "Void Versus Cubes"
 group = "Void"
 source = "script"
+area = [320, 243]
 
 [demozoo.185206]
 title = "Voidboot"
 group = "Void"
 source = "script"
+area = [304, 256]
 
 [demozoo.156165]
 title = "Voids Are Back In Town"
 group = "Void"
 source = "script"
+area = [320, 256]
 
 [demozoo.176339]
 title = "Volcano"
 group = "Disknet"
 source = "script"
 machine = "a1200"
+area = [736, 283]
 
 [demozoo.38241]
 title = "Vold"
 group = "Spaceballs"
 source = "script"
+end = 183.9
+ending = "still"
+area = [320, 196]
 
 [demozoo.252358]
 title = "Vold Er Ingen Hindring - Part 1"
 group = "Oblivion"
 source = "script"
+end = 104.3
+ending = "loop"
+area = [320, 504]
 
 [demozoo.252359]
 title = "Vold Er Ingen Hindring - Part 2"
 group = "Oblivion"
 source = "script"
+area = [352, 284]
 
 [demozoo.7888]
 title = "Voll Crass"
 group = "Abyss"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.92793]
 title = "Volta10000"
@@ -1717,27 +2307,38 @@ note = "volta1oooo.exe returns code 20 on a1200_ks31 and drops to a blank DOS pr
 title = "Vomit Visions"
 group = "The Electronic Knights"
 source = "script"
+area = [716, 277]
 
 [demozoo.196125]
 title = "Vomitro"
 group = "Enigma"
 source = "script"
+end = 253.8
+ending = "exit"
+area = [640, 244]
 
 [demozoo.182269]
 title = "Voodoo"
 group = "Puzzle"
 source = "script"
 machine = "a1200"
+end = 605.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.258329]
 title = "Vore"
 group = "Skulls"
 source = "script"
+end = 132.5
+ending = "still"
+area = [640, 273]
 
 [demozoo.1321]
 title = "Vortex 42 Party Demo 1"
 group = "The Young Ones"
 source = "script"
+area = [768, 274]
 
 [demozoo.1323]
 title = "Vortex 42 Party Demo 2"
@@ -1745,11 +2346,13 @@ group = "The Young Ones"
 source = "script"
 machine = "a500_ks12_512k"
 boot = "floppy"
+area = [688, 256]
 
 [demozoo.313806]
 title = "Vote for \"Bridge\""
 group = "Tribe"
 source = "script"
+area = [624, 256]
 
 [demozoo.155224]
 title = "Vote For Evilbot! Amiga Edition"
@@ -1757,89 +2360,118 @@ group = "Czhulhu"
 source = "script"
 machine = "a1200_030"
 events = [{ at = 30.0, key = "lamiga_v" }]
+area = [640, 256]
 
 [demozoo.8388]
 title = "Vote Now"
 group = "Apathy"
 source = "script"
 machine = "a1200"
+end = 113.5
+ending = "exit"
+area = [640, 256]
 
 [demozoo.346437]
 title = "Votebastards"
 group = "Nukleus"
 source = "script"
+area = [320, 256]
 
 [demozoo.244879]
 title = "Vox Pop -Snowfight in The Heaven-"
 group = "Gnu Design"
 source = "script"
+area = [704, 280]
 
 [demozoo.118024]
 title = "Voxelnoid Theme"
 group = "Triace"
 source = "script"
+area = [320, 200]
 
 [demozoo.3122]
 title = "Voy-Voy"
 group = "Void"
 source = "script"
+end = 718.6
+ending = "loop"
+area = [368, 278]
 
 [demozoo.1914]
 title = "Voyage"
 group = "Razor 1911"
 source = "script"
+end = 765.0
+ending = "loop"
+area = [704, 280]
 
 [demozoo.92619]
 title = "Voyage"
 group = "Fantasy Force"
 source = "script"
+area = [336, 276]
 
 [demozoo.258757]
 title = "Voyage"
 group = "Software of Sweden"
 source = "script"
+area = [640, 288]
 
 [demozoo.250497]
 title = "Voyage au Centre de la Terre"
 group = "Megaforce"
 source = "script"
+area = [704, 256]
 
 [demozoo.9807]
 title = "Voyage In Storm"
 group = "Impulse"
 source = "script"
 machine = "a1200_fast"
+end = 400.0
+ending = "loop"
+area = [784, 568]
 
 [demozoo.142071]
 title = "Voyager"
 group = "Batman Group"
 source = "script"
 machine = "a1200_fast"
+area = [320, 255]
 
 [demozoo.218080]
 title = "Voyager"
 group = "European Software Agency"
 source = "script"
+area = [337, 256]
 
 [demozoo.241455]
 title = "Voyager's Demo"
 group = "Doom"
 source = "script"
+end = 40.4
+ending = "loop"
+area = [640, 256]
 
 [demozoo.220412]
 title = "Vranov '94"
 group = "Vectors / Pici / Agony / Division"
 source = "script"
+area = [352, 283]
 
 [demozoo.230504]
 title = "Vroom"
 group = "Reality"
 source = "script"
+end = 238.2
+ending = "loop"
+area = [320, 252]
 
 [demozoo.227333]
 title = "Vroom - Import"
 group = "Parallax"
 source = "script"
+area = [320, 258]
 
 [demozoo.167242]
 title = "Vrroemm?!"
@@ -1851,30 +2483,40 @@ machine = "a1200"
 title = "Vuku"
 group = "Arcadia Team"
 source = "script"
+area = [642, 269]
 
 [demozoo.238782]
 title = "VUmeters"
 group = "Bounty"
 source = "script"
+area = [672, 256]
 
 [demozoo.223273]
 title = "VWSWAC Intro"
 group = "Paralax Systems"
 source = "script"
+area = [640, 261]
 
 [demozoo.58815]
 title = "Vänner Från Förr"
 group = "Laxative Effects"
 source = "script"
 machine = "a1200"
+end = 175.0
+ending = "exit"
+area = [320, 256]
 
 [demozoo.105983]
 title = "Växthus 7"
 group = "SKBG All-Stars"
 source = "script"
 machine = "a500_1mb"
+end = 361.2
+ending = "exit"
+area = [320, 256]
 
 [demozoo.310071]
 title = "VëRÿ HäRD 25 year anniversary edition"
 group = "Hardcore Mofokkahz"
 source = "script"
+area = [704, 536]

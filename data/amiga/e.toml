@@ -2,12 +2,18 @@
 title = "E"
 group = "Diagnosis"
 source = "script"
+end = 668.7
+ending = "still"
+area = [320, 256]
 
 [demozoo.182275]
 title = "E 163"
 group = "Sardonyx"
 source = "script"
 machine = "a1200"
+end = 105.1
+ending = "exit"
+area = [656, 264]
 
 [demozoo.46195]
 title = "E!"
@@ -16,108 +22,154 @@ source = "script"
 machine = "a1200_030"
 events = [{ at = 30.0, key = "lamiga_v" }]
 run = "bx-etro.not_compressed"
+end = 151.6
+ending = "exit"
+area = [640, 256]
 
 [demozoo.20362]
 title = "e- (Electrons At Work)"
 group = "The Electronic Knights"
 source = "script"
+area = [656, 272]
 
 [demozoo.207699]
 title = "E-605 BBS is alive"
 group = "Tarkus Team"
 source = "script"
+area = [640, 256]
 
 [demozoo.1996]
 title = "E-Stick-Ma 2"
 group = "United Lamers"
 source = "script"
+end = 477.4
+ending = "loop"
+area = [320, 234]
 
 [demozoo.161845]
 title = "e255"
 group = "Sanity / Bomb / Dreamdealers"
 source = "script"
 machine = "a1200_fast"
+end = 273.4
+ending = "exit"
+area = [352, 576]
 
 [demozoo.9051]
 title = "E4 (Excess #4 Promo Dentro)"
 group = "Madwizards"
 source = "script"
 machine = "a1200_fast"
+area = [320, 253]
 
 [demozoo.240171]
 title = "Eagleplayer v1.0 Informer Intro"
 group = "Defect"
 source = "script"
+end = 154.6
+ending = "loop"
+area = [798, 265]
 
 [demozoo.240170]
 title = "Eagleplayer v1.01 Informer Intro"
 group = "Defect"
 source = "script"
+area = [798, 265]
 
 [demozoo.240172]
 title = "Eagleplayer v1.11 Informer Intro"
 group = "Defect"
 source = "script"
+end = 138.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.368824]
 title = "Ear Bros Promo"
 group = "TRSI (Fearmoths fake rebuild)"
 source = "script"
 machine = "a1200_fast"
+end = 100.9
+ending = "exit"
+area = [624, 256]
 
 [demozoo.150128]
 title = "Ear Tear"
 group = "Joga"
 source = "script"
+end = 106.0
+ending = "exit"
+area = [320, 256]
 
 [demozoo.262467]
 title = "Eargasm Tunes Preview"
 group = "The Silents"
 source = "script"
+area = [320, 97]
 
 [demozoo.217314]
 title = "Earsmashers Vol 1 Intro"
 group = "Stack"
 source = "script"
 machine = "a500_ks12"
+end = 109.7
+ending = "loop"
+area = [832, 260]
 
 [demozoo.242070]
 title = "Earth Demo"
 group = "Dynasty"
 source = "script"
 machine = "a500_ks12"
+end = 383.5
+ending = "loop"
+area = [640, 259]
 
 [demozoo.242071]
 title = "Earth Demo Intro"
 group = "Dynasty"
 source = "script"
 machine = "a500_ks12"
+area = [640, 256]
 
 [demozoo.183587]
 title = "Earth's Sorrows"
 group = "Hawk"
 source = "script"
+end = 670.0
+ending = "loop"
+area = [656, 554]
 
 [demozoo.299182]
 title = "Earth's sorrows (Megademo 2)"
 group = "Hawk"
 source = "script"
+end = 670.0
+ending = "loop"
+area = [656, 554]
 
 [demozoo.119533]
 title = "EarthQuake"
 group = "Genesis"
 source = "script"
 machine = "a1200"
+end = 193.4
+ending = "exit"
+area = [304, 256]
 
 [demozoo.202337]
 title = "Eastari"
 group = "Istari"
 source = "script"
+area = [640, 259]
 
 [demozoo.209609]
 title = "Easter Conference 1992 Invitation"
 group = "Phenomena"
 source = "script"
+end = 269.3
+ending = "loop"
+area = [320, 273]
 
 [demozoo.60013]
 title = "Easter Egg"
@@ -125,42 +177,60 @@ group = "FartBay"
 source = "script"
 machine = "a1200_060"
 run = "egg_here"
+end = 191.9
+ending = "still"
+area = [640, 256]
 
 [demozoo.196089]
 title = "Easter Egg"
 group = "Dictators"
 source = "script"
+area = [704, 256]
 
 [demozoo.245565]
 title = "Easter Meeting"
 group = "Hardline"
 source = "script"
+area = [352, 256]
 
 [demozoo.206718]
 title = "Easter Party Cancelled"
 group = "Horizon"
 source = "script"
+end = 256.7
+ending = "loop"
+area = [320, 268]
 
 [demozoo.193587]
 title = "Eastern Cracktro"
 group = "Pulse"
 source = "script"
+area = [640, 231]
 
 [demozoo.121676]
 title = "Eastern Energy"
 group = "Recall"
 source = "script"
+end = 196.7
+ending = "exit"
+area = [320, 270]
 
 [demozoo.195928]
 title = "Easy Art"
 group = "Justice"
 source = "script"
+end = 119.8
+ending = "loop"
+area = [640, 260]
 
 [demozoo.154547]
 title = "Easy Ruling"
 group = "The Silents / North Star"
 source = "script"
 machine = "a1200"
+end = 36.8
+ending = "loop"
+area = [640, 256]
 
 [demozoo.19458]
 title = "Eat 4K"
@@ -175,85 +245,119 @@ source = "script"
 machine = "a1200_060"
 run = "EatCandies/2K4"
 assign = { VER = "Demo:" }
+end = 119.0
+ending = "still"
+area = [640, 256]
 
 [demozoo.242697]
 title = "Eat Carrots"
 group = "Elefantklubben"
 source = "script"
+area = [320, 256]
 
 [demozoo.222594]
 title = "Eat Shit F.A.S.T. And Die"
 group = "The Mighty Druids"
 source = "script"
+end = 413.7
+ending = "loop"
+area = [800, 278]
 
 [demozoo.250175]
 title = "Eat The Feeding Pain"
 group = "Mayhem"
 source = "script"
+area = [320, 250]
 
 [demozoo.24610]
 title = "Eat this"
 group = "Panic"
 source = "script"
+end = 513.6
+ending = "loop"
+area = [352, 277]
 
 [demozoo.18871]
 title = "Eau de Table P."
 group = "Jolly"
 source = "script"
 machine = "a1200_fast"
+area = [368, 284]
 
 [demozoo.263628]
 title = "Ebonstar"
 group = "Tristar"
 source = "script"
+end = 204.7
+ending = "exit"
+area = [640, 256]
 
 [demozoo.26956]
 title = "ECC 93 Intro"
 group = "C-Lous"
 source = "script"
+area = [320, 265]
 
 [demozoo.100496]
 title = "Eccentric Bass"
 group = "Nature / Liquid Motion"
 source = "script"
 machine = "a1200"
+end = 420.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.223918]
 title = "ECES Pack - intro"
 group = "Lethal Inferno"
 source = "script"
+end = 147.0
+ending = "loop"
+area = [320, 211]
 
 [demozoo.236706]
 title = "Echo BBS Intro"
 group = "Cave"
 source = "script"
+end = 272.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.236707]
 title = "Echo BBS Intro 1"
 group = "Cave"
 source = "script"
+area = [320, 256]
 
 [demozoo.344553]
 title = "Echo's Party Demo"
 group = "Plexus"
 source = "script"
+end = 638.5
+ending = "loop"
+area = [320, 287]
 
 [demozoo.30628]
 title = "ECHT"
 group = "Push Entertainment"
 source = "script"
 machine = "a1200_fast"
+end = 231.7
+ending = "exit"
+area = [320, 160]
 
 [demozoo.18979]
 title = "Eclipse"
 group = "Triumph"
 source = "script"
 machine = "a1200_fast"
+area = [1280, 256]
 
 [demozoo.28766]
 title = "Eclipse"
 group = "Scoopex"
 source = "script"
+area = [352, 285]
 
 [demozoo.45794]
 title = "Eclipse"
@@ -266,85 +370,115 @@ note = "Both 68060 ROMs freeze on a vortex at ~105s after PAL selection, with au
 title = "Ecstasy"
 group = "Sonic"
 source = "script"
+area = [512, 282]
 
 [demozoo.237630]
 title = "Ecstasy BBS"
 group = "Corrosion"
 source = "script"
+area = [320, 256]
 
 [demozoo.257284]
 title = "Ectoplazm BBS moves to Hallowed Point"
 group = "Scoopex"
 source = "script"
+area = [400, 256]
 
 [demozoo.334538]
 title = "Ed-209 The Revenge"
 group = "Mode D"
 source = "script"
+area = [320, 243]
 
 [demozoo.209642]
 title = "Edder Copper"
 group = "Aero"
 source = "script"
+end = 672.5
+ending = "loop"
+area = [336, 268]
 
 [demozoo.209643]
 title = "Edder Copper Intro"
 group = "Aero"
 source = "script"
+area = [320, 100]
 
 [demozoo.252371]
 title = "Eddie"
 group = "OKS Import Division"
 source = "script"
 machine = "a500_1mb"
+end = 38.7
+ending = "still"
+area = [640, 256]
 
 [demozoo.247205]
 title = "Eddie Demo -6th demo-"
 group = "It"
 source = "script"
+area = [672, 260]
 
 [demozoo.248554]
 title = "Eddies Return"
 group = "Laserdance"
 source = "script"
+area = [320, 266]
 
 [demozoo.190936]
 title = "Edelwize"
 group = "The Supply Team"
 source = "script"
+area = [704, 256]
 
 [demozoo.252962]
 title = "Edge Except"
 group = "Pas Maters"
 source = "script"
+end = 797.7
+ending = "loop"
+area = [702, 285]
 
 [demozoo.221]
 title = "Edit 0.5"
 group = "Haujobb"
 source = "script"
 machine = "a1200"
+end = 153.5
+ending = "exit"
+area = [318, 209]
 
 [demozoo.44747]
 title = "Educational Sex Lesson"
 group = "Limbo"
 source = "script"
 machine = "a1200_fast"
+end = 108.4
+ending = "exit"
+area = [496, 224]
 
 [demozoo.95399]
 title = "Educational Sex Lesson 2013"
 group = "Limbo"
 source = "script"
 machine = "a1200"
+end = 264.0
+ending = "exit"
+area = [352, 284]
 
 [demozoo.202782]
 title = "Eels 4 Pleazure"
 group = "Creed"
 source = "script"
+end = 283.3
+ending = "loop"
+area = [320, 276]
 
 [demozoo.240749]
 title = "Een Vluggertje"
 group = "Desire"
 source = "script"
+area = [640, 250]
 
 [demozoo.139683]
 title = "eerk"
@@ -356,34 +490,44 @@ result = "unknown"
 title = "Eevertillae on taas asiaa"
 group = "Piffin Nimimerkki"
 source = "script"
+end = 103.4
+ending = "exit"
+area = [320, 256]
 
 [demozoo.226956]
 title = "Effectro.Exhibit-641a.1996.R"
 group = "Ray Bates"
 source = "script"
 machine = "a1200"
+area = [1168, 224]
 
 [demozoo.179669]
 title = "Effeminate"
 group = "Retax"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.242322]
 title = "Effex Party Invitation Demo"
 group = "Effex"
 source = "script"
+area = [640, 256]
 
 [demozoo.20973]
 title = "Effusion"
 group = "Scoopex"
 source = "script"
 machine = "a1200_fast"
+end = 104.5
+ending = "still"
+area = [320, 256]
 
 [demozoo.36622]
 title = "EFK Edison 2012 Intro"
 group = "notCalle"
 source = "script"
+area = [320, 256]
 
 [demozoo.329777]
 title = "Efter Plugget"
@@ -391,59 +535,81 @@ group = "Draco"
 source = "script"
 machine = "a500_512k"
 boot = "floppy"
+area = [640, 266]
 
 [demozoo.195570]
 title = "Egg'n'Spam 1"
 group = "Dual Format"
 source = "script"
+area = [352, 256]
 
 [demozoo.371077]
 title = "Eggs"
 group = "Void"
 source = "script"
+area = [320, 256]
 
 [demozoo.206759]
 title = "Eggstacy"
 group = "Acme Factories"
 source = "script"
+end = 425.5
+ending = "loop"
+area = [352, 240]
 
 [demozoo.45907]
 title = "EggWould"
 group = "The Bullshit Artists"
 source = "script"
 machine = "a1200_030"
+end = 100.9
+ending = "exit"
+area = [320, 255]
 
 [demozoo.24031]
 title = "Ego"
 group = "Focus Design"
 source = "script"
 machine = "a1200_fast"
+area = [320, 191]
 
 [demozoo.258251]
 title = "Ego Trip"
 group = "Cyrus"
 source = "script"
+area = [365, 286]
 
 [demozoo.193821]
 title = "Ego-Trip"
 group = "Trackers"
 source = "script"
+end = 30.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.1915]
 title = "Egregious"
 group = "Kefrens"
 source = "script"
+area = [704, 280]
 
 [demozoo.50842]
 title = "Eh-Mah-cess"
 group = "Dekadence"
 source = "script"
 machine = "a1200_fast"
+end = 440.0
+ending = "loop"
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.6855]
 title = "Ei Saa Peittää"
 group = "Sardonyx"
 source = "script"
+end = 200.5
+ending = "exit"
+area = [352, 280]
 
 [demozoo.259077]
 title = "Ei Seiso - Remix"
@@ -451,16 +617,25 @@ group = "Spedes"
 source = "script"
 machine = "a1200"
 run = "startdemo"
+end = 284.2
+ending = "exit"
+area = [704, 284]
 
 [demozoo.118076]
 title = "eierschaukel"
 group = "Losso"
 source = "script"
+end = 95.9
+ending = "exit"
+area = [320, 233]
 
 [demozoo.136144]
 title = "Eighteen"
 group = "Dekadence"
 source = "script"
+end = 430.0
+ending = "loop"
+area = [352, 257]
 
 [demozoo.313091]
 title = "Eighteen"
@@ -473,51 +648,72 @@ note = "requires Vampire V4 Standalone (Apollo 68080 / SAGA)"
 title = "Eihpos"
 group = "Fast Team / KNS Crew"
 source = "script"
+end = 420.6
+ending = "loop"
+area = [352, 265]
 
 [demozoo.259644]
 title = "Eine Kleine Nacht Musik"
 group = "Surprise! Productions"
 source = "script"
 machine = "a1200_fast"
+end = 107.5
+ending = "exit"
+area = [704, 568]
 
 [demozoo.375338]
 title = "Eire"
 group = "Suspect / Scoopex"
 source = "script"
+end = 126.0
+ending = "exit"
+area = [320, 253]
 
 [demozoo.70692]
 title = "Ejaculation"
 group = "Illusion"
 source = "script"
 machine = "a1200"
+area = [648, 256]
 
 [demozoo.248229]
 title = "Ekademo"
 group = "Complex"
 source = "script"
+area = [352, 283]
 
 [demozoo.163673]
 title = "ekoJ A"
 group = "Sauron"
 source = "script"
 machine = "a1200"
+end = 46.8
+ending = "exit"
+area = [640, 256]
 
 [demozoo.229972]
 title = "Ektoplasma"
 group = "Technoflight"
 source = "script"
+end = 266.3
+ending = "loop"
+area = [340, 251]
 
 [demozoo.393527]
 title = "El Cubito de Benito"
 group = "Goblins"
 source = "script"
 machine = "a1200"
+area = [160, 256]
 
 [demozoo.27838]
 title = "El ocaso del Payaso"
 group = "Goblins"
 source = "script"
 machine = "a1200"
+end = 678.3
+ending = "loop"
+area = [640, 520]
 
 [demozoo.27857]
 title = "El toro de Okam"
@@ -525,98 +721,140 @@ group = "Goblins"
 source = "script"
 machine = "a1200"
 events = [{ at = 60.0, key = "space" }]
+end = 60.1
+ending = "exit"
+area = [320, 256]
 
 [demozoo.166646]
 title = "El-bee"
 group = "Amiga Birthday Committee"
 source = "script"
 machine = "a500_1mb"
+end = 691.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.189742]
 title = "Elastic Bobs"
 group = "Intuition"
 source = "script"
+end = 464.1
+ending = "loop"
+area = [672, 256]
 
 [demozoo.224812]
 title = "Elastic Intro"
 group = "Jam Action"
 source = "script"
+end = 153.0
+ending = "loop"
+area = [640, 256]
 
 [demozoo.239556]
 title = "Elastik Pitch #61"
 group = "dA JoRMaS"
 source = "script"
 machine = "a500_1mb"
+area = [368, 283]
 
 [demozoo.239557]
 title = "Elastik Pitch #63"
 group = "dA JoRMaS"
 source = "script"
+area = [352, 270]
 
 [demozoo.190880]
 title = "Elastik Pitch #64"
 group = "dA JoRMaS"
 source = "script"
 machine = "a1200"
+end = 276.9
+ending = "exit"
+area = [352, 272]
 
 [demozoo.110394]
 title = "Elastik Pitch #69"
 group = "dA JoRMaS"
 source = "script"
 machine = "a1200"
+end = 324.1
+ending = "exit"
+area = [352, 272]
 
 [demozoo.163291]
 title = "Elastik Pitch 62: Detroit Turska"
 group = "dA JoRMaS"
 source = "script"
 machine = "a1200"
+end = 127.5
+ending = "exit"
+area = [352, 272]
 
 [demozoo.239558]
 title = "Elastik Pukki #65"
 group = "dA JoRMaS"
 source = "script"
+end = 177.9
+ending = "loop"
+area = [352, 272]
 
 [demozoo.254148]
 title = "Elastro"
 group = "Pleasure"
 source = "script"
+end = 527.1
+ending = "loop"
+area = [640, 260]
 
 [demozoo.151287]
 title = "Electra"
 group = "Darkage"
 source = "script"
 machine = "a1200"
+area = [320, 200]
 
 [demozoo.255383]
 title = "Electric Chair BBS"
 group = "Ram Jam"
 source = "script"
+area = [320, 256]
 
 [demozoo.322362]
 title = "Electric Lifeforms"
 group = "Ghostown"
 source = "script"
+end = 271.7
+ending = "exit"
+area = [640, 256]
 
 [demozoo.342147]
 title = "Electric Man"
 group = "JosSs"
 source = "script"
+end = 191.5
+ending = "exit"
+area = [320, 178]
 
 [demozoo.4908]
 title = "Electric Ocean"
 group = "Rave Network Overscan / Brainstorm"
 source = "script"
 machine = "a1200_030"
+end = 244.0
+ending = "exit"
+area = [640, 256]
 
 [demozoo.207479]
 title = "Electric Shock"
 group = "Genocide"
 source = "script"
+area = [352, 287]
 
 [demozoo.92386]
 title = "Electrical Ecstasy"
 group = "Amaze"
 source = "script"
+area = [662, 256]
 
 [demozoo.9554]
 title = "Electricity"
@@ -624,77 +862,109 @@ group = "Appendix"
 source = "script"
 machine = "a1200_030"
 run = "APX-Elec.decrunched"
+end = 769.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.294212]
 title = "Electro"
 group = "Power House"
 source = "script"
+end = 430.0
+ending = "loop"
+area = [365, 244]
 
 [demozoo.151968]
 title = "Electro Fright II"
 group = "Mayhem"
 source = "script"
+area = [640, 242]
 
 [demozoo.229375]
 title = "Electro Pack"
 group = "Argon"
 source = "script"
+end = 222.3
+ending = "loop"
+area = [365, 286]
 
 [demozoo.229376]
 title = "Electro Pack 1 Intro"
 group = "Argon"
 source = "script"
+end = 235.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.228114]
 title = "Electro500"
 group = "Ed Sinistar"
 source = "script"
 machine = "a1200_fast"
+area = [320, 256]
 
 [demozoo.385956]
 title = "ElectroFUCK"
 group = "Hack n' Trade"
 source = "script"
 machine = "a1200_030"
+area = [320, 255]
 
 [demozoo.10196]
 title = "Electroluxus"
 group = "Rave Network Overscan"
 source = "script"
 machine = "a1200_030"
+end = 540.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.202458]
 title = "Electromathesis"
 group = "Software Failure"
 source = "script"
 machine = "a1200_060"
+end = 275.5
+ending = "still"
+area = [640, 256]
 
 [demozoo.218058]
 title = "Electronic Erection"
 group = "European Software Agency"
 source = "script"
+area = [672, 276]
 
 [demozoo.228262]
 title = "Electronic Life"
 group = "René Olsthoorn"
 source = "script"
+end = 263.7
+ending = "loop"
+area = [320, 254]
 
 [demozoo.3590]
 title = "Electronic Soul"
 group = "Rave Network Overscan"
 source = "script"
 machine = "a1200_fast"
+end = 192.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.221150]
 title = "Electronic Trip"
 group = "Nova"
 source = "script"
+area = [352, 280]
 
 [demozoo.361872]
 title = "Elefantklubben Deluxe"
 group = "Elefantklubben"
 source = "script"
 machine = "a1200"
+end = 153.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.20777]
 title = "ElefantService"
@@ -702,39 +972,54 @@ group = "After Eights"
 source = "script"
 machine = "a1200_030"
 run = "a8s-64k.exe"
+end = 77.2
+ending = "exit"
+area = [320, 255]
 
 [demozoo.240847]
 title = "Elefont"
 group = "Depth"
 source = "script"
 machine = "a1200"
+end = 116.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.220754]
 title = "Elektor 2"
 group = "Newline"
 source = "script"
+end = 239.8
+ending = "loop"
+area = [640, 259]
 
 [demozoo.20971]
 title = "Elektrik Baby"
 group = "dA JoRMaS"
 source = "script"
 machine = "a1200_fast"
+area = [536, 384]
 
 [demozoo.19402]
 title = "Elektroboy Inside"
 group = "Smoke"
 source = "script"
 machine = "a1200_fast"
+end = 223.1
+ending = "exit"
+area = [320, 176]
 
 [demozoo.251417]
 title = "Elemental Intro"
 group = "Timex"
 source = "script"
+area = [320, 256]
 
 [demozoo.246757]
 title = "Elementary Force BBS Intro"
 group = "Interactive"
 source = "script"
+area = [320, 256]
 
 [demozoo.103032]
 title = "Elements"
@@ -742,94 +1027,130 @@ group = "Logic Probe"
 source = "script"
 machine = "a1200_fast"
 run = "LogicProbe-Elements.exe"
+end = 161.4
+ending = "exit"
+area = [320, 256]
 
 [demozoo.221339]
 title = "Elephant Walk Demo"
 group = "Digital Force International"
 source = "script"
+area = [640, 256]
 
 [demozoo.45308]
 title = "Elevation Died"
 group = "Elevation"
 source = "script"
+end = 111.7
+ending = "loop"
+area = [320, 260]
 
 [demozoo.196030]
 title = "Eleven Seconds Film"
 group = "Delon"
 source = "script"
 machine = "a1200"
+end = 26.9
+ending = "exit"
+area = [640, 512]
 
 [demozoo.313255]
 title = "Elfairy (For Real)"
 group = "Abyss-Connection"
 source = "script"
+end = 687.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.249335]
 title = "Elimination"
 group = "Lizardking"
 source = "script"
+end = 225.2
+ending = "loop"
+area = [640, 256]
 
 [demozoo.234917]
 title = "Eliminator"
 group = "Australian Crackers United"
 source = "script"
+end = 273.2
+ending = "loop"
+area = [702, 256]
 
 [demozoo.263286]
 title = "Elite"
 group = "TriTech"
 source = "script"
+area = [640, 256]
 
 [demozoo.254255]
 title = "Elite Gruppen Bornet"
 group = "Poro"
 source = "script"
 machine = "a1200"
+end = 795.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.257681]
 title = "Elite Manual Intro"
 group = "Sensor"
 source = "script"
+area = [640, 256]
 
 [demozoo.216833]
 title = "Elite Pack 4 Intro"
 group = "Team-X"
 source = "script"
+area = [704, 259]
 
 [demozoo.208972]
 title = "Elite Rulez"
 group = "Acume"
 source = "script"
+area = [368, 238]
 
 [demozoo.275723]
 title = "Elitech"
 group = "Crazy Boys"
 source = "script"
 machine = "a1200_fast"
+area = [640, 520]
 
 [demozoo.235068]
 title = "Elle"
 group = "Arise"
 source = "script"
+area = [320, 256]
 
 [demozoo.195029]
 title = "Ellos"
 group = "Craze"
 source = "script"
+area = [318, 256]
 
 [demozoo.210422]
 title = "Elmex Flashes"
 group = "Paranoid"
 source = "script"
+area = [365, 286]
 
 [demozoo.223625]
 title = "Elminster Stuff 13"
 group = "Elite Inc. / Arcana"
 source = "script"
+end = 152.3
+ending = "loop"
+area = [309, 285]
 
 [demozoo.223626]
 title = "Elminster Stuff 3"
 group = "Elite Inc. / Arcana"
 source = "script"
+end = 175.2
+ending = "loop"
+area = [309, 285]
 
 [demozoo.9389]
 title = "Elthiag"
@@ -837,32 +1158,46 @@ group = "Floppy"
 source = "script"
 machine = "a1200"
 run = "FLP-Elthiag.exe"
+area = [293, 255]
 
 [demozoo.143585]
 title = "Eltro"
 group = "Eltech"
 source = "script"
+end = 670.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.90444]
 title = "Elviras Spellbook"
 group = "The Earl of the Dark / Tridi"
 source = "script"
+end = 313.6
+ending = "loop"
+area = [640, 259]
 
 [demozoo.105993]
 title = "Elvis The Elvisp"
 group = "Candle"
 source = "script"
 machine = "a1200"
+end = 103.1
+ending = "exit"
+area = [320, 268]
 
 [demozoo.353268]
 title = "Elwood's Demo (Triple Sinus)"
 group = "Blade"
 source = "script"
+end = 361.5
+ending = "loop"
+area = [320, 174]
 
 [demozoo.9011]
 title = "Elysium"
 group = "Sanity"
 source = "script"
+area = [352, 256]
 
 [demozoo.223162]
 title = "Elyts Deppir"
@@ -870,16 +1205,21 @@ group = "Smellon"
 source = "script"
 machine = "a1200"
 run = "elyts_deppir.EXE"
+end = 61.4
+ending = "exit"
+area = [640, 512]
 
 [demozoo.151096]
 title = "Em Err Kau"
 group = "iNSANE"
 source = "script"
+area = [344, 249]
 
 [demozoo.241062]
 title = "Embarassing - The Intro"
 group = "Diffusion"
 source = "script"
+area = [352, 284]
 
 [demozoo.31914]
 title = "Embraced"
@@ -892,6 +1232,7 @@ run = "FLP-EMBRACED.EXE"
 title = "Embrolic Coding"
 group = "X-Trade"
 source = "script"
+area = [730, 286]
 
 [demozoo.7474]
 title = "Embryo"
@@ -900,107 +1241,154 @@ source = "script"
 machine = "a1200"
 run = "embryo.exe"
 assign = { embryo = "Demo:" }
+end = 255.0
+ending = "loop"
+area = [640, 512]
 
 [demozoo.228131]
 title = "Emerald Cruncher One"
 group = "Flame"
 source = "script"
+end = 645.4
+ending = "loop"
+area = [320, 272]
 
 [demozoo.263734]
 title = "Emmanuelle"
 group = "Trilogy"
 source = "script"
+area = [640, 256]
 
 [demozoo.226651]
 title = "Emotions"
 group = "The Zynaps"
 source = "script"
+area = [320, 272]
 
 [demozoo.244432]
 title = "Emotions 33 - menu"
 group = "Frantic"
 source = "script"
+end = 131.1
+ending = "loop"
+area = [400, 255]
 
 [demozoo.214315]
 title = "Emperor of the Mines"
 group = "Mirage UK"
 source = "script"
+end = 265.5
+ending = "loop"
+area = [334, 268]
 
 [demozoo.116763]
 title = "Emperor of the North Pole"
 group = "Spaceballs"
 source = "script"
+end = 190.8
+ending = "still"
+area = [640, 512]
 
 [demozoo.258942]
 title = "Empire"
 group = "Depeche"
 source = "script"
+area = [352, 268]
 
 [demozoo.182383]
 title = "Empire BBS Open"
 group = "Zenith"
 source = "script"
+area = [640, 239]
 
 [demozoo.88616]
 title = "Empty Silence"
 group = "Shade"
 source = "script"
+end = 300.0
+ending = "loop"
+area = [352, 256]
 
 [demozoo.216625]
 title = "Empty Tankard Menu"
 group = "Rebels"
 source = "script"
+end = 370.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.243124]
 title = "Empty Tankard Preview"
 group = "Essence"
 source = "script"
+end = 106.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.5786]
 title = "Emptyhead"
 group = "Rednex"
 source = "script"
 machine = "a1200_fast"
+end = 279.5
+ending = "still"
+area = [1408, 572]
 
 [demozoo.139054]
 title = "En Hur Snygg Dentro Som Helst"
 group = "Massive"
 source = "script"
+end = 540.4
+ending = "exit"
+area = [704, 284]
 
 [demozoo.211608]
 title = "En Lille Party Intro"
 group = "Menace"
 source = "script"
+area = [320, 256]
 
 [demozoo.222404]
 title = "En Man med Copper"
 group = "Infernalia Inc"
 source = "script"
+end = 492.5
+ending = "loop"
+area = [640, 256]
 
 [demozoo.60187]
 title = "en osaa"
 group = "ISO"
 source = "script"
+area = [320, 200]
 
 [demozoo.386234]
 title = "En Röst i Natten"
 group = "Death Defiers"
 source = "script"
+area = [704, 264]
 
 [demozoo.371375]
 title = "Enchanted Glitch"
 group = "Cosmic Orbs"
 source = "script"
+end = 838.4
+ending = "loop"
+area = [352, 286]
 
 [demozoo.153661]
 title = "Enchanter"
 group = "Supplex"
 source = "script"
+end = 132.7
+ending = "loop"
+area = [320, 181]
 
 [demozoo.172636]
 title = "Enchantment Under the Sea"
 group = "Resistance"
 source = "script"
+area = [320, 256]
 
 [demozoo.35444]
 title = "Encore"
@@ -1008,11 +1396,15 @@ group = "Floppy"
 source = "script"
 machine = "a1200_fast"
 run = "flp-encore"
+end = 130.0
+ending = "loop"
+area = [640, 256]
 
 [demozoo.200525]
 title = "End of Maloy"
 group = "The Silents"
 source = "script"
+area = [686, 277]
 
 [demozoo.5791]
 title = "End of the Misery"
@@ -1024,68 +1416,93 @@ machine = "a1200"
 title = "End of Transmission"
 group = "Phoenix"
 source = "script"
+end = 569.5
+ending = "loop"
+area = [640, 260]
 
 [demozoo.294214]
 title = "End of Year"
 group = "Power House"
 source = "script"
+end = 429.0
+ending = "loop"
+area = [730, 256]
 
 [demozoo.153774]
 title = "End Part - Storm Vectors"
 group = "Alcatraz"
 source = "script"
+area = [640, 256]
 
 [demozoo.244011]
 title = "Endeavour BBS"
 group = "Fever Design"
 source = "script"
+end = 105.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.242873]
 title = "Endless Bobs -Spiritual Healing BBS Intro-"
 group = "Endless Piracy"
 source = "script"
+area = [640, 256]
 
 [demozoo.260575]
 title = "Endless Hope"
 group = "Terminators"
 source = "script"
+area = [320, 272]
 
 [demozoo.242875]
 title = "Endless Piracy is dead"
 group = "Endless Piracy"
 source = "script"
+area = [365, 229]
 
 [demozoo.18442]
 title = "Endolymfa"
 group = "Balance"
 source = "script"
 machine = "a1200_fast"
+area = [320, 256]
 
 [demozoo.277867]
 title = "Endpart"
 group = "Sign"
 source = "script"
+end = 409.2
+ending = "loop"
+area = [349, 286]
 
 [demozoo.209428]
 title = "Endtheme"
 group = "Bug"
 source = "script"
+area = [319, 6]
 
 [demozoo.227497]
 title = "Endtro"
 group = "FB Softwares"
 source = "script"
+area = [320, 255]
 
 [demozoo.243034]
 title = "Enemies Alive"
 group = "Enemies"
 source = "script"
+end = 722.1
+ending = "loop"
+area = [736, 276]
 
 [demozoo.104096]
 title = "Enemy"
 group = "Phase Truce"
 source = "script"
 machine = "a1200_fast"
+end = 398.2
+ending = "exit"
+area = [315, 240]
 
 [demozoo.20271]
 title = "Enemy of Referee"
@@ -1097,12 +1514,18 @@ result = "unknown"
 title = "Energetic Moving"
 group = "Wizzcat"
 source = "script"
+end = 521.1
+ending = "loop"
+area = [352, 256]
 
 [demozoo.32606]
 title = "Energie"
 group = "X-Zone"
 source = "script"
 machine = "a1200"
+end = 128.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.134615]
 title = "Energie"
@@ -1115,28 +1538,41 @@ title = "Energy - Fraction II"
 group = "Gods"
 source = "script"
 machine = "a1200_fast"
+end = 340.9
+ending = "exit"
+area = [640, 256]
 
 [demozoo.100509]
 title = "Energy Bar"
 group = "Focus Design"
 source = "script"
 machine = "a1200_fast"
+end = 225.0
+ending = "loop"
+area = [320, 200]
 
 [demozoo.207259]
 title = "Energy-Hypnotic-Awesome Party Informer"
 group = "Awesome"
 source = "script"
+end = 141.2
+ending = "loop"
+area = [752, 218]
 
 [demozoo.205386]
 title = "Enforcement"
 group = "Zero Defects"
 source = "script"
+area = [704, 548]
 
 [demozoo.19409]
 title = "Enforcing the Law"
 group = "Powerline"
 source = "script"
 machine = "a1200_060"
+end = 237.7
+ending = "still"
+area = [640, 528]
 
 [demozoo.32984]
 title = "Engine"
@@ -1144,32 +1580,46 @@ group = "Focus Design"
 source = "script"
 machine = "a1200"
 run = "Engine.exe"
+end = 125.2
+ending = "exit"
+area = [320, 261]
 
 [demozoo.39719]
 title = "Engine"
 group = "Whelpz"
 source = "script"
 machine = "a1200_030"
+end = 195.6
+ending = "exit"
+area = [640, 256]
 
 [demozoo.262466]
 title = "England Section Born"
 group = "The Silents"
 source = "script"
+area = [352, 260]
 
 [demozoo.261711]
 title = "England-Finland"
 group = "X-Men"
 source = "script"
+area = [374, 208]
 
 [demozoo.213779]
 title = "English Division BBS Intro"
 group = "Fusion"
 source = "script"
+end = 160.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.234215]
 title = "Enhanced Blitter Lines"
 group = "Anarchy"
 source = "script"
+end = 340.2
+ending = "loop"
+area = [368, 261]
 
 [demozoo.21527]
 title = "Eniac"
@@ -1177,95 +1627,138 @@ group = "Floppy"
 source = "script"
 machine = "a1200"
 run = "FLP-Eniac4kFV.exe"
+end = 145.7
+ending = "exit"
+area = [255, 251]
 
 [demozoo.241128]
 title = "Eniac"
 group = "Disorder"
 source = "script"
 machine = "a1200"
+end = 305.0
+ending = "loop"
+area = [736, 564]
 
 [demozoo.143]
 title = "Enigma"
 group = "Phenomena"
 source = "script"
+end = 700.0
+ending = "loop"
+area = [704, 275]
 
 [demozoo.258637]
 title = "Enigmas Demo"
 group = "Slipstream"
 source = "script"
 machine = "a1200"
+area = [352, 271]
 
 [demozoo.22463]
 title = "Enjoy The Silents"
 group = "The Silents"
 source = "script"
+end = 745.0
+ending = "loop"
+area = [352, 271]
 
 [demozoo.188109]
 title = "Enjoystick"
 group = "2000 A.D."
 source = "script"
+end = 609.8
+ending = "loop"
+area = [640, 275]
 
 [demozoo.8730]
 title = "Enlight 96 Invitation"
 group = "Looker House"
 source = "script"
 machine = "a1200"
+area = [624, 256]
 
 [demozoo.196368]
 title = "Ensignia Bench"
 group = "Ensignia"
 source = "script"
+end = 193.0
+ending = "exit"
+area = [640, 256]
 
 [demozoo.64416]
 title = "Enter"
 group = "Laxative Effects"
 source = "script"
 machine = "a1200"
+area = [640, 512]
 
 [demozoo.223321]
 title = "Enter The Bond Cave - Bondmine 2"
 group = "De Bond"
 source = "script"
+end = 241.6
+ending = "exit"
+area = [320, 271]
 
 [demozoo.277643]
 title = "Enter The Dotmatrix"
 group = "Xeron"
 source = "script"
 machine = "a1200"
+end = 196.8
+ending = "exit"
+area = [320, 256]
 
 [demozoo.205]
 title = "Entering Hypnosis"
 group = "Haujobb"
 source = "script"
 machine = "a1200_fast"
+end = 157.2
+ending = "exit"
+area = [319, 211]
 
 [demozoo.241137]
 title = "Enterprize-Intro"
 group = "Disknet"
 source = "script"
+end = 201.0
+ending = "loop"
+area = [704, 275]
 
 [demozoo.2168]
 title = "Enthusiasm"
 group = "The Errors"
 source = "script"
+end = 220.5
+ending = "loop"
+area = [780, 256]
 
 [demozoo.294898]
 title = "Entitys First"
 group = "The Brothers"
 source = "script"
 machine = "a1200"
+area = [640, 204]
 
 [demozoo.215185]
 title = "Entropy"
 group = "Resolution"
 source = "script"
 machine = "a1200_fast"
+end = 129.9
+ending = "exit"
+area = [336, 276]
 
 [demozoo.371379]
 title = "Entropy Chamber"
 group = "Logicoma"
 source = "script"
 machine = "a1200_030"
+end = 605.6
+ending = "exit"
+area = [320, 128]
 
 [demozoo.202831]
 title = "Eon"
@@ -1273,24 +1766,35 @@ group = "The Black Lotus"
 source = "script"
 disks = ["tbl_eon_party_ver_disk1.adf", "tbl_eon_party_ver_disk2.adf"]
 events = [{ at = 160.3, disk = 2 }]
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.34510]
 title = "Eph vs Cpu"
 group = "Ephidrena"
 source = "script"
 machine = "a1200_fast"
+end = 128.3
+ending = "exit"
+area = [320, 203]
 
 [demozoo.374173]
 title = "Ephemeral Permanence"
 group = "Software Failure"
 source = "script"
 machine = "a1200_fast"
+end = 181.5
+ending = "still"
+area = [640, 288]
 
 [demozoo.253823]
 title = "Epidemic"
 group = "Phase Truce"
 source = "script"
 machine = "a1200"
+end = 193.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.38797]
 title = "Epilepsy"
@@ -1298,17 +1802,24 @@ group = "Latex"
 source = "script"
 machine = "a1200_fast"
 run = "Main.Bin"
+area = [320, 256]
 
 [demozoo.218875]
 title = "Epilepsy"
 group = "Perspex"
 source = "script"
+end = 492.8
+ending = "loop"
+area = [352, 284]
 
 [demozoo.3123]
 title = "Epileptic"
 group = "Apathy"
 source = "script"
 machine = "a1200_fast"
+end = 129.8
+ending = "exit"
+area = [672, 261]
 
 [demozoo.35129]
 title = "Episode"
@@ -1321,32 +1832,46 @@ run = "episode/Episode.exe"
 title = "Epson Scanner"
 group = "Nova Acies"
 source = "script"
+area = [320, 212]
 
 [demozoo.17978]
 title = "EQ-4K"
 group = "The Black Lotus"
 source = "script"
 machine = "a1200"
+end = 100.1
+ending = "exit"
+area = [320, 199]
 
 [demozoo.257285]
 title = "Equa-Dux Intro"
 group = "Share and Enjoy / Scoopex"
 source = "script"
+end = 800.4
+ending = "loop"
+area = [640, 256]
 
 [demozoo.214256]
 title = "Equalization"
 group = "Digital Artists Inc."
 source = "script"
+end = 249.5
+ending = "loop"
+area = [320, 231]
 
 [demozoo.244393]
 title = "Equalizer v2"
 group = "Freedom Force"
 source = "script"
+area = [320, 252]
 
 [demozoo.240705]
 title = "Equalizers"
 group = "Destiny Seven"
 source = "script"
+end = 347.9
+ending = "loop"
+area = [640, 256]
 
 [demozoo.258638]
 title = "Equalogo"
@@ -1359,32 +1884,44 @@ note = "Colored raster stripes cover AmigaDOS, then a task-held requester appear
 title = "Equalogo 2"
 group = "Slipstream"
 source = "script"
+end = 323.7
+ending = "loop"
+area = [736, 261]
 
 [demozoo.222329]
 title = "Equamania II and Drunken Skulls"
 group = "Delerious Design"
 source = "script"
+area = [640, 256]
 
 [demozoo.26951]
 title = "Equation"
 group = "Infect"
 source = "script"
+end = 249.5
+ending = "exit"
+area = [352, 286]
 
 [demozoo.7260]
 title = "Equations"
 group = "Cyberstate"
 source = "script"
 events = [{ at = 30.0, key = "lmb" }]
+end = 137.5
+ending = "loop"
+area = [640, 258]
 
 [demozoo.352330]
 title = "Equilibrium"
 group = "PACiF!C"
 source = "script"
+area = [256, 256]
 
 [demozoo.214687]
 title = "Equinox"
 group = "Binary"
 source = "script"
+area = [352, 261]
 
 [demozoo.208218]
 title = "Equinox BBS Intro - Spread Intro"
@@ -1396,11 +1933,13 @@ result = "unknown"
 title = "Equintro"
 group = "The Giants"
 source = "script"
+area = [320, 253]
 
 [demozoo.252239]
 title = "Equipoise BBS Is Alive"
 group = "Noxious"
 source = "script"
+area = [320, 256]
 
 [demozoo.121682]
 title = "Equipose"
@@ -1408,103 +1947,144 @@ group = "Complex"
 source = "script"
 machine = "a500_1mb"
 events = [{ at = 30.0, key = "lmb" }]
+end = 425.4
+ending = "loop"
+area = [656, 526]
 
 [demozoo.198528]
 title = "Equivoque"
 group = "Academy"
 source = "script"
+area = [336, 174]
 
 [demozoo.5790]
 title = "Eradication"
 group = "iNSANE"
 source = "script"
+end = 395.2
+ending = "loop"
+area = [736, 568]
 
 [demozoo.9386]
 title = "EraserHead"
 group = "Floppy"
 source = "script"
 machine = "a1200_fast"
+area = [640, 258]
 
 [demozoo.46288]
 title = "Erazorhead"
 group = "Razor 1911"
 source = "script"
+end = 382.5
+ending = "still"
+area = [640, 225]
 
 [demozoo.278403]
 title = "Ergens in Het Klompenland"
 group = "Conquest"
 source = "script"
 machine = "a500_512k"
+area = [320, 256]
 
 [demozoo.31952]
 title = "Error - The Intro"
 group = "Control"
 source = "script"
 machine = "a1200"
+end = 144.3
+ending = "exit"
+area = [704, 270]
 
 [demozoo.355228]
 title = "Error Demo"
 group = "The Final Revolution"
 source = "script"
 machine = "a500_ks12"
+end = 658.8
+ending = "loop"
+area = [700, 272]
 
 [demozoo.222966]
 title = "Esa On Huora"
 group = "Punikit"
 source = "script"
+end = 80.0
+ending = "loop"
+area = [320, 214]
 
 [demozoo.222967]
 title = "Esa Tykkaa Anterosta!"
 group = "Punikit"
 source = "script"
+area = [320, 272]
 
 [demozoo.352397]
 title = "ESA Visionmagic Intro"
 group = "European Software Agency"
 source = "script"
+area = [674, 256]
 
 [demozoo.393538]
 title = "Escrotomancia con elegancia"
 group = "Goblins"
 source = "script"
+end = 136.9
+ending = "exit"
+area = [336, 256]
 
 [demozoo.246121]
 title = "Eskilstuna Party Invitation"
 group = "Horizon / Software of Sweden"
 source = "script"
+end = 520.9
+ending = "loop"
+area = [400, 249]
 
 [demozoo.222905]
 title = "Esko Aho Sucks"
 group = "Anchovy Sisters"
 source = "script"
+area = [320, 253]
 
 [demozoo.208087]
 title = "Eskon Haastattelu"
 group = "D-29"
 source = "script"
+area = [320, 256]
 
 [demozoo.18984]
 title = "Espen Bredesen"
 group = "Dual Crew Shining / Orange"
 source = "script"
 machine = "a1200"
+end = 146.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.2744]
 title = "Espen loves BZH"
 group = "Boozoholics"
 source = "script"
 machine = "a1200_030"
+end = 326.6
+ending = "loop"
+area = [320, 200]
 
 [demozoo.8885]
 title = "Estadiol"
 group = "Potion"
 source = "script"
 machine = "a1200_030"
+end = 285.6
+ending = "exit"
+area = [1408, 198]
 
 [demozoo.228636]
 title = "Eternal Dreams"
 group = "Division A"
 source = "script"
+area = [352, 285]
 
 [demozoo.333254]
 title = "Eternal Madness"
@@ -1519,39 +2099,50 @@ run = "Eternal Madness"
 title = "Eternal Terror preview"
 group = "Beyond"
 source = "script"
+end = 407.1
+ending = "loop"
+area = [320, 274]
 
 [demozoo.89563]
 title = "Eternity"
 group = "Spasm"
 source = "script"
 machine = "a1200"
+end = 91.9
+ending = "still"
+area = [320, 256]
 
 [demozoo.195758]
 title = "Eternity"
 group = "Psykotrope"
 source = "script"
 machine = "a1200"
+area = [352, 282]
 
 [demozoo.246586]
 title = "Eternity"
 group = "Infect"
 source = "script"
+area = [305, 256]
 
 [demozoo.213015]
 title = "Eternity BBS Intro"
 source = "script"
+area = [320, 255]
 
 [demozoo.215176]
 title = "Eternity BBS Intro"
 group = "Cannabis"
 source = "script"
 machine = "a1200"
+area = [320, 255]
 
 [demozoo.245728]
 title = "Eternity II"
 group = "Haujobb"
 source = "script"
 machine = "a1200"
+area = [640, 494]
 
 [demozoo.22695]
 title = "Etic"
@@ -1559,47 +2150,70 @@ group = "Digital"
 source = "script"
 machine = "a1200_030"
 run = "etic_c"
+end = 97.7
+ending = "exit"
+area = [640, 256]
 
 [demozoo.255384]
 title = "Etnies Born"
 group = "Ram Jam"
 source = "script"
+end = 57.7
+ending = "loop"
+area = [640, 274]
 
 [demozoo.212072]
 title = "Etno"
 group = "ISCH Crew"
 source = "script"
+end = 74.3
+ending = "loop"
+area = [736, 282]
 
 [demozoo.347758]
 title = "Etoile"
 group = "Psykotrope"
 source = "script"
 run = "07"
+area = [352, 256]
 
 [demozoo.242698]
 title = "Ett Elefantro"
 group = "Elefantklubben"
 source = "script"
+end = 463.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.242699]
 title = "Ett Elefantro 2"
 group = "Elefantklubben"
 source = "script"
+area = [320, 256]
 
 [demozoo.377339]
 title = "Ett Intro (Vingtro)"
 group = "Troon"
 source = "script"
+end = 669.0
+ending = "loop"
+area = [704, 284]
 
 [demozoo.224451]
 title = "Ettan"
 group = "Sopp"
 source = "script"
+end = 295.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.89949]
 title = "Etvintro"
 group = "Exotic Men"
 source = "script"
+end = 150.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.151284]
 title = "Euphoria"
@@ -1607,137 +2221,190 @@ group = "Picco"
 source = "script"
 machine = "a1200_fast"
 run = "Euphoria.exe"
+end = 143.3
+ending = "loop"
+area = [320, 258]
 
 [demozoo.226741]
 title = "Euphoria"
 group = "Copperteam"
 source = "script"
+end = 402.1
+ending = "loop"
+area = [728, 279]
 
 [demozoo.262331]
 title = "Euphoria"
 group = "The Giants"
 source = "script"
+end = 449.6
+ending = "loop"
+area = [640, 269]
 
 [demozoo.221862]
 title = "Euphoria 90"
 group = "Annex"
 source = "script"
+area = [640, 257]
 
 [demozoo.225405]
 title = "Euphoria 99"
 group = "Albedo Daemons"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.218271]
 title = "Euphrosyniac Musicdisk - Preview"
 group = "Death Defiers"
 source = "script"
+end = 640.0
+ending = "loop"
+area = [336, 276]
 
 [demozoo.207997]
 title = "Euro Trade Center BBS Ad"
 group = "Outlaws"
 source = "script"
+area = [320, 253]
 
 [demozoo.90008]
 title = "EuroChart 25 Trailer Intro"
 group = "Genocide / Stellar"
 source = "script"
 machine = "a1200"
+end = 196.6
+ending = "loop"
+area = [352, 283]
 
 [demozoo.246665]
 title = "Eurochart 28 Intro"
 group = "Impact DK"
 source = "script"
 machine = "a1200"
+end = 85.0
+ending = "exit"
+area = [640, 320]
 
 [demozoo.240848]
 title = "Eurochart 29 Intro"
 group = "Depth / Puzzle"
 source = "script"
 machine = "a1200"
+end = 142.1
+ending = "exit"
+area = [654, 270]
 
 [demozoo.240849]
 title = "Eurochart 33 Intro"
 group = "Depth"
 source = "script"
 machine = "a1200_fast"
+area = [640, 256]
 
 [demozoo.237751]
 title = "Eurochart 34 Intro"
 group = "Cromatics"
 source = "script"
 machine = "a1200_fast"
+end = 120.8
+ending = "exit"
+area = [320, 256]
 
 [demozoo.130195]
 title = "Eurochart 35 Intro"
 group = "Loonies"
 source = "script"
 machine = "a1200_fast"
+end = 134.4
+ending = "exit"
+area = [640, 256]
 
 [demozoo.244264]
 title = "Eurochart 39 Intro"
 group = "Focus Design"
 source = "script"
 machine = "a1200_fast"
+area = [320, 256]
 
 [demozoo.9368]
 title = "Eurochart 40 Intro"
 group = "Spaceballs"
 source = "script"
 machine = "a1200_fast"
+end = 167.6
+ending = "exit"
+area = [320, 256]
 
 [demozoo.247292]
 title = "Eurochart 42 Intro"
 group = "Iris"
 source = "script"
 machine = "a1200"
+end = 110.0
+ending = "exit"
+area = [320, 256]
 
 [demozoo.251861]
 title = "Eurochart 43 Intro"
 group = "Nah-Kolor"
 source = "script"
 machine = "a1200_fast"
+area = [640, 204]
 
 [demozoo.244834]
 title = "Eurochart 47 Intro"
 group = "Gods"
 source = "script"
 machine = "a1200_fast"
+end = 506.0
+ending = "exit"
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.257286]
 title = "Eurocharts 30 Informer"
 group = "Scoopex"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.254595]
 title = "Europack 10 Intro"
 group = "Prologic"
 source = "script"
 boot = "floppy"
+end = 463.0
+ending = "loop"
+area = [348, 256]
 
 [demozoo.218456]
 title = "Europack 17 Intro"
 group = "Asperity"
 source = "script"
 boot = "floppy"
+area = [368, 131]
 
 [demozoo.262464]
 title = "Europack 2 Intro"
 group = "The Silents"
 source = "script"
+area = [320, 264]
 
 [demozoo.308298]
 title = "Europe 1992"
 group = "Amiga Crimes"
 source = "script"
+area = [323, 268]
 
 [demozoo.240304]
 title = "Europe's Chaos Is Back Online"
 group = "Delight"
 source = "script"
 run = "delight"
+end = 266.2
+ending = "loop"
+area = [704, 256]
 
 [demozoo.32298]
 title = "Eurotica"
@@ -1745,27 +2412,34 @@ group = "Erotic Design"
 source = "script"
 machine = "a1200"
 run = "Eurotica.exe"
+end = 405.3
+ending = "loop"
+area = [680, 572]
 
 [demozoo.274879]
 title = "Eurotop 5 Menu"
 group = "Artefact"
 source = "script"
+area = [652, 260]
 
 [demozoo.222673]
 title = "Eurotop Preview Pack 01 Intro"
 group = "Artefact"
 source = "script"
+area = [652, 260]
 
 [demozoo.208474]
 title = "Eurotrade"
 group = "The Warfalcons"
 source = "script"
+area = [320, 256]
 
 [demozoo.48061]
 title = "Euskacto"
 group = "Network"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.251773]
 title = "Euskal 3 Vote Disk"
@@ -1784,6 +2458,7 @@ events = [{ at = 36.0, key = "lmb", pos = [508, 228] }]
 title = "Euskal Amiga Party Invitation"
 group = "Artifizial"
 source = "script"
+area = [320, 256]
 
 [demozoo.251951]
 title = "Euskal Party 5 Invitation"
@@ -1791,6 +2466,7 @@ group = "Network"
 source = "script"
 machine = "a1200_fast"
 events = [{ at = 30.0, key = "lmb" }]
+area = [640, 512]
 
 [demozoo.173805]
 title = "evar_rof"
@@ -1798,11 +2474,13 @@ group = "iNSANE"
 source = "script"
 machine = "a1200"
 run = "evar_rof"
+area = [320, 256]
 
 [demozoo.264760]
 title = "Eve-L I"
 group = "Wildfire"
 source = "script"
+area = [320, 256]
 
 [demozoo.139680]
 title = "Evelyn"
@@ -1814,22 +2492,30 @@ result = "unknown"
 title = "Even More Bugs"
 group = "Rabies"
 source = "script"
+end = 808.5
+ending = "loop"
+area = [320, 277]
 
 [demozoo.127522]
 title = "Evening At Basrah"
 group = "Australian Drug Foundation"
 source = "script"
 machine = "a1200_060"
+end = 303.6
+ending = "still"
+area = [320, 200]
 
 [demozoo.229405]
 title = "Every Joke Is Deadly"
 group = "Abandon"
 source = "script"
+area = [318, 250]
 
 [demozoo.115697]
 title = "Everybody Dance"
 group = "Scoopex"
 source = "script"
+area = [640, 256]
 
 [demozoo.31856]
 title = "Everyone is Jesus"
@@ -1837,17 +2523,24 @@ group = "New Age"
 source = "script"
 machine = "a1200"
 run = "jesus.exe"
+end = 115.7
+ending = "still"
+area = [320, 256]
 
 [demozoo.33735]
 title = "Everything Dies"
 group = "Venus Art"
 source = "script"
 machine = "a1200_060"
+end = 294.9
+ending = "still"
+area = [640, 256]
 
 [demozoo.326956]
 title = "Everything Turns"
 group = "Rebels"
 source = "script"
+area = [320, 256]
 
 [demozoo.160452]
 title = "Everyway"
@@ -1861,50 +2554,65 @@ group = "Candle"
 source = "script"
 machine = "a1200_fast"
 run = "CDL-EVERY.exe"
+end = 159.6
+ending = "exit"
+area = [320, 256]
 
 [demozoo.218549]
 title = "Evidence of Existence"
 group = "Dark Star"
 source = "script"
+area = [640, 268]
 
 [demozoo.3768]
 title = "Evil"
 group = "Xeron / Doom"
 source = "script"
 machine = "a1200_fast"
+area = [320, 200]
 
 [demozoo.253719]
 title = "Evil Dead Has Moved"
 group = "Phuture 303"
 source = "script"
+end = 444.1
+ending = "loop"
+area = [640, 256]
 
 [demozoo.92771]
 title = "Evil Impulse"
 group = "Venus Art"
 source = "script"
 machine = "a1200_fast"
+end = 418.4
+ending = "exit"
+area = [640, 512]
 
 [demozoo.223185]
 title = "Evil Meditation Intro"
 group = "Kefrens / Evil Meditation"
 source = "script"
 boot = "floppy"
+area = [320, 256]
 
 [demozoo.269607]
 title = "Evil Men Demo"
 group = "Amiga Industries / Freedom Force"
 source = "script"
+area = [351, 256]
 
 [demozoo.250334]
 title = "Evil Moon BBStro"
 group = "Matrix"
 source = "script"
 machine = "a1200"
+area = [656, 256]
 
 [demozoo.188554]
 title = "Evil Star"
 group = "Kefrens / 7up Crew"
 source = "script"
+area = [668, 268]
 
 [demozoo.155225]
 title = "Evil Starter"
@@ -1912,64 +2620,94 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "Evil/starter"
+end = 83.2
+ending = "still"
+area = [640, 256]
 
 [demozoo.232038]
 title = "Evilings 11 - Intro"
 group = "Accession"
 source = "script"
+end = 402.7
+ending = "loop"
+area = [352, 550]
 
 [demozoo.232039]
 title = "Evilings 15 Intro"
 group = "Accession"
 source = "script"
+end = 365.4
+ending = "loop"
+area = [352, 550]
 
 [demozoo.355443]
 title = "Evokaetion"
 group = "The Electronic Knights"
 source = "script"
 machine = "a500_1mb"
+area = [320, 256]
 
 [demozoo.213017]
 title = "Evolutif Pack IV Intro"
 group = "LSD"
 source = "script"
+end = 226.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.136141]
 title = "Evolution"
 group = "Nah-Kolor"
 source = "script"
 machine = "a1200_fast"
+end = 138.2
+ending = "exit"
+area = [320, 256]
 
 [demozoo.156632]
 title = "Evolution"
 group = "Angels"
 source = "script"
+area = [352, 285]
 
 [demozoo.165412]
 title = "Evolution"
 group = "Desire"
 source = "script"
+area = [704, 570]
 
 [demozoo.244108]
 title = "Evolution 16 Intro"
 group = "Flash Production"
 source = "script"
+end = 205.4
+ending = "loop"
+area = [368, 248]
 
 [demozoo.244110]
 title = "Evolution 17 Intro"
 group = "Flash Production"
 source = "script"
+end = 154.5
+ending = "loop"
+area = [368, 248]
 
 [demozoo.244111]
 title = "Evolution 19 Intro"
 group = "Flash Production"
 source = "script"
+end = 205.4
+ending = "loop"
+area = [368, 248]
 
 [demozoo.244112]
 title = "Evolution 26 Intro"
 group = "Flash Production"
 source = "script"
 boot = "floppy"
+end = 281.7
+ending = "loop"
+area = [368, 252]
 
 [demozoo.244113]
 title = "Evolution 28 Intro"
@@ -1977,6 +2715,7 @@ group = "Flash Production"
 source = "script"
 machine = "a1200"
 boot = "floppy"
+area = [384, 252]
 
 [demozoo.244121]
 title = "Evolution 36 Intro"
@@ -1984,177 +2723,248 @@ group = "Flash Production"
 source = "script"
 machine = "a1200"
 boot = "floppy"
+area = [352, 256]
 
 [demozoo.244131]
 title = "Evolution 43 Intro"
 group = "Flash Production"
 source = "script"
+end = 240.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.244134]
 title = "Evolution 45 Intro"
 group = "Flash Production"
 source = "script"
+end = 263.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.244140]
 title = "Evolution 50 Intro"
 group = "Flash Production"
 source = "script"
 boot = "floppy"
+end = 276.6
+ending = "loop"
+area = [368, 256]
 
 [demozoo.244144]
 title = "Evolution 53 Intro"
 group = "Flash Production"
 source = "script"
 boot = "floppy"
+area = [368, 223]
 
 [demozoo.244159]
 title = "Evolution 66 Intro"
 group = "Flash Production"
 source = "script"
 boot = "floppy"
+end = 252.1
+ending = "loop"
+area = [736, 256]
 
 [demozoo.244162]
 title = "Evolution 68 Intro"
 group = "Flash Production"
 source = "script"
 boot = "floppy"
+area = [736, 256]
 
 [demozoo.244171]
 title = "Evolution 7 Intro"
 group = "Flash Production"
 source = "script"
+end = 252.1
+ending = "loop"
+area = [368, 280]
 
 [demozoo.244165]
 title = "Evolution 71 Intro"
 group = "Flash Production"
 source = "script"
+end = 252.1
+ending = "loop"
+area = [368, 280]
 
 [demozoo.240754]
 title = "Evolution Preview"
 group = "Desire"
 source = "script"
+area = [640, 204]
 
 [demozoo.187708]
 title = "Evolve"
 group = "Void"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.50416]
 title = "Evyl Mirror"
 group = "Bitblasters"
 source = "script"
 run = "bb-evyl"
+area = [256, 247]
 
 [demozoo.26523]
 title = "EX v2.0 Intro"
 group = "Scoopex / Surprise! Productions"
 source = "script"
+area = [640, 213]
 
 [demozoo.78298]
 title = "Ex-Flies"
 group = "Limbo"
 source = "script"
+end = 390.0
+ending = "loop"
+area = [320, 200]
 
 [demozoo.223707]
 title = "Examination"
 group = "Impulse"
 source = "script"
+area = [640, 265]
 
 [demozoo.92998]
 title = "Exasperate"
 group = "Bowdlerize"
 source = "script"
+end = 356.0
+ending = "exit"
+area = [672, 514]
 
 [demozoo.196050]
 title = "Excaliburs Sinus"
 group = "Fairlight"
 source = "script"
+area = [320, 256]
 
 [demozoo.287289]
 title = "Exceller 8 Issue 2 Intro"
 group = "Fairlight / North Star"
 source = "script"
+area = [664, 246]
 
 [demozoo.158931]
 title = "Exceller 8 Official Intro"
 group = "The Silents / North Star"
 source = "script"
+end = 253.9
+ending = "loop"
+area = [336, 200]
 
 [demozoo.28551]
 title = "Excess"
 group = "Riot"
 source = "script"
 machine = "a1200"
+end = 132.1
+ending = "exit"
+area = [320, 256]
 
 [demozoo.286385]
 title = "Exclamation"
 group = "Perception"
 source = "script"
+area = [320, 259]
 
 [demozoo.183440]
 title = "Exclusive Galore"
 group = "Tulou"
 source = "script"
+end = 286.1
+ending = "loop"
+area = [352, 272]
 
 [demozoo.5078]
 title = "Excubitorium (Breakpoint rough'n'dirty cut)"
 group = "DJ Joge"
 source = "script"
+end = 284.3
+ending = "exit"
+area = [640, 256]
 
 [demozoo.247293]
 title = "Excusetro"
 group = "Iris"
 source = "script"
+end = 163.1
+ending = "loop"
+area = [736, 275]
 
 [demozoo.243362]
 title = "Exec is Born"
 group = "Exec"
 source = "script"
+area = [320, 254]
 
 [demozoo.38202]
 title = "Execologia"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200_fast"
+end = 107.8
+ending = "exit"
+area = [320, 255]
 
 [demozoo.145025]
 title = "Exile"
 group = "Facet's Pussy"
 source = "script"
+end = 454.5
+ending = "loop"
+area = [730, 286]
 
 [demozoo.259332]
 title = "Existance"
 group = "Substance"
 source = "script"
+end = 700.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.375342]
 title = "Existenz"
 group = "Existenz"
 source = "script"
+end = 214.3
+ending = "exit"
+area = [332, 284]
 
 [demozoo.139100]
 title = "Existro"
 group = "Lunatics"
 source = "script"
+end = 532.0
+ending = "loop"
+area = [658, 272]
 
 [demozoo.101068]
 title = "Exit"
 group = "Apex"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.190882]
 title = "Exit Intro 1996"
 group = "Vectors"
 source = "script"
 machine = "a500_1mb"
+end = 52.4
+ending = "exit"
+area = [320, 256]
 
 [demozoo.1072]
 title = "Exit Planet Bingen"
 group = "Focus Design"
 source = "script"
 machine = "a1200_fast"
+area = [640, 400]
 
 [demozoo.18977]
 title = "Exit Planet Dust"
@@ -2169,11 +2979,13 @@ group = "Potion"
 source = "script"
 machine = "a1200"
 run = "Exodus.exe"
+area = [320, 200]
 
 [demozoo.137925]
 title = "Exodus"
 group = "Agony"
 source = "script"
+area = [704, 570]
 
 [demozoo.163565]
 title = "Exodus"
@@ -2181,43 +2993,65 @@ group = "RetroActive"
 source = "script"
 machine = "a1200"
 run = "4k_Exodus.decrunch"
+end = 233.2
+ending = "still"
+area = [320, 193]
 
 [demozoo.207386]
 title = "Exodus - Megademo Part (preview)"
 group = "Agency"
 source = "script"
+area = [359, 50]
 
 [demozoo.209567]
 title = "Exodus Demo"
 group = "The Flash Team"
 source = "script"
+end = 60.1
+ending = "still"
+area = [656, 256]
 
 [demozoo.165081]
 title = "Exodus on lard"
 group = "Exodus"
 source = "script"
+end = 201.4
+ending = "loop"
+area = [640, 536]
 
 [demozoo.182924]
 title = "ExoEx"
 group = "Mean Machine"
 source = "script"
+end = 323.0
+ending = "loop"
+area = [640, 268]
 
 [demozoo.243574]
 title = "Exolon's Vector Demo"
 group = "Fairlight / North Star"
 source = "script"
+end = 638.4
+ending = "loop"
+area = [368, 249]
 
 [demozoo.170747]
 title = "Exolution"
 group = "Nah-Kolor"
 source = "script"
 machine = "a1200"
+end = 218.9
+ending = "exit"
+area = [320, 256]
 
 [demozoo.224717]
 title = "Exorbitance"
 group = "Independent Camels"
 source = "script"
 machine = "a1200"
+end = 154.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.7625]
 title = "Exorcism"
@@ -2225,16 +3059,25 @@ group = "Oxyron"
 source = "script"
 machine = "a1200"
 run = "Exorcism_Start"
+end = 62.1
+ending = "exit"
+area = [320, 254]
 
 [demozoo.233972]
 title = "Exorcist 2nd Demo"
 group = "Armada"
 source = "script"
+end = 358.4
+ending = "loop"
+area = [320, 162]
 
 [demozoo.209184]
 title = "Exort-Elicma-Bytebuster Party Invitation"
 group = "Exort"
 source = "script"
+end = 382.5
+ending = "loop"
+area = [320, 270]
 
 [demozoo.144835]
 title = "Exotic"
@@ -2242,85 +3085,115 @@ group = "Maverick"
 source = "script"
 machine = "a1200_fast"
 run = "Exotic_1996.50MhzFastRam.exe"
+end = 245.8
+ending = "exit"
+area = [1444, 285]
 
 [demozoo.255385]
 title = "Exotic NoSound"
 group = "Ram Jam"
 source = "script"
 machine = "a1200"
+end = 259.0
+ending = "exit"
+area = [1444, 243]
 
 [demozoo.237479]
 title = "Exotic Pack 2 Menu"
 group = "Coma"
 source = "script"
+area = [640, 260]
 
 [demozoo.5354]
 title = "Exotic Ripper 1.99 Intro"
 group = "Infect"
 source = "script"
+area = [320, 267]
 
 [demozoo.246587]
 title = "Exotic Ripper 2.0 - intro"
 group = "Infect"
 source = "script"
+end = 147.7
+ending = "loop"
+area = [320, 267]
 
 [demozoo.194997]
 title = "Exotic Ripper 2.1 Intro"
 group = "Infect"
 source = "script"
+area = [320, 194]
 
 [demozoo.246588]
 title = "Exotic Ripper 2.14 Intro"
 group = "Infect"
 source = "script"
+area = [320, 257]
 
 [demozoo.111388]
 title = "Exotic Ripper V2.22 Intro"
 group = "Infect"
 source = "script"
+area = [320, 202]
 
 [demozoo.139171]
 title = "Exotique"
 group = "Delite"
 source = "script"
 machine = "a500_1mb"
+end = 143.7
+ending = "loop"
+area = [368, 276]
 
 [demozoo.236594]
 title = "Expectation Killer"
 group = "Cavalry"
 source = "script"
+area = [352, 256]
 
 [demozoo.89610]
 title = "Experiment"
 group = "Ramses"
 source = "script"
 machine = "a1200_fast"
+area = [640, 257]
 
 [demozoo.255386]
 title = "Experiment"
 group = "Ram Jam"
 source = "script"
+end = 397.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.173162]
 title = "Experiment 2007"
 group = "Rave Network Overscan"
 source = "script"
 machine = "a1200"
+end = 161.4
+ending = "exit"
+area = [320, 200]
 
 [demozoo.222375]
 title = "Expert 4D Junior v2.9"
 group = "2000 A.D."
 source = "script"
+area = [344, 256]
 
 [demozoo.238957]
 title = "Experts First Intro"
 group = "Bronx"
 source = "script"
+area = [640, 262]
 
 [demozoo.226802]
 title = "Expiration"
 group = "Mayhem PL"
 source = "script"
+end = 390.0
+ending = "loop"
+area = [736, 574]
 
 [demozoo.290622]
 title = "Explicid II"
@@ -2328,11 +3201,13 @@ group = "Xanadu"
 source = "script"
 machine = "a1200"
 events = [{ at = 30.0, key = "return" }]
+area = [320, 268]
 
 [demozoo.290623]
 title = "Explicit - First Demo"
 group = "Innovation"
 source = "script"
+area = [320, 256]
 
 [demozoo.139514]
 title = "Explocalipse"
@@ -2340,109 +3215,150 @@ group = "Ukonx"
 source = "script"
 disks = ["UKONX_E-Explocalipse_A.dms", "UKONX_E-Explocalipse_B.dms"]
 events = [{ at = 49.6, disk = 2 }]
+end = 554.3
+ending = "exit"
+area = [640, 284]
 
 [demozoo.99700]
 title = "Exploited Brilliance"
 group = "No Limits"
 source = "script"
+area = [640, 268]
 
 [demozoo.178343]
 title = "Explora"
 group = "Cydonia"
 source = "script"
+end = 247.1
+ending = "loop"
+area = [352, 276]
 
 [demozoo.132792]
 title = "Explorer"
 group = "Desire"
 source = "script"
+end = 410.3
+ending = "loop"
+area = [656, 256]
 
 [demozoo.147803]
 title = "Explorer"
 group = "Delight"
 source = "script"
 machine = "a1200"
+area = [736, 284]
 
 [demozoo.207998]
 title = "Explorer v1.2"
 group = "Outlaws"
 source = "script"
+area = [640, 256]
 
 [demozoo.42443]
 title = "Explosion"
 group = "Warped Space"
 source = "script"
 machine = "a1200"
+end = 130.1
+ending = "exit"
+area = [640, 198]
 
 [demozoo.92618]
 title = "Expres"
 group = "Beyond Force"
 source = "script"
+end = 326.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.217284]
 title = "Express Pack 9 - menu"
 group = "Fun Factory"
 source = "script"
+end = 165.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.215735]
 title = "Express Paint v2.0 - Final"
 group = "The Movers"
 source = "script"
+area = [320, 200]
 
 [demozoo.277972]
 title = "Expresscopy V2"
 group = "Voodoo"
 source = "script"
+area = [640, 259]
 
 [demozoo.237342]
 title = "Expresso Pack 50 - Menu"
 group = "Cinefex Design"
 source = "script"
+area = [640, 259]
 
 [demozoo.139499]
 title = "Extacy"
 group = "Nuance"
 source = "script"
+area = [704, 256]
 
 [demozoo.241082]
 title = "Extasy"
 group = "Dictators"
 source = "script"
+area = [800, 272]
 
 [demozoo.261214]
 title = "Extasy World BBStro"
 group = "Zenith"
 source = "script"
+area = [320, 288]
 
 [demozoo.208514]
 title = "Extazy"
 group = "Top Swap"
 source = "script"
+end = 657.1
+ending = "loop"
+area = [640, 269]
 
 [demozoo.18883]
 title = "Extel"
 group = "Ambrosia"
 source = "script"
 machine = "a1200"
+end = 338.2
+ending = "exit"
+area = [640, 256]
 
 [demozoo.172337]
 title = "Extemporaneous"
 group = "Arise"
 source = "script"
+end = 286.7
+ending = "loop"
+area = [716, 286]
 
 [demozoo.6746]
 title = "Extension"
 group = "Pygmy Projects"
 source = "script"
+area = [336, 528]
 
 [demozoo.193436]
 title = "Extension BBS"
 group = "Eon"
 source = "script"
+end = 151.0
+ending = "loop"
+area = [320, 249]
 
 [demozoo.252572]
 title = "Extension Party Invitation"
 group = "Orbital"
 source = "script"
+area = [320, 256]
 
 [demozoo.33205]
 title = "Extra"
@@ -2450,27 +3366,36 @@ group = "Abyss"
 source = "script"
 machine = "a1200_fast"
 run = "Abyss-Extra.exe"
+area = [320, 256]
 
 [demozoo.356702]
 title = "Extra Halfbrite"
 group = "Virgin"
 source = "script"
+area = [343, 259]
 
 [demozoo.19456]
 title = "Extra Large"
 group = "Artificial People"
 source = "script"
 machine = "a1200"
+end = 126.8
+ending = "exit"
+area = [320, 256]
 
 [demozoo.241025]
 title = "Extra Value Pack 13 Menu"
 group = "Digital"
 source = "script"
+area = [320, 265]
 
 [demozoo.241026]
 title = "Extra Value Pack 7 - Menu"
 group = "Digital"
 source = "script"
+end = 199.7
+ending = "loop"
+area = [320, 256]
 
 [demozoo.20354]
 title = "Extralife"
@@ -2478,11 +3403,17 @@ group = "Abyss"
 source = "script"
 machine = "a1200_fast"
 events = [{ at = 30.0, key = "lamiga_v" }]
+end = 685.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.377512]
 title = "Extrema BBS"
 group = "Morbid Visions"
 source = "script"
+end = 577.5
+ending = "exit"
+area = [720, 288]
 
 [demozoo.33191]
 title = "Extreme"
@@ -2490,84 +3421,122 @@ group = "Balance"
 source = "script"
 machine = "a1200_fast"
 run = "Extreme.exe"
+end = 267.0
+ending = "exit"
+area = [640, 256]
 
 [demozoo.262549]
 title = "Extreme"
 group = "The Powerlords"
 source = "script"
+area = [320, 256]
 
 [demozoo.18886]
 title = "Extreme 4K'ing"
 group = "Nuance"
 source = "script"
 machine = "a1200"
+end = 160.5
+ending = "loop"
+area = [608, 278]
 
 [demozoo.307619]
 title = "Extreme Boost"
 group = "Laxative Effects"
 source = "script"
 machine = "a1200"
+end = 170.2
+ending = "still"
+area = [320, 268]
 
 [demozoo.233758]
 title = "Extreme Confusion"
 group = "Analog"
 source = "script"
+end = 819.8
+ending = "loop"
+area = [656, 250]
 
 [demozoo.232505]
 title = "Extreme Copy Party"
 group = "Magnetic Fields"
 source = "script"
+end = 515.0
+ending = "loop"
+area = [640, 256]
 
 [demozoo.19941]
 title = "Extreme Reality"
 group = "Crusaders"
 source = "script"
 machine = "a1200_fast"
+end = 144.5
+ending = "still"
+area = [320, 263]
 
 [demozoo.262548]
 title = "Extremely Shit"
 group = "The Powerlords"
 source = "script"
+end = 487.3
+ending = "loop"
+area = [640, 256]
 
 [demozoo.259792]
 title = "Extremely Short and Simple Demo"
 group = "Supplex"
 source = "script"
+area = [320, 244]
 
 [demozoo.303910]
 title = "Exuding Sararr (executable)"
 group = "Venger / Marvin"
 source = "script"
+area = [640, 256]
 
 [demozoo.212207]
 title = "Eye of Destiny Preview"
 group = "Soldiers And Flowers"
 source = "script"
+end = 418.6
+ending = "loop"
+area = [640, 256]
 
 [demozoo.257288]
 title = "Eye Qlazer"
 group = "Scoopex"
 source = "script"
 machine = "a500_ks12_512k"
+area = [320, 200]
 
 [demozoo.279554]
 title = "Eye to Eye"
 group = "Centurion"
 source = "script"
+end = 241.9
+ending = "loop"
+area = [704, 288]
 
 [demozoo.5805]
 title = "Eyemind"
 group = "Focus Design"
 source = "script"
+area = [700, 280]
 
 [demozoo.222950]
 title = "Eyes"
 group = "Style & Blacky"
 source = "script"
 machine = "a500_1mb_chip"
+end = 113.6
+ending = "still"
+area = [662, 262]
 
 [demozoo.358750]
 title = "Eyetarget"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200"
+end = 100.2
+ending = "exit"
+area = [320, 257]

@@ -10,87 +10,117 @@ title = "Y'aga"
 group = "Anadune"
 source = "script"
 machine = "a1200_060"
+area = [640, 512]
 
 [demozoo.36106]
 title = "Y'on"
 group = "Anadune / Floppy"
 source = "script"
 machine = "a1200_fast"
+end = 384.5
+ending = "still"
+area = [656, 512]
 
 [demozoo.21378]
 title = "Y-Boot"
 group = "Y-Crew"
 source = "script"
+end = 10.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.224869]
 title = "Yamma Yamma"
 group = "Philips"
 source = "script"
+area = [640, 256]
 
 [demozoo.27969]
 title = "Yaontalama"
 group = "MGDesign"
 source = "script"
 machine = "a1200"
+area = [648, 261]
 
 [demozoo.105994]
 title = "Yawp Cola"
 group = "3 Little Elks"
 source = "script"
 machine = "a1200"
+area = [1280, 518]
 
 [demozoo.351838]
 title = "Yazbo Intro"
 group = "Magnetic Fields"
 source = "script"
+end = 225.8
+ending = "loop"
+area = [416, 265]
 
 [demozoo.2186]
 title = "Yeah"
 group = "Razor 1911"
 source = "script"
+area = [320, 266]
 
 [demozoo.30476]
 title = "Years"
 group = "Genetic"
 source = "script"
 machine = "a1200"
+end = 102.7
+ending = "still"
+area = [321, 264]
 
 [demozoo.190944]
 title = "Yellow Demo"
 group = "The Supply Team"
 source = "script"
+end = 460.2
+ending = "loop"
+area = [704, 256]
 
 [demozoo.175952]
 title = "Yes"
 group = "Interactive / Tribe"
 source = "script"
 machine = "a1200"
+area = [640, 259]
 
 [demozoo.53432]
 title = "Yes SIR!"
 group = "Laxative Effects"
 source = "script"
+area = [320, 256]
 
 [demozoo.8193]
 title = "Yes!"
 group = "Haujobb / Loveboat"
 source = "script"
 machine = "a1200"
+end = 129.5
+ending = "exit"
+area = [336, 198]
 
 [demozoo.278143]
 title = "Yes!"
 group = "Agima"
 source = "script"
+area = [320, 268]
 
 [demozoo.238009]
 title = "Yet Another Compact"
 group = "Cryptic"
 source = "script"
+end = 188.8
+ending = "loop"
+area = [668, 260]
 
 [demozoo.194511]
 title = "Yet Another Compact Disc"
 group = "Harman Kardon"
 source = "script"
+area = [352, 252]
 
 [demozoo.198942]
 title = "Yet Another Compo Starter"
@@ -98,224 +128,315 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "YACS/yacs"
+end = 111.9
+ending = "still"
+area = [640, 256]
 
 [demozoo.190281]
 title = "Yet Another Cool Intro and Compilation Disk"
 group = "Pendle Europa"
 source = "script"
+area = [320, 268]
 
 [demozoo.182916]
 title = "Yet Another Demo"
 group = "Cryptic"
 source = "script"
+end = 763.6
+ending = "loop"
+area = [668, 272]
 
 [demozoo.227205]
 title = "Yet Another Demo"
 group = "Third Reich"
 source = "script"
+end = 128.6
+ending = "loop"
+area = [640, 256]
 
 [demozoo.247216]
 title = "Yet Another Demo"
 group = "It"
 source = "script"
+end = 359.8
+ending = "loop"
+area = [194, 268]
 
 [demozoo.262308]
 title = "Yet Another Demo"
 group = "The Giants"
 source = "script"
+end = 348.3
+ending = "loop"
+area = [640, 276]
 
 [demozoo.330971]
 title = "Yet Another Demo"
 group = "Bloodsuckers"
 source = "script"
+end = 552.4
+ending = "loop"
+area = [704, 282]
 
 [demozoo.264722]
 title = "Yet Another Demo With Bobs Using Two Sine Tables"
 group = "Wizzcat"
 source = "script"
+end = 489.3
+ending = "loop"
+area = [640, 256]
 
 [demozoo.240993]
 title = "Yet Another Demodisk IV Intro"
 group = "Digitech"
 source = "script"
+area = [640, 288]
 
 [demozoo.254498]
 title = "Yet Another Disk"
 group = "Pseudo-Ops"
 source = "script"
+area = [640, 256]
 
 [demozoo.216752]
 title = "Yet Another Download"
 group = "Rebels"
 source = "script"
+end = 190.0
+ending = "loop"
+area = [744, 260]
 
 [demozoo.19432]
 title = "Yet Another Fourty K (YAFK)"
 group = "Nature"
 source = "script"
 machine = "a1200"
+end = 169.8
+ending = "exit"
+area = [640, 256]
 
 [demozoo.262507]
 title = "Yet Another Great Disk"
 group = "The Powerlords"
 source = "script"
+area = [352, 226]
 
 [demozoo.371352]
 title = "Yet Another Hot Release"
 group = "Obsession"
 source = "script"
+area = [320, 259]
 
 [demozoo.207381]
 title = "Yet Another Intro"
 group = "Phase"
 source = "script"
+end = 275.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.231814]
 title = "Yet Another Intro"
 group = "No Limits"
 source = "script"
+end = 463.6
+ending = "loop"
+area = [320, 253]
 
 [demozoo.234988]
 title = "Yet Another Intro"
 group = "Aurora / Arcadia Team"
 source = "script"
+end = 287.3
+ending = "loop"
+area = [320, 264]
 
 [demozoo.249939]
 title = "Yet Another Intro"
 group = "Majic 12"
 source = "script"
+end = 383.7
+ending = "loop"
+area = [352, 280]
 
 [demozoo.257025]
 title = "Yet Another Nice Intro"
 group = "Savage"
 source = "script"
+area = [640, 256]
 
 [demozoo.243462]
 title = "Yet Another Preview"
 group = "Exile"
 source = "script"
+area = [320, 227]
 
 [demozoo.209258]
 title = "Yet Another Production"
 group = "Bastards"
 source = "script"
+area = [352, 237]
 
 [demozoo.238784]
 title = "Yet Another Production"
 group = "Bounty"
 source = "script"
+area = [640, 256]
 
 [demozoo.178041]
 title = "Yet Another Sin"
 group = "Planet Jazz"
 source = "script"
+area = [320, 256]
 
 [demozoo.242275]
 title = "Yet Another Spread"
 group = "The Eleminator & Lucifer Software Team"
 source = "script"
+area = [287, 192]
 
 [demozoo.354965]
 title = "Yet More Amiga Goodies"
 group = "Parallel Dimensions"
 source = "script"
+end = 411.1
+ending = "loop"
+area = [640, 259]
 
 [demozoo.223376]
 title = "Yiddo's First Demo"
 group = "Stupid Name Team"
 source = "script"
+area = [320, 268]
 
 [demozoo.208709]
 title = "Yine Biz"
 group = "Zombie Boys"
 source = "script"
+end = 478.0
+ending = "loop"
+area = [640, 288]
 
 [demozoo.277276]
 title = "Yip Cover"
 group = "Void"
 source = "script"
+area = [352, 272]
 
 [demozoo.23503]
 title = "Yirmi"
 group = "Zomco"
 source = "script"
 machine = "a500_1mb"
+area = [768, 284]
 
 [demozoo.391867]
 title = "Yksi, Kaksi, Kolme"
 group = "Desire"
 source = "script"
 machine = "a500_1mb"
+end = 331.3
+ending = "loop"
+area = [320, 266]
 
 [demozoo.215949]
 title = "Yo"
 group = "Goonies 2041"
 source = "script"
+end = 362.6
+ending = "loop"
+area = [360, 256]
 
 [demozoo.234454]
 title = "Yo - Party Intro"
 group = "Anthrox"
 source = "script"
+end = 582.7
+ending = "loop"
+area = [736, 271]
 
 [demozoo.255485]
 title = "Yo Demos 03 - intro"
 group = "Ram Jam"
 source = "script"
+area = [640, 256]
 
 [demozoo.3008]
 title = "Yo Man 2"
 group = "Donut Fetish"
 source = "script"
 machine = "a1200"
+end = 464.4
+ending = "loop"
+area = [199, 256]
 
 [demozoo.220486]
 title = "Yo Neander!"
 group = "Toxic Track"
 source = "script"
+end = 410.6
+ending = "exit"
+area = [704, 286]
 
 [demozoo.258999]
 title = "Yo Yo Yo"
 group = "Depeche"
 source = "script"
+area = [342, 210]
 
 [demozoo.194313]
 title = "Yo!"
 group = "Ozone Free"
 source = "script"
 machine = "a500_1mb"
+end = 180.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.196435]
 title = "Yo!"
 group = "Damage"
 source = "script"
+end = 83.7
+ending = "exit"
+area = [320, 256]
 
 [demozoo.100792]
 title = "Yo! Elephant"
 group = "Planet Jazz"
 source = "script"
 machine = "a1200_fast"
+end = 110.8
+ending = "exit"
+area = [272, 256]
 
 [demozoo.195636]
 title = "Yodel Conference 3 & 4 Invitation"
 group = "Yodel"
 source = "script"
+end = 813.3
+ending = "loop"
+area = [704, 562]
 
 [demozoo.303672]
 title = "Yoho Bodies"
 group = "ICE"
 source = "script"
+area = [312, 256]
 
 [demozoo.70689]
 title = "Yom Kippur"
 group = "Resurrected"
 source = "script"
 machine = "a1200"
+area = [352, 284]
 
 [demozoo.22681]
 title = "Yoman 3"
 group = "Donut Fetish"
 source = "script"
 machine = "a1200_fast"
+area = [320, 200]
 
 [demozoo.38145]
 title = "Yoo!"
@@ -323,107 +444,150 @@ group = "Moons"
 source = "script"
 machine = "a1200_030"
 run = "mns-yoo!.exe_uncru"
+area = [640, 256]
 
 [demozoo.261209]
 title = "Yop Plaf Boom Intro"
 group = "Willow"
 source = "script"
+area = [548, 270]
 
 [demozoo.219626]
 title = "You Ain't The First"
 group = "Metro"
 source = "script"
 machine = "a1200"
+end = 192.2
+ending = "exit"
+area = [656, 269]
 
 [demozoo.3617]
 title = "You Are Completely Anonymous"
 group = "Monkeyman / Xeron"
 source = "script"
 machine = "a1200_fast"
+end = 386.3
+ending = "loop"
+area = [640, 256]
 
 [demozoo.29947]
 title = "You Are Lucy"
 group = "Spaceballs"
 source = "script"
 machine = "a1200_030"
+end = 163.9
+ending = "exit"
+area = [319, 191]
 
 [demozoo.237353]
 title = "You Are Uggly"
 group = "Cinefex Design"
 source = "script"
+end = 383.6
+ending = "loop"
+area = [368, 256]
 
 [demozoo.158244]
 title = "You Ate Red"
 group = "Floppy"
 source = "script"
 machine = "a1200_fast"
+area = [320, 255]
 
 [demozoo.255737]
 title = "You Can Always Thrust Razor Demo"
 group = "Razor 1911 / Thrust"
 source = "script"
+area = [320, 284]
 
 [demozoo.252360]
 title = "You Like Dots?"
 group = "Oblivion"
 source = "script"
 machine = "a1200"
+end = 96.2
+ending = "exit"
+area = [624, 244]
 
 [demozoo.292283]
 title = "You Make Me Smile"
 group = "Desire"
 source = "script"
+area = [288, 256]
 
 [demozoo.203252]
 title = "You Must Live!"
 group = "Honoo"
 source = "script"
 machine = "a1200"
+end = 365.0
+ending = "loop"
+area = [1280, 256]
 
 [demozoo.160714]
 title = "You Must Obey"
 group = "Nukleus"
 source = "script"
+end = 251.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.366667]
 title = "You probably think this demo is about you"
 group = "Tulou"
 source = "script"
 machine = "a1200_060"
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.260616]
 title = "Young 1989"
 group = "The Softkiller Crew / Accumulators"
 source = "script"
+end = 615.9
+ending = "loop"
+area = [730, 286]
 
 [demozoo.31950]
 title = "Your Amiga Can Do This"
 group = "Union"
 source = "script"
 machine = "a1200_fast"
+end = 664.0
+ending = "loop"
+area = [676, 267]
 
 [demozoo.32374]
 title = "Your Astral Pilot"
 group = "Johan Alpmar / Martin Kalms"
 source = "script"
 machine = "a1200"
+end = 542.3
+ending = "exit"
+area = [640, 256]
 
 [demozoo.262307]
 title = "Yowzatic Sensations"
 group = "The Giants"
 source = "script"
+area = [656, 268]
 
 [demozoo.224702]
 title = "Yoyo Suxx"
 group = "Anti Yoyo Cooperation"
 source = "script"
+area = [320, 270]
 
 [demozoo.120012]
 title = "Yum-Yum"
 group = "Dual Crew"
 source = "script"
+area = [349, 278]
 
 [demozoo.18409]
 title = "Yuwalane Root - Elixir Of Past"
 group = "Y-Crew"
 source = "script"
+end = 178.0
+ending = "loop"
+area = [352, 256]

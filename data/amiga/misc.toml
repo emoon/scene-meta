@@ -3,50 +3,63 @@ title = "#?"
 group = "dFX"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.187535]
 title = "$180 Demo"
 group = "Software of Sweden"
 source = "script"
+area = [320, 256]
 
 [demozoo.207096]
 title = "$623"
 group = "Clique"
 source = "script"
 machine = "a1200"
+area = [656, 534]
 
 [demozoo.239506]
 title = "(Ass)embler"
 group = "Damage"
 source = "script"
+area = [640, 227]
 
 [demozoo.378185]
 title = "(H)Omo Total"
 group = "Uld-I-Mund"
 source = "script"
 machine = "a1200_030"
+area = [320, 255]
 
 [demozoo.24667]
 title = "(H)OmoTotal"
 group = "Dr. Albanan"
 source = "script"
 machine = "a1200_030"
+area = [320, 255]
 
 [demozoo.259274]
 title = "(Welcome to the) Fogroom"
 group = "Spaceballs"
 source = "script"
 machine = "a1200_030"
+end = 156.8
+ending = "exit"
+area = [640, 192]
 
 [demozoo.388334]
 title = "+=+"
 group = "Spreadpoint"
 source = "script"
+end = 555.7
+ending = "exit"
+area = [352, 198]
 
 [demozoo.374877]
 title = "...And One Up The Sleeve"
 group = "Lemon."
 source = "script"
+area = [640, 256]
 
 [demozoo.18985]
 title = ".plong"
@@ -54,6 +67,7 @@ group = "Contraz"
 source = "script"
 machine = "a1200_fast"
 run = ".plong.exe"
+area = [624, 256]
 
 [demozoo.87231]
 title = "@party Party demo"
@@ -66,55 +80,81 @@ title = "[choke]"
 group = "Spaceballs"
 source = "script"
 machine = "a1200_030"
+end = 246.6
+ending = "exit"
+area = [318, 199]
 
 [demozoo.26162]
 title = "[Mind][Matter][Electricity]"
 group = "Reason"
 source = "script"
 machine = "a1200_030"
+end = 510.0
+ending = "loop"
+area = [640, 512]
 
 [demozoo.22682]
 title = "Älä ota sitä vakavasti"
 group = "dA JoRMaS"
 source = "script"
 machine = "a1200"
+end = 64.0
+ending = "exit"
+area = [336, 272]
 
 [demozoo.1775]
 title = "äMPäri3"
 group = "Dekadence"
 source = "script"
+end = 273.5
+ending = "exit"
+area = [320, 128]
 
 [demozoo.161722]
 title = "Är Ni Död?"
 group = "Lynx"
 source = "script"
+end = 668.0
+ending = "loop"
+area = [336, 284]
 
 [demozoo.366278]
 title = "Återbetalning"
 group = "Helsingfors Svenska Demoscensklubben rf"
 source = "script"
+end = 211.6
+ending = "loop"
+area = [320, 208]
 
 [demozoo.7200]
 title = "Ærtesuppe"
 group = "Disaster Design"
 source = "script"
 machine = "a1200"
+end = 97.4
+ending = "still"
+area = [688, 256]
 
 [demozoo.226712]
 title = "Ønsketro"
 group = "SKB"
 source = "script"
+area = [320, 256]
 
 [demozoo.208495]
 title = "Über Alles"
 group = "Fucking Nerds"
 source = "script"
+end = 533.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.18200]
 title = "Übergirl"
 group = "Subspace"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.390907]
 title = "Вовка в 3/9 царстве"
@@ -122,6 +162,9 @@ group = "Outsiders"
 source = "script"
 machine = "a1200_060"
 run = "Start"
+end = 175.1
+ending = "still"
+area = [640, 256]
 
 [demozoo.390908]
 title = "Я сделяль"
@@ -129,3 +172,6 @@ group = "Outsiders"
 source = "script"
 machine = "a1200_060"
 run = "Sdelyal"
+end = 87.6
+ending = "still"
+area = [640, 256]

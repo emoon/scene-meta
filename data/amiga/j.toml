@@ -10,47 +10,66 @@ title = "J.A.M."
 group = "Ward"
 source = "script"
 machine = "a1200_fast"
+area = [1276, 259]
 
 [demozoo.139096]
 title = "J.I.M.B.O."
 group = "Scope"
 source = "script"
+end = 737.3
+ending = "loop"
+area = [668, 263]
 
 [demozoo.393433]
 title = "J.J. Flash Megademo"
 group = "Pirates"
 source = "script"
+end = 305.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.208088]
 title = "J.M.O.A."
 group = "D-29"
 source = "script"
+area = [336, 269]
 
 [demozoo.232429]
 title = "Ja til"
 group = "After Eights"
 source = "script"
 machine = "a1200"
+area = [624, 512]
 
 [demozoo.239519]
 title = "Jaakko - Menetetty Mex"
 group = "Damage"
 source = "script"
+end = 491.7
+ending = "exit"
+area = [352, 268]
 
 [demozoo.247207]
 title = "Jabba The Hutt"
 group = "It"
 source = "script"
+end = 306.5
+ending = "loop"
+area = [336, 261]
 
 [demozoo.224691]
 title = "Jack is Back"
 group = "Cosmic Energy"
 source = "script"
+end = 263.1
+ending = "loop"
+area = [736, 264]
 
 [demozoo.244195]
 title = "Jackin 88"
 group = "Flash Production"
 source = "script"
+area = [640, 274]
 
 [demozoo.30463]
 title = "Jackpot"
@@ -70,84 +89,116 @@ title = "Jaegertime"
 group = "Dekadence"
 source = "script"
 machine = "a1200_030"
+end = 189.0
+ending = "exit"
+area = [640, 256]
 
 [demozoo.287326]
 title = "Jag Har Förstört Min Mormors Rullator"
 group = "Septic"
 source = "script"
+area = [320, 256]
 
 [demozoo.229569]
 title = "Jail Demo"
 group = "Pulsar"
 source = "script"
+end = 123.7
+ending = "loop"
+area = [320, 256]
 
 [demozoo.307283]
 title = "Jaki Tytul?"
 group = "The Crow Team"
 source = "script"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.44829]
 title = "Jam"
 group = "Universe"
 source = "script"
 machine = "a1200_fast"
+end = 329.2
+ending = "exit"
+area = [640, 258]
 
 [demozoo.226851]
 title = "Jam"
 group = "Butt Crust"
 source = "script"
+end = 570.9
+ending = "loop"
+area = [640, 256]
 
 [demozoo.244266]
 title = "Jam"
 group = "Focus Design"
 source = "script"
+area = [688, 261]
 
 [demozoo.172914]
 title = "Jam!"
 group = "Intense"
 source = "script"
+area = [640, 258]
 
 [demozoo.210266]
 title = "Jam-Action party demo"
 group = "Powers of Pain"
 source = "script"
+end = 365.3
+ending = "loop"
+area = [640, 262]
 
 [demozoo.89969]
 title = "Jamaica"
 group = "Stellar"
 source = "script"
+area = [352, 278]
 
 [demozoo.8382]
 title = "Jamaicademo"
 group = "Void"
 source = "script"
+end = 240.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.228724]
 title = "Jambo Boys -This Is A Test-"
 group = "Just For Fun"
 source = "script"
+end = 654.6
+ending = "loop"
+area = [736, 264]
 
 [demozoo.156135]
 title = "Jamcracker Pro Intro"
 group = "Betrayal"
 source = "script"
+end = 150.5
+ending = "loop"
+area = [320, 240]
 
 [demozoo.254584]
 title = "Jamcracker Ripper v1.7 - Intro"
 group = "Prophecy"
 source = "script"
+area = [640, 256]
 
 [demozoo.320216]
 title = "James Brown Is Dead"
 group = "Shadow"
 source = "script"
+area = [320, 256]
 
 [demozoo.18076]
 title = "JamJam"
 group = "Incal"
 source = "script"
 machine = "a1200_060"
+area = [640, 256]
 
 [demozoo.181]
 title = "Jammin"
@@ -155,38 +206,55 @@ group = "Haujobb"
 source = "script"
 machine = "a1200"
 run = "jammin.exe"
+end = 325.0
+ending = "loop"
+area = [320, 257]
 
 [demozoo.247533]
 title = "Jamming"
 group = "Jetset"
 source = "script"
+area = [352, 283]
 
 [demozoo.232311]
 title = "JamPack 02 - menu"
 group = "Addonic"
 source = "script"
+end = 112.2
+ending = "loop"
+area = [640, 256]
 
 [demozoo.303976]
 title = "Janosik"
 group = "Orbital"
 source = "script"
 machine = "a1200"
+end = 140.0
+ending = "loop"
+area = [320, 263]
 
 [demozoo.2945]
 title = "Jansens Revenge"
 group = "Rape"
 source = "script"
 machine = "a1200_fast"
+end = 66.4
+ending = "exit"
+area = [320, 200]
 
 [demozoo.241745]
 title = "January"
 group = "Drifters"
 source = "script"
+area = [640, 278]
 
 [demozoo.262929]
 title = "Japan Demo"
 group = "Thrust"
 source = "script"
+end = 760.6
+ending = "loop"
+area = [352, 256]
 
 [demozoo.18194]
 title = "Japani"
@@ -199,6 +267,7 @@ note = "Incomplete mirror. japani.exe returns code 20 and the four AMOS data ban
 title = "Japanische Loecher Intro"
 group = "Pirates"
 source = "script"
+area = [640, 256]
 
 [demozoo.227719]
 title = "Jas 666Mhz"
@@ -210,110 +279,154 @@ result = "unknown"
 title = "Jas' First Real Demo"
 group = "Empire"
 source = "script"
+end = 498.5
+ending = "loop"
+area = [352, 255]
 
 [demozoo.49988]
 title = "Jasic's Intro"
 group = "Vermin"
 source = "script"
+area = [337, 256]
 
 [demozoo.325767]
 title = "Jasiu Zabijaka"
 group = "Radiator"
 source = "script"
 machine = "a1200"
+end = 320.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.212297]
 title = "Jason's Pack Intro"
 group = "Energy"
 source = "script"
+end = 360.2
+ending = "loop"
+area = [352, 268]
 
 [demozoo.229279]
 title = "JD Mallander Antidemo"
 group = "4-Mat"
 source = "script"
+area = [640, 253]
 
 [demozoo.177986]
 title = "JD-00: HACK-IN-BOX"
 group = "Wine Design"
 source = "script"
 machine = "a500_1mb"
+end = 165.2
+ending = "exit"
+area = [352, 256]
 
 [demozoo.158165]
 title = "Je Suis Rose"
 group = "Ghostown"
 source = "script"
 machine = "a500_1mb"
+area = [352, 280]
 
 [demozoo.147802]
 title = "Jean Paul 2"
 group = "Psykotrope"
 source = "script"
 machine = "a1200"
+area = [320, 282]
 
 [demozoo.247311]
 title = "Jef's First for Iris"
 group = "Iris"
 source = "script"
+area = [640, 261]
 
 [demozoo.5111]
 title = "Jefferson Nearplane"
 group = "Team Loaderror"
 source = "script"
 machine = "a1200_030"
+end = 179.7
+ending = "exit"
+area = [320, 199]
 
 [demozoo.235078]
 title = "Jehova"
 group = "Arise"
 source = "script"
 machine = "a500_1mb"
+end = 134.7
+ending = "loop"
+area = [352, 288]
 
 [demozoo.94449]
 title = "Jehova Goes Hitech"
 group = "Voice"
 source = "script"
+end = 354.8
+ending = "exit"
+area = [328, 261]
 
 [demozoo.228607]
 title = "Jelly Copper"
 group = "Deceit"
 source = "script"
+end = 377.5
+ending = "loop"
+area = [352, 271]
 
 [demozoo.231355]
 title = "Jem Intro"
 group = "Crack"
 source = "script"
+area = [365, 286]
 
 [demozoo.30671]
 title = "Jenna Loves EPH"
 group = "Ephidrena"
 source = "script"
 machine = "a1200_030"
+end = 211.1
+ending = "exit"
+area = [640, 256]
 
 [demozoo.10175]
 title = "Jenny Thinks"
 group = "Fit / Bandwagon"
 source = "script"
 machine = "a1200_030"
+end = 198.4
+ending = "exit"
+area = [640, 256]
 
 [demozoo.224778]
 title = "Jergen Puckel"
 group = "CP-Dezajn"
 source = "script"
 machine = "a500_ks12"
+area = [640, 256]
 
 [demozoo.214320]
 title = "Jerry the Jolly Giraffe"
 group = "Mirage UK"
 source = "script"
+end = 593.9
+ending = "loop"
+area = [798, 261]
 
 [demozoo.40859]
 title = "Jesienny deszcz"
 group = "Random22"
 source = "script"
+end = 14.3
+ending = "loop"
+area = [320, 200]
 
 [demozoo.250552]
 title = "Jessica"
 group = "Melon Dezign"
 source = "script"
+area = [320, 256]
 
 [demozoo.26848]
 title = "Jessica Demo"
@@ -321,12 +434,16 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "start"
+end = 69.2
+ending = "still"
+area = [640, 256]
 
 [demozoo.5117]
 title = "Jesus Christ Motocross"
 group = "Nature / Traktor"
 source = "script"
 machine = "a1200_030"
+area = [640, 256]
 
 [demozoo.112329]
 title = "Jesus on E's"
@@ -334,6 +451,7 @@ group = "LSD"
 source = "script"
 machine = "a1200"
 disks = ["lsd-jesusoneas-a.dms", "lsd-jesusoneas-b.dms"]
+area = [320, 256]
 note = "the sweep only reached disk 1 of 2"
 
 [demozoo.108960]
@@ -341,6 +459,7 @@ title = "Jesus Stole My Jelly Beans"
 group = "AceMan"
 source = "script"
 run = "68000.exe"
+area = [640, 256]
 
 [demozoo.39271]
 title = "Jesus Was A Demomaker"
@@ -348,181 +467,249 @@ group = "Ramses"
 source = "script"
 machine = "a1200_fast"
 run = "Jesus.exe"
+end = 470.0
+ending = "loop"
+area = [640, 512]
 
 [demozoo.216450]
 title = "Jet-Set Demo"
 group = "Northern Lights"
 source = "script"
+area = [352, 268]
 
 [demozoo.247536]
 title = "Jetset is Bek"
 group = "Jetset"
 source = "script"
+end = 349.1
+ending = "loop"
+area = [704, 275]
 
 [demozoo.260549]
 title = "Jewel ASCII Collection Intro"
 group = "Tension"
 source = "script"
 machine = "a1200"
+end = 142.8
+ending = "loop"
+area = [304, 256]
 
 [demozoo.227022]
 title = "Jezusownia 1"
 group = "Dachau Dezign"
 source = "script"
 machine = "a1200"
+end = 120.9
+ending = "still"
+area = [320, 255]
 
 [demozoo.19049]
 title = "JFK"
 group = "EMS Design"
 source = "script"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.233826]
 title = "Jim Power - Preview"
 group = "Outsiders"
 source = "script"
+end = 98.3
+ending = "loop"
+area = [704, 256]
 
 [demozoo.245883]
 title = "Jimi Hendrix"
 group = "Hein"
 source = "script"
+area = [640, 256]
 
 [demozoo.52011]
 title = "Jinsei No Tenshi"
 group = "Horizontal Lamerz"
 source = "script"
 machine = "a1200"
+area = [320, 255]
 
 [demozoo.283561]
 title = "JJ's Demo"
 group = "Axion"
 source = "script"
+area = [328, 256]
 
 [demozoo.234977]
 title = "JMH's First Intro"
 group = "Aurora / Ipec Elite"
 source = "script"
+end = 315.6
+ending = "loop"
+area = [210, 261]
 
 [demozoo.46065]
 title = "jml-prog"
 group = "Jumalauta"
 source = "script"
 machine = "a1200_fast"
+end = 104.7
+ending = "exit"
+area = [320, 200]
 
 [demozoo.166282]
 title = "joakim f41k"
 group = "iNSANE"
 source = "script"
+area = [330, 260]
 
 [demozoo.130183]
 title = "Job Advert Intro"
 group = "Depth"
 source = "script"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.342]
 title = "Jobbo"
 group = "Spaceballs"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.366925]
 title = "JobJay day"
 group = "Steffest"
 source = "script"
+end = 181.0
+ending = "exit"
+area = [320, 256]
 
 [demozoo.238410]
 title = "Jobo-Demo"
 group = "Bloodsuckers"
 source = "script"
+area = [640, 268]
 
 [demozoo.233974]
 title = "Joe's First Try"
 group = "Armada"
 source = "script"
+end = 161.6
+ending = "loop"
+area = [352, 285]
 
 [demozoo.336896]
 title = "Jogeir 50 birthday demo"
 group = "Virgill / Pal / Nosferatu"
 source = "script"
+area = [341, 260]
 
 [demozoo.177134]
 title = "Jogin"
 group = "Anonymous Atarowiec"
 source = "script"
+area = [320, 200]
 
 [demozoo.260521]
 title = "John Lowe's Ultimate Darts"
 group = "Telstar"
 source = "script"
 machine = "a1200"
+area = [328, 285]
 
 [demozoo.25796]
 title = "John Thaw"
 group = "Fearmoths"
 source = "script"
 machine = "a1200_fast"
+end = 69.4
+ending = "exit"
+area = [320, 256]
 
 [demozoo.240138]
 title = "Johnny Take A Dive"
 group = "Decnite"
 source = "script"
+area = [320, 256]
 
 [demozoo.262450]
 title = "Join The Power"
 group = "The Silents"
 source = "script"
+end = 699.7
+ending = "loop"
+area = [320, 265]
 
 [demozoo.179968]
 title = "Join Us"
 group = "Offworld"
 source = "script"
+end = 613.8
+ending = "loop"
+area = [704, 285]
 
 [demozoo.215205]
 title = "Join Us"
 group = "Act"
 source = "script"
+area = [640, 256]
 
 [demozoo.222846]
 title = "Join Us"
 group = "Poorsoft"
 source = "script"
+area = [336, 256]
 
 [demozoo.232259]
 title = "Join Us"
 group = "Admirals"
 source = "script"
+area = [352, 278]
 
 [demozoo.235006]
 title = "Joined Forces With Cool Boards"
 group = "Asylum"
 source = "script"
+end = 150.3
+ending = "loop"
+area = [320, 240]
 
 [demozoo.239498]
 title = "Joining Mintro"
 group = "Damage Inc."
 source = "script"
+end = 38.0
+ending = "loop"
+area = [672, 271]
 
 [demozoo.212298]
 title = "Joinswap"
 group = "Energy"
 source = "script"
+end = 180.6
+ending = "loop"
+area = [684, 256]
 
 [demozoo.246602]
 title = "Joint Ihr Schweine"
 group = "Infect"
 source = "script"
+end = 689.5
+ending = "loop"
+area = [736, 570]
 
 [demozoo.10474]
 title = "Jointro"
 group = "Apollo"
 source = "script"
 run = "Apollo.join.exe"
+area = [592, 256]
 
 [demozoo.69360]
 title = "Jointro"
 group = "Xenox"
 source = "script"
+end = 406.5
+ending = "loop"
+area = [320, 256]
 
 [demozoo.156027]
 title = "Jointro"
@@ -530,74 +717,108 @@ group = "Kiki Productions"
 source = "script"
 machine = "a1200_fast"
 run = "GO-JOINTRO.EXE"
+end = 100.5
+ending = "exit"
+area = [320, 255]
 
 [demozoo.160514]
 title = "Jointro"
 group = "Void"
 source = "script"
+end = 45.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.183567]
 title = "Jointro"
 group = "Surprise! Productions / Creator"
 source = "script"
+area = [736, 576]
 
 [demozoo.207873]
 title = "Jointro"
 group = "Pyrodex"
 source = "script"
+end = 111.0
+ending = "loop"
+area = [352, 284]
 
 [demozoo.224749]
 title = "Jointro"
 group = "Sphincters"
 source = "script"
+end = 287.7
+ending = "loop"
+area = [640, 256]
 
 [demozoo.233814]
 title = "Jointro"
 group = "Analog"
 source = "script"
+end = 331.1
+ending = "loop"
+area = [352, 268]
 
 [demozoo.239898]
 title = "Jointro"
 group = "DD-Style"
 source = "script"
+area = [320, 256]
 
 [demozoo.244267]
 title = "Jointro"
 group = "Focus Design"
 source = "script"
 machine = "a1200_fast"
+end = 122.3
+ending = "exit"
+area = [672, 263]
 
 [demozoo.247312]
 title = "Jointro"
 group = "Iris"
 source = "script"
 machine = "a1200"
+end = 243.7
+ending = "exit"
+area = [640, 256]
 
 [demozoo.259275]
 title = "Jointro"
 group = "Spaceballs"
 source = "script"
+end = 82.4
+ending = "loop"
+area = [640, 143]
 
 [demozoo.260185]
 title = "Jointro"
 group = "Syndrome"
 source = "script"
+end = 104.2
+ending = "exit"
+area = [352, 284]
 
 [demozoo.278963]
 title = "Jointro"
 group = "Rawhide"
 source = "script"
+end = 393.0
+ending = "loop"
+area = [352, 268]
 
 [demozoo.79941]
 title = "Jointro 2"
 group = "Dope"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.213493]
 title = "Jointro 2"
 group = "Crude"
 source = "script"
+area = [640, 284]
 
 [demozoo.69607]
 title = "Jointro 2008"
@@ -605,257 +826,348 @@ group = "AmiGanS"
 source = "script"
 machine = "a1200_060"
 run = "jointro2008/Jointro.exe"
+end = 595.3
+ending = "still"
+area = [640, 256]
 
 [demozoo.239970]
 title = "Joinus"
 group = "Dazzle"
 source = "script"
+end = 409.6
+ending = "loop"
+area = [704, 256]
 
 [demozoo.218556]
 title = "Joke"
 group = "Strangers"
 source = "script"
+area = [320, 94]
 
 [demozoo.238320]
 title = "Joke Intro"
 group = "Black Jack"
 source = "script"
+end = 24.1
+ending = "exit"
+area = [320, 270]
 
 [demozoo.213053]
 title = "Joke Intro 2"
 group = "LSD"
 source = "script"
+area = [640, 256]
 
 [demozoo.253722]
 title = "Joke Intro Against Fairlight"
 group = "Rave Network Overscan / Phuture 303"
 source = "script"
+area = [640, 256]
 
 [demozoo.208224]
 title = "Joke Intro?"
 group = "Anonymous"
 source = "script"
+end = 132.4
+ending = "exit"
+area = [320, 272]
 
 [demozoo.354867]
 title = "Joke Intro? (RSI Demomaker Intro)"
 group = "Adept"
 source = "script"
+end = 132.4
+ending = "exit"
+area = [320, 272]
 
 [demozoo.214225]
 title = "Joketro"
 group = "The Magic Guild"
 source = "script"
+area = [320, 256]
 
 [demozoo.262622]
 title = "Jolly Boat"
 group = "The Maffia"
 source = "script"
+area = [640, 256]
 
 [demozoo.214697]
 title = "Jolly Roger 2 Intro"
 group = "Exult"
 source = "script"
+area = [640, 283]
 
 [demozoo.211372]
 title = "Jolly Xmas 1996"
 group = "Jolly"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.236577]
 title = "jOnboCken"
 group = "Candle"
 source = "script"
 machine = "a1200"
+end = 311.9
+ending = "exit"
+area = [352, 268]
 
 [demozoo.179632]
 title = "Jones For President"
 group = "Static Bytes"
 source = "script"
+end = 225.3
+ending = "exit"
+area = [684, 280]
 
 [demozoo.239437]
 title = "Jong, Snel & Wild  9"
 group = "Effect / Da Bagger Production Posse"
 source = "script"
+area = [640, 259]
 
 [demozoo.239427]
 title = "Jong, Snel & Wild 10 Support Intro"
 group = "Da Bagger Production Posse"
 source = "script"
+area = [352, 284]
 
 [demozoo.239436]
 title = "Jong, Snel & Wild 8 Intro"
 group = "Da Bagger Production Posse"
 source = "script"
+area = [640, 259]
 
 [demozoo.239871]
 title = "Jordy"
 group = "Daryl"
 source = "script"
+area = [640, 256]
 
 [demozoo.230491]
 title = "Joris"
 group = "Axis"
 source = "script"
 machine = "a1200"
+area = [320, 240]
 
 [demozoo.232045]
 title = "Jormas HC 14 Crack"
 group = "Accession"
 source = "script"
+area = [352, 285]
 
 [demozoo.239601]
 title = "Jormasturbo 21"
 group = "dA JoRMaS"
 source = "script"
+end = 206.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.159484]
 title = "Jormasturbo 22"
 group = "dA JoRMaS"
 source = "script"
+area = [320, 156]
 
 [demozoo.196017]
 title = "Jormasturbo 23"
 group = "dA JoRMaS"
 source = "script"
+end = 190.0
+ending = "loop"
+area = [672, 268]
 
 [demozoo.145058]
 title = "JorMasTurbo 24 The Terminus Gabber"
 group = "dA JoRMaS"
 source = "script"
 run = "JRm-Tb24.eXE"
+end = 260.1
+ending = "exit"
+area = [656, 272]
 
 [demozoo.184048]
 title = "Jormasturbo 25 - Prodigy's Out of Space Mix"
 group = "dA JoRMaS"
 source = "script"
+area = [320, 256]
 
 [demozoo.239602]
 title = "Jormasturbo 27"
 group = "dA JoRMaS"
 source = "script"
+area = [320, 156]
 
 [demozoo.194067]
 title = "Jormasturbo 28"
 group = "dA JoRMaS"
 source = "script"
+end = 258.9
+ending = "exit"
+area = [320, 256]
 
 [demozoo.239603]
 title = "Jormasturbo 29 - All Along The Watchtower"
 group = "dA JoRMaS"
 source = "script"
+area = [320, 156]
 
 [demozoo.196038]
 title = "Jormasturbo 30 - Poupou Baby"
 group = "dA JoRMaS"
 source = "script"
 machine = "a500_1mb"
+end = 201.9
+ending = "loop"
+area = [648, 256]
 
 [demozoo.230340]
 title = "Joshuas Info"
 group = "Quartz"
 source = "script"
+area = [336, 210]
 
 [demozoo.232661]
 title = "Jost Brothers Compact"
 group = "Threat"
 source = "script"
+end = 489.9
+ending = "loop"
+area = [320, 262]
 
 [demozoo.71937]
 title = "Joter2000"
 group = "Pipe"
 source = "script"
 machine = "a1200_030"
+area = [319, 199]
 
 [demozoo.211309]
 title = "Joulo '96"
 group = "Kanisteri"
 source = "script"
+end = 111.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.236715]
 title = "Joulu Demo"
 group = "Cave"
 source = "script"
+end = 358.4
+ending = "loop"
+area = [320, 263]
 
 [demozoo.390591]
 title = "Joulu-Intro"
 group = "Kanisteri"
 source = "script"
 machine = "a1200"
+end = 58.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.228727]
 title = "Journal"
 group = "Knight Rider / The Web Inc."
 source = "script"
+end = 92.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.212299]
 title = "Journey"
 group = "Energy"
 source = "script"
+end = 290.0
+ending = "loop"
+area = [320, 268]
 
 [demozoo.257055]
 title = "Journey"
 group = "Saturne"
 source = "script"
 machine = "a1200"
+area = [684, 262]
 
 [demozoo.46151]
 title = "Journey Into Divine Madness"
 group = "Quartz"
 source = "script"
+area = [320, 256]
 
 [demozoo.242790]
 title = "Journey To Nowhere"
 group = "End of Century 1999"
 source = "script"
+end = 594.3
+ending = "loop"
+area = [320, 240]
 
 [demozoo.171770]
 title = "Journey to VIP"
 group = "Unity"
 source = "script"
 machine = "a1200_fast"
+area = [320, 256]
 
 [demozoo.45800]
 title = "Joy"
 group = "Whelpz"
 source = "script"
 machine = "a1200"
+end = 195.9
+ending = "exit"
+area = [640, 256]
 
 [demozoo.239899]
 title = "Joy'n'Ride"
 group = "DD-Style"
 source = "script"
 machine = "a1200"
+area = [320, 255]
 
 [demozoo.310553]
 title = "Joyeux Anniversaire Hades"
 source = "script"
+area = [304, 248]
 
 [demozoo.265141]
 title = "Joyride 1 Intro"
 group = "Voice"
 source = "script"
+area = [640, 288]
 
 [demozoo.96607]
 title = "Joyride 2 Intro"
 group = "Voice"
 source = "script"
+area = [672, 200]
 
 [demozoo.247712]
 title = "Joys Of Chaplin"
 group = "Keso"
 source = "script"
 machine = "a1200"
+end = 79.6
+ending = "exit"
+area = [320, 255]
 
 [demozoo.261708]
 title = "Joyscroll Demo"
 group = "X-Men"
 source = "script"
+area = [368, 266]
 
 [demozoo.218283]
 title = "Joystick TAC-II Test"
 group = "The Lynx Crew"
 source = "script"
+area = [336, 284]
 
 [demozoo.68200]
 title = "JP #12 Intro"
@@ -863,28 +1175,41 @@ group = "Scarab"
 source = "script"
 machine = "a1200_030"
 run = "scb-JP12Intro.exe"
+end = 168.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.153756]
 title = "JP#11 Announcetro"
 group = "Scarab"
 source = "script"
 machine = "a1200_fast"
+end = 96.7
+ending = "exit"
+area = [320, 256]
 
 [demozoo.215575]
 title = "Jrcomm 2.0 Demo"
 group = "Amitech"
 source = "script"
+end = 448.1
+ending = "loop"
+area = [702, 256]
 
 [demozoo.53431]
 title = "JRP04"
 group = "Nature"
 source = "script"
 machine = "a1200"
+end = 221.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.71944]
 title = "Jrp5"
 group = "Rave Network Overscan"
 source = "script"
+area = [342, 200]
 
 [demozoo.60761]
 title = "JrpZoom"
@@ -892,113 +1217,152 @@ group = "Altruist"
 source = "script"
 machine = "a1200_fast"
 run = "JrpZoom.exe"
+end = 163.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.236312]
 title = "JTP's Small Intro"
 group = "Byterapers"
 source = "script"
+area = [672, 256]
 
 [demozoo.228985]
 title = "JTR Megademo"
 group = "Dr. Awesome / D-Mob"
 source = "script"
+end = 365.0
+ending = "loop"
+area = [646, 265]
 
 [demozoo.187191]
 title = "JtxRules"
 group = "Illusion"
 source = "script"
 machine = "a1200"
+area = [352, 283]
 
 [demozoo.5084]
 title = "Jubilant Oldskool"
 group = "Curt Cool"
 source = "script"
+end = 194.2
+ending = "still"
+area = [640, 256]
 
 [demozoo.173540]
 title = "Judgement Day"
 group = "Syntex"
 source = "script"
+area = [352, 284]
 
 [demozoo.276731]
 title = "Judgement Pack 3 Intro"
 group = "Precise"
 source = "script"
+area = [352, 248]
 
 [demozoo.71702]
 title = "Juen Intro"
 group = "Nah-Kolor"
 source = "script"
 machine = "a1200"
+area = [315, 256]
 
 [demozoo.238563]
 title = "Jug - Music"
 group = "Black Monks"
 source = "script"
+area = [334, 248]
 
 [demozoo.212300]
 title = "Juggers Intro"
 group = "Energy"
 source = "script"
+area = [320, 256]
 
 [demozoo.32005]
 title = "Juhlallinen"
 group = "Havis Produktion"
 source = "script"
 machine = "a1200_fast"
+end = 148.2
+ending = "exit"
+area = [320, 272]
 
 [demozoo.132698]
 title = "Juice"
 group = "Amiga Birthday Committee"
 source = "script"
+end = 668.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.260871]
 title = "Juicy"
 group = "The Band / Pixar"
 source = "script"
+area = [352, 284]
 
 [demozoo.248544]
 title = "Jul"
 group = "Latex"
 source = "script"
 machine = "a1200"
+end = 215.1
+ending = "exit"
+area = [320, 256]
 
 [demozoo.5800]
 title = "Jul Det' Cool"
 group = "Jaggerboy"
 source = "script"
 machine = "a500_1mb"
+area = [288, 203]
 
 [demozoo.226632]
 title = "Jul-Demo aka XMas Demo"
 group = "Andylon"
 source = "script"
+end = 518.9
+ending = "loop"
+area = [320, 200]
 
 [demozoo.296977]
 title = "Juldemo"
 group = "Gigatron"
 source = "script"
+area = [640, 272]
 
 [demozoo.334242]
 title = "Juldunken 2023"
 group = "Grebo Project"
 source = "script"
+area = [320, 175]
 
 [demozoo.365385]
 title = "Juldunken 2024"
 group = "Grebo Project"
 source = "script"
+area = [640, 256]
 
 [demozoo.21518]
 title = "Julemandens Sidste Ferie"
 group = "Loonies"
 source = "script"
 machine = "a1200_fast"
+end = 118.8
+ending = "exit"
+area = [640, 256]
 
 [demozoo.247313]
 title = "Juletro"
 group = "Iris"
 source = "script"
 machine = "a1200"
+end = 147.5
+ending = "exit"
+area = [640, 267]
 
 [demozoo.265608]
 title = "Juletro 1994"
@@ -1012,11 +1376,17 @@ events = [{ at = 25.0, key = "1" }, { at = 25.2, key = "2" }, { at = 25.4, key =
 title = "Julpiltens Stora Och Lilla Scroll"
 group = "Rebels"
 source = "script"
+end = 738.4
+ending = "loop"
+area = [320, 192]
 
 [demozoo.261732]
 title = "Jultro Meeting Report"
 group = "Vixen"
 source = "script"
+end = 245.7
+ending = "loop"
+area = [430, 274]
 
 [demozoo.150059]
 title = "Jumbo"
@@ -1024,126 +1394,184 @@ group = "Keso"
 source = "script"
 machine = "a1200"
 run = "Keso-Bengt.exe"
+area = [320, 255]
 
 [demozoo.257845]
 title = "Jumbo Sinus"
 group = "Share and Enjoy"
 source = "script"
+end = 675.3
+ending = "loop"
+area = [288, 176]
 
 [demozoo.207932]
 title = "Jumbosinus"
 group = "Beyond Force"
 source = "script"
+area = [672, 259]
 
 [demozoo.207933]
 title = "Jumbosinus V2.0"
 group = "Beyond Force"
 source = "script"
+end = 348.6
+ending = "loop"
+area = [640, 268]
 
 [demozoo.214748]
 title = "Jump Techno Remix - The Sound Experiment Part 2"
 group = "Synergy Design"
 source = "script"
+end = 216.2
+ending = "loop"
+area = [365, 286]
 
 [demozoo.263977]
 title = "Jump'n'Roll - Extended - Intro"
 group = "United Forces"
 source = "script"
+end = 228.7
+ending = "loop"
+area = [686, 259]
 
 [demozoo.151274]
 title = "Jumparound"
 group = "Nuance"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.193556]
 title = "Jumpin Dots"
 group = "Trygon"
 source = "script"
+end = 271.9
+ending = "loop"
+area = [368, 242]
 
 [demozoo.208781]
 title = "Jumpin' Scroll"
 group = "The Round Circle"
 source = "script"
+end = 441.3
+ending = "loop"
+area = [640, 288]
 
 [demozoo.199231]
 title = "Jumping"
 group = "Chrilles Cracking Crew"
 source = "script"
 machine = "a500_1mb"
+end = 242.4
+ending = "exit"
+area = [640, 256]
 
 [demozoo.236378]
 title = "Jumping Bobs"
 group = "Byte Busters"
 source = "script"
+area = [336, 224]
 
 [demozoo.221578]
 title = "Jumping Circle"
 group = "Amigavision Crew"
 source = "script"
+end = 263.1
+ending = "exit"
+area = [320, 254]
 
 [demozoo.187568]
 title = "Jumping Dreams"
 group = "Securitate"
 source = "script"
+area = [640, 256]
 
 [demozoo.229784]
 title = "Jumping Point"
 group = "Enemy"
 source = "script"
+end = 599.3
+ending = "exit"
+area = [320, 256]
 
 [demozoo.226618]
 title = "Jumping Tiger"
 group = "Exodus"
 source = "script"
+end = 302.7
+ending = "loop"
+area = [352, 280]
 
 [demozoo.46293]
 title = "Jumptro"
 group = "Remedy"
 source = "script"
+end = 112.3
+ending = "loop"
+area = [640, 260]
 
 [demozoo.334883]
 title = "Junction at Hyperborea"
 group = "The Electronic Knights"
 source = "script"
+end = 280.4
+ending = "loop"
+area = [320, 254]
 
 [demozoo.279009]
 title = "Juneity"
 group = "iNSANE"
 source = "script"
+end = 138.5
+ending = "loop"
+area = [340, 256]
 
 [demozoo.222582]
 title = "Jungle Demo"
 group = "The Southern Guild"
 source = "script"
+end = 446.6
+ending = "loop"
+area = [656, 265]
 
 [demozoo.219450]
 title = "Jungle Format"
 group = "Dual Format"
 source = "script"
 machine = "a1200"
+end = 180.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.178810]
 title = "Jungletro"
 group = "The Vegas Gunmen"
 source = "script"
 machine = "a1200_fast"
+end = 624.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.262705]
 title = "Junk"
 group = "The Softkiller Crew"
 source = "script"
+end = 548.7
+ending = "loop"
+area = [365, 286]
 
 [demozoo.235455]
 title = "Junkyard Pack 11 Menu"
 group = "Balance"
 source = "script"
+area = [640, 248]
 
 [demozoo.248216]
 title = "Jurassic Kool"
 group = "Kool"
 source = "script"
 machine = "a500_1mb"
+area = [320, 256]
 
 [demozoo.250132]
 title = "Jurassic Love - Jurassic Pack 8 Intro"
@@ -1157,50 +1585,67 @@ title = "Jurassic Pack 14 Intro"
 group = "Tulou"
 source = "script"
 machine = "a1200_030"
+area = [320, 200]
 
 [demozoo.10165]
 title = "Jurassic Pack 5 Intro"
 group = "Gods"
 source = "script"
 machine = "a1200_fast"
+end = 81.6
+ending = "exit"
+area = [320, 255]
 
 [demozoo.94365]
 title = "Jurassic Pack 7 Announcetro"
 group = "Darkage"
 source = "script"
 machine = "a1200_fast"
+end = 81.1
+ending = "exit"
+area = [640, 512]
 
 [demozoo.344282]
 title = "Jurrasic Pack 13 Intro"
 group = "Moods Plateau"
 source = "script"
 machine = "a500_1mb"
+area = [320, 200]
 
 [demozoo.250537]
 title = "Jusco Boo Du Funkk"
 group = "Mentasm"
 source = "script"
+end = 90.0
+ending = "loop"
+area = [352, 286]
 
 [demozoo.219451]
 title = "Just 17"
 group = "Dual Format"
 source = "script"
+area = [288, 256]
 
 [demozoo.203705]
 title = "Just 4 Fun"
 group = "Laban"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.372694]
 title = "Just 4 Fun"
 group = "Hiq"
 source = "script"
+area = [320, 256]
 
 [demozoo.221340]
 title = "Just A Bit Better"
 group = "Digital Force International"
 source = "script"
+end = 342.6
+ending = "loop"
+area = [704, 256]
 
 [demozoo.128085]
 title = "Just A Dream"
@@ -1214,62 +1659,84 @@ run = "19"
 title = "Just a Fast Intro"
 group = "Kronical"
 source = "script"
+end = 114.6
+ending = "loop"
+area = [319, 256]
 
 [demozoo.213848]
 title = "Just a Fuckin Intro"
 group = "Browbeat"
 source = "script"
+area = [704, 256]
 
 [demozoo.205978]
 title = "Just a intro"
 group = "Eternal"
 source = "script"
+end = 232.5
+ending = "loop"
+area = [640, 256]
 
 [demozoo.193686]
 title = "Just a Joking Intro"
 group = "Capital"
 source = "script"
+area = [778, 260]
 
 [demozoo.293715]
 title = "Just A Kick"
 group = "The Arcadia Team"
 source = "script"
+area = [640, 273]
 
 [demozoo.233048]
 title = "Just A Little Bullshit"
 group = "Alcatraz / The Softkiller Crew"
 source = "script"
+end = 560.8
+ending = "loop"
+area = [640, 256]
 
 [demozoo.383730]
 title = "Just A Little Intro"
 group = "Celtic"
 source = "script"
+area = [320, 256]
 
 [demozoo.194463]
 title = "Just A Little Smile"
 group = "Venture"
 source = "script"
 machine = "a500_1mb"
+area = [656, 512]
 
 [demozoo.92621]
 title = "Just Add Water"
 group = "Rebels"
 source = "script"
+end = 122.5
+ending = "loop"
+area = [320, 244]
 
 [demozoo.207518]
 title = "Just an Old Intro"
 group = "Manitou"
 source = "script"
+area = [672, 276]
 
 [demozoo.232516]
 title = "Just Another Compilation"
 group = "Magnetic Fields"
 source = "script"
+area = [640, 256]
 
 [demozoo.244436]
 title = "Just Another Cool Intro"
 group = "Frantic"
 source = "script"
+end = 369.3
+ending = "loop"
+area = [704, 258]
 
 [demozoo.263480]
 title = "Just Another Fast Download by Control"
@@ -1280,97 +1747,136 @@ source = "script"
 title = "Just Another Intro"
 group = "Death Row"
 source = "script"
+end = 90.9
+ending = "exit"
+area = [640, 256]
 
 [demozoo.223477]
 title = "Just Another Intro"
 group = "Voice / Pretando"
 source = "script"
+area = [320, 256]
 
 [demozoo.219117]
 title = "Just Another Product"
 group = "Pegasus"
 source = "script"
+area = [320, 264]
 
 [demozoo.258046]
 title = "Just Another Record"
 group = "Skandal"
 source = "script"
+end = 82.5
+ending = "exit"
+area = [640, 256]
 
 [demozoo.144734]
 title = "Just Another Show"
 group = "Abandon"
 source = "script"
+area = [320, 264]
 
 [demozoo.241110]
 title = "Just Do It"
 group = "Dimension X"
 source = "script"
 machine = "a500_1mb"
+end = 716.4
+ending = "loop"
+area = [364, 268]
 
 [demozoo.257342]
 title = "Just Filled"
 group = "Scoopex"
 source = "script"
+end = 269.3
+ending = "loop"
+area = [652, 259]
 
 [demozoo.144565]
 title = "Just For Fun"
 group = "Dual Crew"
 source = "script"
+area = [352, 256]
 
 [demozoo.144588]
 title = "Just For Fun"
 group = "Flash Production / Network"
 source = "script"
+area = [352, 265]
 
 [demozoo.192119]
 title = "Just For Fun"
 group = "Vega"
 source = "script"
+end = 302.1
+ending = "loop"
+area = [241, 256]
 
 [demozoo.194628]
 title = "Just For Fun"
 group = "Weird"
 source = "script"
+end = 175.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.200019]
 title = "Just For Fun"
 group = "Zero Defects"
 source = "script"
+end = 414.2
+ending = "loop"
+area = [352, 265]
 
 [demozoo.214258]
 title = "Just For Fun"
 group = "Digital Artists Inc."
 source = "script"
+end = 292.9
+ending = "loop"
+area = [640, 256]
 
 [demozoo.266058]
 title = "Just For Fun"
 group = "The Wave"
 source = "script"
+area = [320, 512]
 
 [demozoo.379223]
 title = "Just For Fun 129 Bobs"
 group = "Zero Defects"
 source = "script"
+end = 414.2
+ending = "loop"
+area = [352, 265]
 
 [demozoo.255437]
 title = "Just For Fun Intro"
 group = "Ram Jam"
 source = "script"
+area = [640, 256]
 
 [demozoo.224389]
 title = "Just For Fun Pack Preview"
 group = "Pack Incorporated"
 source = "script"
+area = [352, 287]
 
 [demozoo.207678]
 title = "Just For Fun Packpreview"
 group = "Laserdance / U.D.O"
 source = "script"
+end = 72.4
+ending = "loop"
+area = [320, 263]
 
 [demozoo.205389]
 title = "Just For War"
 group = "Zero Defects"
 source = "script"
+area = [352, 256]
 
 [demozoo.158307]
 title = "Just For Your Ears"
@@ -1384,22 +1890,30 @@ note = "Zenith/Brain Wave musicdisk, tune scroller"
 title = "Just Kidding"
 group = "Lamers"
 source = "script"
+end = 33.3
+ending = "exit"
+area = [640, 530]
 
 [demozoo.224984]
 title = "Just Out Walking"
 group = "Naked Temple"
 source = "script"
+area = [272, 286]
 
 [demozoo.252027]
 title = "Just To Show We Are Alive"
 group = "Nightfall"
 source = "script"
+area = [320, 256]
 
 [demozoo.263293]
 title = "Just001"
 group = "Tresoree"
 source = "script"
 machine = "a1200"
+end = 196.8
+ending = "exit"
+area = [320, 255]
 
 [demozoo.79439]
 title = "Just4fun"
@@ -1407,42 +1921,60 @@ group = "Effect"
 source = "script"
 machine = "a1200"
 run = "j4f.exe"
+area = [384, 284]
 
 [demozoo.1938]
 title = "Justice"
 group = "Oxygen"
 source = "script"
+area = [336, 288]
 
 [demozoo.219789]
 title = "Justice"
 group = "ESG"
 source = "script"
+end = 547.9
+ending = "exit"
+area = [320, 270]
 
 [demozoo.195930]
 title = "Justro"
 group = "Justice"
 source = "script"
+end = 517.1
+ending = "loop"
+area = [640, 260]
 
 [demozoo.247713]
 title = "Juttu"
 group = "Keso"
 source = "script"
 machine = "a1200"
+end = 145.3
+ending = "exit"
+area = [320, 259]
 
 [demozoo.136017]
 title = "Juusto"
 group = "Artificial People"
 source = "script"
 machine = "a1200_060"
+area = [320, 200]
 
 [demozoo.21513]
 title = "Juusto 2"
 group = "Artificial People"
 source = "script"
 machine = "a1200_030"
+end = 128.6
+ending = "exit"
+area = [640, 256]
 
 [demozoo.62455]
 title = "Jäte"
 group = "dA JoRMaS"
 source = "script"
 machine = "a1200"
+end = 165.9
+ending = "exit"
+area = [336, 272]

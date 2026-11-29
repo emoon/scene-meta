@@ -2,85 +2,113 @@
 title = "X Copy 3 Special"
 group = "The Powerlords"
 source = "script"
+area = [640, 256]
 
 [demozoo.218989]
 title = "X Trax"
 group = "Triflex"
 source = "script"
+area = [768, 272]
 
 [demozoo.234720]
 title = "X-Cad"
 group = "Axxess"
 source = "script"
+area = [640, 288]
 
 [demozoo.257518]
 title = "X-Cad Newest Version"
 group = "Share and Enjoy / Scoopex"
 source = "script"
+area = [640, 256]
 
 [demozoo.227810]
 title = "X-Centric"
 group = "Dopex"
 source = "script"
+area = [640, 256]
 
 [demozoo.30464]
 title = "X-Com"
 group = "Nexus"
 source = "script"
 machine = "a1200"
+end = 141.5
+ending = "loop"
+area = [320, 262]
 
 [demozoo.208723]
 title = "X-Copy"
 group = "Shining 8 / Silver Hawks / Phaze101"
 source = "script"
+end = 455.5
+ending = "loop"
+area = [640, 260]
 
 [demozoo.266014]
 title = "X-Copy Demo"
 group = "Wizards"
 source = "script"
+end = 226.1
+ending = "loop"
+area = [320, 200]
 
 [demozoo.217575]
 title = "X-Copy III Demo"
 group = "Axept"
 source = "script"
+end = 328.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.229391]
 title = "X-Copy Intro"
 group = "Argon"
 source = "script"
+area = [640, 260]
 
 [demozoo.268843]
 title = "X-Copy V4.0"
 group = "Express"
 source = "script"
 boot = "floppy"
+area = [640, 256]
 
 [demozoo.222233]
 title = "X-Cuse"
 group = "Strato-impact"
 source = "script"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.194778]
 title = "X-Day"
 group = "I486"
 source = "script"
 machine = "a1200"
+end = 157.9
+ending = "loop"
+area = [320, 255]
 
 [demozoo.249010]
 title = "X-Es Techno"
 group = "Legend"
 source = "script"
+area = [320, 256]
 
 [demozoo.249011]
 title = "X-Es Techno - Matje"
 group = "Legend"
 source = "script"
+end = 310.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.249012]
 title = "X-Es Techno -No Limits-"
 group = "Legend"
 source = "script"
+area = [320, 256]
 
 [demozoo.38201]
 title = "X-Files"
@@ -88,240 +116,354 @@ group = "Ciapciusie"
 source = "script"
 machine = "a1200_030"
 run = "X00000002.dat"
+end = 56.0
+ending = "exit"
+area = [320, 255]
 
 [demozoo.229899]
 title = "X-Files"
 group = "TBL2"
 source = "script"
 machine = "a1200_fast"
+end = 149.0
+ending = "exit"
+area = [320, 255]
 
 [demozoo.130221]
 title = "X-Files Intro"
 group = "Nuance"
 source = "script"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.153769]
 title = "X-Large"
 group = "Spreadpoint"
 source = "script"
+end = 751.9
+ending = "loop"
+area = [384, 288]
 
 [demozoo.227121]
 title = "X-Mag 1 Intro /Brain"
 group = "Inf."
 source = "script"
+end = 266.5
+ending = "loop"
+area = [320, 255]
 
 [demozoo.227122]
 title = "X-Mag 1 Intro /Katani"
 group = "Inf."
 source = "script"
+area = [320, 268]
 
 [demozoo.215316]
 title = "X-Mas"
 group = "The Supply Team"
 source = "script"
+end = 832.7
+ending = "loop"
+area = [320, 256]
 
 [demozoo.236586]
 title = "X-Mas"
 group = "Candle"
 source = "script"
 machine = "a1200"
+end = 503.7
+ending = "loop"
+area = [640, 512]
 
 [demozoo.242855]
 title = "X-Mas"
 group = "End of Century 1999"
 source = "script"
+end = 551.0
+ending = "loop"
+area = [288, 79]
 
 [demozoo.258761]
 title = "X-Mas"
 group = "Software of Sweden"
 source = "script"
+end = 262.3
+ending = "loop"
+area = [342, 268]
 
 [demozoo.102569]
 title = "X-Mas -91"
 group = "Disknet"
 source = "script"
+area = [640, 256]
 
 [demozoo.246933]
 title = "X-Mas 2018"
 group = "iNSANE"
 source = "script"
+end = 315.7
+ending = "loop"
+area = [320, 256]
 
 [demozoo.240788]
 title = "X-Mas 90"
 group = "Desire"
 source = "script"
+end = 432.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.321659]
 title = "X-Mas 91"
 group = "Shining 8"
 source = "script"
+area = [640, 256]
 
 [demozoo.236529]
 title = "X-Mas 96"
 group = "Carnage"
 source = "script"
+end = 30.5
+ending = "loop"
+area = [320, 256]
 
 [demozoo.165643]
 title = "X-Mas Demo"
 group = "Intense"
 source = "script"
+end = 663.1
+ending = "loop"
+area = [672, 261]
 
 [demozoo.186595]
 title = "X-Mas Demo"
 group = "Cavemen"
 source = "script"
+end = 855.5
+ending = "loop"
+area = [320, 251]
 
 [demozoo.193520]
 title = "X-Mas Demo"
 group = "Depredators"
 source = "script"
+end = 225.0
+ending = "loop"
+area = [704, 256]
 
 [demozoo.208313]
 title = "X-Mas Demo"
 group = "Unique"
 source = "script"
+end = 515.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.213984]
 title = "X-Mas Demo"
 group = "Alfa Crew"
 source = "script"
+area = [730, 286]
 
 [demozoo.224793]
 title = "X-Mas Demo"
 group = "Matti & Teppo"
 source = "script"
+end = 404.9
+ending = "loop"
+area = [320, 197]
 
 [demozoo.232828]
 title = "X-mas Demo"
 group = "Unicorn"
 source = "script"
+end = 389.7
+ending = "loop"
+area = [320, 256]
 
 [demozoo.234811]
 title = "X-Mas Demo"
 group = "Axel Retro-Software"
 source = "script"
 machine = "a500_1mb"
+area = [704, 536]
 
 [demozoo.258805]
 title = "X-Mas Demo"
 group = "Sonic"
 source = "script"
+area = [368, 271]
 
 [demozoo.260596]
 title = "X-Mas Demo"
 group = "Tetragon"
 source = "script"
+end = 321.6
+ending = "loop"
+area = [328, 247]
 
 [demozoo.267268]
 title = "X-Mas Demo"
 group = "Mezcal"
 source = "script"
+end = 257.6
+ending = "loop"
+area = [640, 514]
 
 [demozoo.289342]
 title = "X-Mas demo"
 group = "Star"
 source = "script"
+area = [718, 285]
 
 [demozoo.331539]
 title = "X-Mas Demo"
 group = "Recall"
 source = "script"
+area = [320, 544]
 
 [demozoo.354352]
 title = "X-Mas Demo"
 group = "The Special Brothers"
 source = "script"
+end = 242.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.169486]
 title = "X-Mas Dentro"
 group = "Shining 8"
 source = "script"
+end = 384.7
+ending = "loop"
+area = [640, 256]
 
 [demozoo.210887]
 title = "X-MAS Dentro / Revenge 2"
 group = "Vertical Syndicate"
 source = "script"
 machine = "a1200_fast"
+end = 180.0
+ending = "loop"
+area = [320, 198]
 
 [demozoo.256645]
 title = "X-Mas Extra"
 group = "Ruskean Reian Ritarit"
 source = "script"
 machine = "a1200"
+end = 202.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.215948]
 title = "X-mas Greetings"
 group = "Goonies 2041"
 source = "script"
+area = [336, 259]
 
 [demozoo.2041]
 title = "X-Mas Intro"
 group = "Vixen"
 source = "script"
+end = 700.3
+ending = "loop"
+area = [352, 255]
 
 [demozoo.238992]
 title = "X-Mas Intro"
 group = "Bronx"
 source = "script"
+end = 217.0
+ending = "loop"
+area = [640, 258]
 
 [demozoo.240634]
 title = "X-Mas Intro"
 group = "Dexion"
 source = "script"
+end = 467.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.258998]
 title = "X-Mas Intro"
 group = "Spreadpoint"
 source = "script"
+end = 499.4
+ending = "loop"
+area = [320, 213]
 
 [demozoo.261640]
 title = "X-Mas Intro"
 group = "X-Trade"
 source = "script"
 machine = "a1200"
+end = 705.3
+ending = "loop"
+area = [320, 255]
 
 [demozoo.237840]
 title = "X-Mas Intro 1997"
 group = "Crux"
 source = "script"
 machine = "a1200_fast"
+end = 301.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.111238]
 title = "X-Mas Intro aka X-mas Time"
 group = "Skid Row"
 source = "script"
+area = [640, 256]
 
 [demozoo.249938]
 title = "X-mas Intro to Remind You of Our Boards"
 group = "Majic 12"
 source = "script"
+end = 301.4
+ending = "loop"
+area = [320, 210]
 
 [demozoo.215357]
 title = "X-Mas Orgy"
 group = "Master Crew"
 source = "script"
+area = [768, 256]
 
 [demozoo.2664]
 title = "X-Mas Party Intro"
 group = "Frantic"
 source = "script"
+end = 455.2
+ending = "loop"
+area = [640, 256]
 
 [demozoo.252230]
 title = "X-mas Silvester"
 group = "Nuance"
 source = "script"
+end = 279.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.196448]
 title = "X-Mas Special (Tolupukkirap)"
 group = "Damage"
 source = "script"
 machine = "a500_1mb"
+end = 385.6
+ending = "loop"
+area = [320, 271]
 
 [demozoo.5801]
 title = "X-mass Time"
 group = "Damage / DTS"
 source = "script"
+end = 377.0
+ending = "still"
+area = [800, 568]
 
 [demozoo.8465]
 title = "X-Mastro"
@@ -334,17 +476,24 @@ events = [{ at = 36.0, key = "lamiga_v" }, { at = 44.0, key = "lmb", pos = [124,
 title = "X-Mastro"
 group = "Simplex Inc."
 source = "script"
+end = 330.9
+ending = "loop"
+area = [352, 252]
 
 [demozoo.204046]
 title = "X-max Intro"
 group = "Antarkos"
 source = "script"
+area = [704, 259]
 
 [demozoo.223127]
 title = "X-movement"
 group = "The Feigling Crew"
 source = "script"
 machine = "a1200"
+end = 500.1
+ending = "loop"
+area = [640, 268]
 
 [demozoo.10157]
 title = "X-Orgasm"
@@ -352,11 +501,13 @@ group = "Syndrome"
 source = "script"
 machine = "a1200"
 run = "X-Orgasm"
+area = [640, 512]
 
 [demozoo.237352]
 title = "X-Pack 4 Intro"
 group = "Cinefex Design"
 source = "script"
+area = [320, 228]
 
 [demozoo.8670]
 title = "X-Perience"
@@ -364,43 +515,53 @@ group = "Madwizards"
 source = "script"
 machine = "a1200_fast"
 run = "MWI-X-perience.decrunched"
+end = 228.9
+ending = "exit"
+area = [320, 256]
 
 [demozoo.286]
 title = "X-Ray"
 group = "Abyss"
 source = "script"
+area = [352, 288]
 
 [demozoo.221533]
 title = "X-Rayz BBS"
 group = "X-Rayz"
 source = "script"
 machine = "a1200"
+area = [352, 163]
 
 [demozoo.352393]
 title = "X-Rayz Production"
 group = "Bamiga Sector One / The Kent Team / Inertia / X-Rayz"
 source = "script"
+area = [672, 282]
 
 [demozoo.215620]
 title = "X-Small Intro"
 group = "Atomic Intelligence"
 source = "script"
+area = [640, 256]
 
 [demozoo.233795]
 title = "Xanadu-Box BBS"
 group = "Analog"
 source = "script"
+area = [730, 259]
 
 [demozoo.329781]
 title = "XCopy Demo"
 group = "Draco"
 source = "script"
+area = [736, 288]
 
 [demozoo.142341]
 title = "Xenium"
 group = "Old Bulls"
 source = "script"
 machine = "a1200_030"
+area = [320, 256]
 
 [demozoo.299151]
 title = "Xenium 2021"
@@ -408,37 +569,52 @@ group = "CrapTeam"
 source = "script"
 machine = "a1200"
 boot = "hd"
+end = 147.0
+ending = "exit"
+area = [320, 256]
 
 [demozoo.228320]
 title = "Xenomorphosis IV"
 group = "New Order"
 source = "script"
+area = [365, 280]
 
 [demozoo.213541]
 title = "Xenon 2 Intro"
 group = "Quartet"
 source = "script"
+end = 49.3
+ending = "exit"
+area = [320, 256]
 
 [demozoo.255824]
 title = "Xenon 2 Music Rip"
 group = "Red Sector Inc."
 source = "script"
+end = 830.9
+ending = "loop"
+area = [365, 275]
 
 [demozoo.257521]
 title = "Xenon 2: Megablast Music Rip"
 group = "Share and Enjoy / Scoopex"
 source = "script"
 boot = "floppy"
+area = [320, 236]
 
 [demozoo.210542]
 title = "Xenon 2: Megablast Rip"
 group = "Factor 4"
 source = "script"
+area = [320, 270]
 
 [demozoo.262707]
 title = "Xenon III"
 group = "The Web Inc."
 source = "script"
+end = 309.7
+ending = "loop"
+area = [320, 249]
 
 [demozoo.89971]
 title = "Xenophobia"
@@ -446,21 +622,27 @@ group = "Subspace"
 source = "script"
 machine = "a1200_fast"
 run = "chunky.dat"
+end = 165.1
+ending = "exit"
+area = [640, 512]
 
 [demozoo.211809]
 title = "Xenox Demo"
 group = "Clones"
 source = "script"
+area = [640, 263]
 
 [demozoo.208920]
 title = "Xerxes"
 group = "Xerxes"
 source = "script"
+area = [320, 252]
 
 [demozoo.229224]
 title = "Xerxes Music"
 group = "Voice / Tommyknockers"
 source = "script"
+area = [640, 256]
 
 [demozoo.21508]
 title = "XIII"
@@ -468,73 +650,97 @@ group = "Oxyron"
 source = "script"
 machine = "a1200_030"
 events = [{ at = 30.0, key = "return" }]
+end = 321.2
+ending = "exit"
+area = [640, 239]
 
 [demozoo.229225]
 title = "Xion Is Back"
 group = "Tommyknockers"
 source = "script"
+end = 784.5
+ending = "loop"
+area = [320, 259]
 
 [demozoo.28357]
 title = "XLN-35"
 group = "Super Mario Brothers"
 source = "script"
 machine = "a1200"
+end = 217.2
+ending = "exit"
+area = [336, 256]
 
 [demozoo.121675]
 title = "Xmas"
 group = "Recall"
 source = "script"
+area = [320, 544]
 
 [demozoo.151767]
 title = "Xmas 2015"
 group = "PACiF!C"
 source = "script"
+end = 144.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.204072]
 title = "Xmas 89"
 group = "Savage"
 source = "script"
+area = [368, 244]
 
 [demozoo.2358]
 title = "Xmas Demo"
 group = "Cyclone"
 source = "script"
+area = [343, 217]
 
 [demozoo.214269]
 title = "Xmas Demo"
 group = "Digital Artists Inc."
 source = "script"
+area = [320, 231]
 
 [demozoo.223229]
 title = "Xmas Demo"
 group = "Beyond 2000"
 source = "script"
+area = [352, 270]
 
 [demozoo.255483]
 title = "Xmas Demo 1991"
 group = "Ram Jam"
 source = "script"
+area = [320, 256]
 
 [demozoo.303526]
 title = "Xmas Intro"
 group = "Exeron / Maniac"
 source = "script"
+area = [320, 256]
 
 [demozoo.166338]
 title = "Xmas Lights"
 group = "Void"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.379688]
 title = "XMas Quick Intro"
 group = "Pendle Europa"
 source = "script"
+end = 284.0
+ending = "loop"
+area = [365, 262]
 
 [demozoo.223864]
 title = "Xmas Special"
 group = "The Console Connection"
 source = "script"
+area = [688, 256]
 
 [demozoo.257522]
 title = "XmasDemo"
@@ -548,57 +754,81 @@ title = "Xmases"
 group = "Dekadence"
 source = "script"
 run = "dkd-xmases_safeandslow.exe"
+end = 284.9
+ending = "loop"
+area = [288, 256]
 
 [demozoo.211373]
 title = "Xmass Demo 2"
 group = "Jolly"
 source = "script"
 machine = "a1200"
+end = 380.8
+ending = "loop"
+area = [640, 284]
 
 [demozoo.62868]
 title = "xmen@p2b"
 group = "X-Men"
 source = "script"
 machine = "a1200"
+end = 134.7
+ending = "exit"
+area = [640, 256]
 
 [demozoo.240406]
 title = "Xor Boot v1.1"
 group = "Delight"
 source = "script"
+end = 692.7
+ending = "still"
+area = [256, 256]
 
 [demozoo.314262]
 title = "XorMaybe"
 group = "no9"
 source = "script"
 machine = "a1200"
+end = 243.5
+ending = "loop"
+area = [320, 256]
 
 [demozoo.96277]
 title = "Xpose"
 group = "The Silents"
 source = "script"
 machine = "a1200_fast"
+area = [352, 284]
 
 [demozoo.26940]
 title = "XS"
 group = "Reflex"
 source = "script"
+end = 432.3
+ending = "loop"
+area = [704, 552]
 
 [demozoo.219311]
 title = "XTC Rave"
 group = "Spacecake"
 source = "script"
+area = [320, 256]
 
 [demozoo.96294]
 title = "XTC.EXE"
 group = "Floppy / Applause"
 source = "script"
 machine = "a1200"
+area = [640, 512]
 
 [demozoo.191796]
 title = "XTD=KGB"
 group = "Wiadomosci"
 source = "script"
 machine = "a1200_fast"
+end = 78.1
+ending = "exit"
+area = [320, 255]
 
 [demozoo.255482]
 title = "XTME"
@@ -606,11 +836,15 @@ group = "Ram Jam"
 source = "script"
 machine = "a1200"
 run = "xtme.exe"
+area = [640, 512]
 
 [demozoo.207956]
 title = "XXX"
 group = "Leader Productions"
 source = "script"
+end = 256.7
+ending = "loop"
+area = [640, 256]
 
 [demozoo.8398]
 title = "XXX Video"
@@ -618,14 +852,21 @@ group = "Apathy"
 source = "script"
 machine = "a1200_fast"
 run = "XXX_Video.exe"
+end = 13.8
+ending = "loop"
+area = [640, 256]
 
 [demozoo.6927]
 title = "XXX-Mess Demo"
 group = "Pussy"
 source = "script"
+area = [384, 222]
 
 [demozoo.8194]
 title = "Xybernection"
 group = "Sector 7"
 source = "script"
 machine = "a1200"
+end = 370.7
+ending = "exit"
+area = [672, 568]

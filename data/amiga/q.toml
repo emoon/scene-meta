@@ -3,17 +3,22 @@ title = "Q"
 group = "Subspace / New Age"
 source = "script"
 machine = "a1200"
+end = 98.1
+ending = "exit"
+area = [640, 255]
 
 [demozoo.54545]
 title = "Q(R)COV"
 group = "Pas Maters / Industry"
 source = "script"
 machine = "a1200_fast"
+area = [640, 256]
 
 [demozoo.4221]
 title = "Q.E.D."
 group = "Talent"
 source = "script"
+area = [704, 284]
 
 [demozoo.6576]
 title = "Q.E.D. 2"
@@ -28,17 +33,20 @@ title = "QAPMOC"
 group = "Nose Bears"
 source = "script"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.21845]
 title = "Qapmoc"
 group = "Black Monks"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.136341]
 title = "QB PARTY 2015 INVITRO"
 group = "The Collective"
 source = "script"
+area = [320, 199]
 
 [demozoo.196070]
 title = "Quackbusted"
@@ -51,38 +59,47 @@ title = "Quackbusted 2"
 group = "Rednex"
 source = "script"
 machine = "a1200"
+area = [768, 570]
 
 [demozoo.2740]
 title = "Quacker"
 group = "po-RNO"
 source = "script"
 machine = "a1200_fast"
+end = 193.4
+ending = "exit"
+area = [320, 200]
 
 [demozoo.281176]
 title = "Quadlite and Defcon One and Onyx Party - info"
 group = "Onyx"
 source = "script"
+area = [640, 288]
 
 [demozoo.62461]
 title = "QuadraPedia"
 group = "Team PowerAmiga"
 source = "script"
 machine = "a500_1mb"
+area = [640, 266]
 
 [demozoo.227488]
 title = "Quadrilled"
 group = "Massive"
 source = "script"
+area = [320, 256]
 
 [demozoo.141]
 title = "Quadrophobia"
 group = "Frantic"
 source = "script"
+area = [336, 240]
 
 [demozoo.190878]
 title = "Quadrospective Intro"
 group = "Lunatic Earls"
 source = "script"
+area = [320, 256]
 
 [demozoo.33740]
 title = "Quagmire"
@@ -90,77 +107,105 @@ group = "Venus Art"
 source = "script"
 machine = "a1200_fast"
 run = "Quagmire.notcrunched"
+end = 189.5
+ending = "exit"
+area = [640, 256]
 
 [demozoo.253704]
 title = "Quagmire II Remix"
 group = "Pic Saint Loup / Venus Art"
 source = "script"
 machine = "a1200_fast"
+area = [640, 256]
 
 [demozoo.20713]
 title = "Quakeroo"
 group = "Spaceballs"
 source = "script"
 machine = "a1200"
+end = 66.4
+ending = "exit"
+area = [320, 256]
 
 [demozoo.242914]
 title = "Quality Intro"
 group = "Endless Piracy"
 source = "script"
+area = [640, 256]
 
 [demozoo.235099]
 title = "Quality Not Quantity"
 group = "Arise"
 source = "script"
+end = 620.7
+ending = "loop"
+area = [704, 256]
 
 [demozoo.233219]
 title = "Quality Pack Intro"
 group = "Alive"
 source = "script"
+end = 227.7
+ending = "loop"
+area = [345, 256]
 
 [demozoo.22319]
 title = "Quantum"
 group = "Scoopex / Bomb"
 source = "script"
 machine = "a1200_fast"
+end = 90.7
+ending = "exit"
+area = [320, 259]
 
 [demozoo.3009]
 title = "Quark"
 group = "Anadune"
 source = "script"
 machine = "a1200_fast"
+end = 141.0
+ending = "exit"
+area = [656, 256]
 
 [demozoo.235413]
 title = "Quarterback v3.0 + SuperBack v1.0"
 group = "Bamiga Sector One"
 source = "script"
+area = [336, 252]
 
 [demozoo.223188]
 title = "Quartz Summer Conference Demo"
 group = "Cybernetix"
 source = "script"
+area = [688, 248]
 
 [demozoo.262415]
 title = "Quasmalite - Megademo 2 Part"
 group = "The Silents"
 source = "script"
+area = [313, 256]
 
 [demozoo.274570]
 title = "Quattro Stage One"
 group = "Nature"
 source = "script"
 machine = "a1200_030"
+end = 213.5
+ending = "still"
+area = [320, 200]
 
 [demozoo.181488]
 title = "Quazar"
 group = "Shadows"
 source = "script"
+area = [320, 264]
 
 [demozoo.273348]
 title = "quberty"
 group = "mayHem"
 source = "script"
 machine = "a1200_fast"
+area = [312, 240]
 
 [demozoo.28465]
 title = "Que?"
@@ -168,183 +213,255 @@ group = "The Black Lotus"
 source = "script"
 machine = "a1200"
 run = "tbl-que.exe"
+area = [640, 514]
 
 [demozoo.233713]
 title = "Queen"
 group = "Goblins / AmigaWave"
 source = "script"
+end = 275.4
+ending = "exit"
+area = [320, 259]
 
 [demozoo.259125]
 title = "Queer Factory - The anti Fear Factory Demo"
 group = "Spearhead / Havok"
 source = "script"
 machine = "a1200"
+area = [640, 512]
 
 [demozoo.313116]
 title = "Quelle Sera la Vie"
 group = "FiNitY"
 source = "script"
+end = 197.8
+ending = "exit"
+area = [320, 280]
 
 [demozoo.21836]
 title = "Quest"
 group = "Iris"
 source = "script"
 machine = "a1200_030"
+end = 519.6
+ending = "exit"
+area = [640, 512]
 
 [demozoo.128570]
 title = "Question of Belief"
 group = "North Star"
 source = "script"
+area = [352, 276]
 
 [demozoo.18513]
 title = "Quick"
 group = "Skytech"
 source = "script"
 machine = "a1200_fast"
+end = 66.5
+ending = "loop"
+area = [640, 217]
 
 [demozoo.240803]
 title = "Quick"
 group = "Delicious"
 source = "script"
+area = [640, 267]
 
 [demozoo.380097]
 title = "Quick"
 group = "Fucking United Network"
 source = "script"
 boot = "floppy"
+end = 26.9
+ending = "exit"
+area = [320, 256]
 
 [demozoo.213254]
 title = "Quick Advtro"
 group = "LSD"
 source = "script"
+area = [640, 243]
 
 [demozoo.95403]
 title = "Quick Alphabet Demo"
 group = "ISO"
 source = "script"
+end = 118.6
+ending = "exit"
+area = [320, 256]
 
 [demozoo.235007]
 title = "Quick BBS Intro"
 group = "Asylum"
 source = "script"
+end = 423.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.324069]
 title = "Quick Demo"
 group = "Ian And Mic"
 source = "script"
+area = [640, 260]
 
 [demozoo.213256]
 title = "Quick Inf-tro"
 group = "LSD"
 source = "script"
+area = [240, 200]
 
 [demozoo.184579]
 title = "Quick Intro"
 group = "Wizzcat"
 source = "script"
+area = [704, 280]
 
 [demozoo.221504]
 title = "Quick Introduce"
 group = "Finnish Bit Wizards"
 source = "script"
+area = [352, 252]
 
 [demozoo.239493]
 title = "Quick-N-Easy"
 group = "Cycron"
 source = "script"
+end = 501.2
+ending = "loop"
+area = [320, 254]
 
 [demozoo.265589]
 title = "Quickly"
 group = "Vectors"
 source = "script"
 machine = "a1200"
+end = 84.1
+ending = "loop"
+area = [640, 256]
 
 [demozoo.224658]
 title = "Quicksilver Glide Divine"
 group = "Funny Productions"
 source = "script"
+end = 545.9
+ending = "loop"
+area = [736, 268]
 
 [demozoo.96548]
 title = "Quicktro"
 group = "Capsule"
 source = "script"
 machine = "a1200_fast"
+area = [320, 199]
 
 [demozoo.236571]
 title = "Quicktro Final"
 group = "Capsule"
 source = "script"
 machine = "a1200_fast"
+area = [320, 199]
 
 [demozoo.253694]
 title = "Quicktro Menu Intro"
 group = "Pearl"
 source = "script"
+end = 123.6
+ending = "loop"
+area = [320, 258]
 
 [demozoo.154354]
 title = "Quicktro Preview"
 group = "Capsule"
 source = "script"
 machine = "a1200_fast"
+area = [320, 199]
 
 [demozoo.39730]
 title = "Quiet"
 group = "Darkage"
 source = "script"
 machine = "a1200_fast"
+end = 132.2
+ending = "exit"
+area = [320, 256]
 
 [demozoo.262521]
 title = "Quint's Demo"
 group = "The Powerlords"
 source = "script"
+end = 249.5
+ending = "loop"
+area = [320, 275]
 
 [demozoo.221356]
 title = "Quintax Intro"
 group = "Ydex"
 source = "script"
+end = 745.9
+ending = "loop"
+area = [800, 256]
 
 [demozoo.136337]
 title = "Quintessence"
 group = "Moods Plateau"
 source = "script"
 machine = "a500_1mb"
+end = 308.2
+ending = "loop"
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.184270]
 title = "Quintro"
 group = "Futura"
 source = "script"
+end = 157.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.224068]
 title = "Quintro"
 group = "Outlanders"
 source = "script"
+area = [320, 255]
 
 [demozoo.225265]
 title = "Quit"
 group = "Quit"
 source = "script"
+area = [336, 218]
 
 [demozoo.35440]
 title = "Quite Thing"
 group = "Faction"
 source = "script"
 machine = "a1200_030"
+area = [320, 255]
 
 [demozoo.211406]
 title = "Quiz"
 group = "Vamps"
 source = "script"
+area = [320, 256]
 
 [demozoo.49049]
 title = "Quo Vadis"
 group = "Exit"
 source = "script"
+end = 227.8
+ending = "loop"
+area = [640, 216]
 
 [demozoo.31648]
 title = "Quotation Marks"
 group = "Dekadence"
 source = "script"
 machine = "a1200_fast"
+end = 175.7
+ending = "exit"
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.29521]
 title = "Qurea"
@@ -359,3 +476,4 @@ group = "Extend"
 source = "script"
 machine = "a1200_fast"
 run = "QuU.exe"
+area = [640, 542]

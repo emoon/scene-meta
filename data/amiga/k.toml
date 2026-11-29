@@ -3,22 +3,30 @@ title = "K 18"
 group = "Poro"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.250926]
 title = "K H E P E R"
 group = "Moods Plateau"
 source = "script"
+end = 281.1
+ending = "loop"
+area = [320, 190]
 
 [demozoo.27323]
 title = "K-Rauta"
 group = "iNSANE"
 source = "script"
 machine = "a1200"
+end = 211.9
+ending = "exit"
+area = [320, 283]
 
 [demozoo.116796]
 title = "K.U.K."
 group = "Depth / Hoaxers"
 source = "script"
+area = [640, 256]
 
 [demozoo.150057]
 title = "K2"
@@ -26,55 +34,69 @@ group = "Keso"
 source = "script"
 machine = "a1200"
 run = "Keso-Bengt.exe"
+area = [320, 255]
 
 [demozoo.36346]
 title = "K642 / Kenguru v2.0"
 group = "Impulse"
 source = "script"
 machine = "a1200_fast"
+end = 207.1
+ending = "exit"
+area = [320, 200]
 
 [demozoo.166242]
 title = "Ka-Treff Meeting Intro"
 group = "Decade / The Special Brothers"
 source = "script"
+area = [640, 259]
 
 [demozoo.439]
 title = "Kaaos"
 group = "Banal Projects"
 source = "script"
+area = [352, 280]
 
 [demozoo.44625]
 title = "Kaarina"
 group = "Ninja GeFilus"
 source = "script"
+area = [320, 256]
 
 [demozoo.28447]
 title = "Kac"
 group = "Freezers"
 source = "script"
 machine = "a1200"
+end = 110.0
+ending = "loop"
+area = [320, 268]
 
 [demozoo.36115]
 title = "Kaczy 4k"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.314265]
 title = "Kadesh"
 group = "The Electronic Knights"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.225246]
 title = "Kafe"
 group = "Doorosion"
 source = "script"
+area = [320, 256]
 
 [demozoo.224753]
 title = "Kafferens"
 group = "Rvvo"
 source = "script"
+area = [320, 252]
 
 [demozoo.8653]
 title = "kah835gb"
@@ -82,22 +104,32 @@ group = "Floppy / Madwizards"
 source = "script"
 machine = "a1200_fast"
 run = "kah835gb.exe"
+end = 285.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.228823]
 title = "Kaikkien Introjen Aiti"
 group = "Phokuz"
 source = "script"
+area = [368, 256]
 
 [demozoo.160465]
 title = "Kaimana"
 group = "iNSANE"
 source = "script"
 machine = "a500_1mb"
+end = 288.9
+ending = "loop"
+area = [328, 283]
 
 [demozoo.40186]
 title = "Kaitsu"
 group = "Rave Network Overscan"
 source = "script"
+end = 278.4
+ending = "exit"
+area = [640, 256]
 
 [demozoo.31463]
 title = "Kakao"
@@ -105,6 +137,7 @@ group = "Elude"
 source = "script"
 machine = "a1200_060"
 run = "eld-kakao"
+area = [640, 256]
 
 [demozoo.141366]
 title = "Kakaowce"
@@ -112,73 +145,106 @@ group = "Maniacs"
 source = "script"
 machine = "a1200"
 run = "11-Joker.Focus"
+end = 535.3
+ending = "loop"
+area = [640, 257]
 
 [demozoo.249827]
 title = "Kakaowce"
 group = "The Maniacs"
 source = "script"
+end = 109.6
+ending = "exit"
+area = [320, 256]
 
 [demozoo.8129]
 title = "Kala"
 group = "Dual Crew Shining"
 source = "script"
 machine = "a1200"
+end = 170.6
+ending = "exit"
+area = [316, 255]
 
 [demozoo.234806]
 title = "Kaleidoscopycus"
 group = "Axel Retro-Software"
 source = "script"
 machine = "a500_1mb"
+end = 363.4
+ending = "exit"
+area = [736, 568]
 
 [demozoo.234807]
 title = "Kaleidoscopycus 2"
 group = "Axel Retro-Software"
 source = "script"
 machine = "a500_1mb"
+end = 433.5
+ending = "exit"
+area = [736, 568]
 
 [demozoo.196792]
 title = "Kaljua Ja Gaagnista"
 group = "Damage"
 source = "script"
+area = [368, 260]
 
 [demozoo.324907]
 title = "Kalon Mari"
 group = "Apocalypse Bay"
 source = "script"
+area = [304, 198]
 
 [demozoo.109920]
 title = "Kalsongdata #2 Meeting Report"
 group = "iNSANE"
 source = "script"
+end = 670.4
+ending = "loop"
+area = [320, 254]
 
 [demozoo.6842]
 title = "Kampela"
 group = "HiRMU"
 source = "script"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.176806]
 title = "Kanaalin Arvoitus"
 group = "dA JoRMaS"
 source = "script"
+end = 215.1
+ending = "exit"
+area = [720, 272]
 
 [demozoo.18198]
 title = "Kanda Bong Man"
 group = "Wunderbaum"
 source = "script"
 machine = "a1200"
+end = 121.0
+ending = "exit"
+area = [320, 256]
 
 [demozoo.20718]
 title = "Kang-groo-looove!"
 group = "Instinct"
 source = "script"
 machine = "a1200_fast"
+end = 81.7
+ending = "exit"
+area = [320, 256]
 
 [demozoo.32903]
 title = "Kanisteri"
 group = "Poro"
 source = "script"
 machine = "a1200"
+end = 72.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.57277]
 title = "Kannuswurst"
@@ -191,43 +257,59 @@ events = [{ at = 36.0, key = "lamiga_v" }, { at = 44.0, key = "lmb", pos = [68, 
 title = "Kansainvalta"
 group = "ISO"
 source = "script"
+end = 179.0
+ending = "exit"
+area = [320, 240]
 
 [demozoo.195030]
 title = "Kaos Cows"
 group = "Craze"
 source = "script"
 machine = "a1200"
+end = 152.4
+ending = "exit"
+area = [640, 256]
 
 [demozoo.247169]
 title = "Kaos Run"
 group = "Italian Bad Boys / Piranhas"
 source = "script"
+area = [640, 256]
 
 [demozoo.24190]
 title = "KaosBlok"
 group = "Loonies"
 source = "script"
+area = [352, 284]
 
 [demozoo.20279]
 title = "KaosBlok 2"
 group = "Loonies"
 source = "script"
+area = [352, 284]
 
 [demozoo.253904]
 title = "Kaosrun"
 group = "Piranhas"
 source = "script"
+end = 712.3
+ending = "loop"
+area = [640, 259]
 
 [demozoo.221155]
 title = "Karakatoes Bouchetro"
 group = "Nova"
 source = "script"
 machine = "a1200"
+end = 125.9
+ending = "exit"
+area = [320, 268]
 
 [demozoo.108958]
 title = "Karate Geishas"
 group = "Curt Cool"
 source = "script"
+area = [640, 256]
 
 [demozoo.228872]
 title = "Karate Pills"
@@ -235,6 +317,9 @@ group = "Schitzophrenic"
 source = "script"
 machine = "a1200_060"
 run = "Karatepills/Schitzo-KPills"
+end = 214.8
+ending = "still"
+area = [640, 256]
 
 [demozoo.228873]
 title = "Karate Pills 2"
@@ -242,6 +327,9 @@ group = "Schitzophrenic"
 source = "script"
 machine = "a1200_060"
 run = "Karatepills2/Schitzo-KPills2"
+end = 190.3
+ending = "still"
+area = [640, 256]
 
 [demozoo.81972]
 title = "Karatepills"
@@ -249,27 +337,38 @@ group = "Schitzo"
 source = "script"
 machine = "a1200_060"
 run = "Schitzo-KPills"
+end = 214.8
+ending = "still"
+area = [640, 256]
 
 [demozoo.209612]
 title = "Karbad - Megademo 1"
 group = "Light"
 source = "script"
+end = 375.0
+ending = "loop"
+area = [337, 279]
 
 [demozoo.159785]
 title = "Karl"
 group = "AttentionWhore"
 source = "script"
+area = [320, 263]
 
 [demozoo.214701]
 title = "Karlsquell"
 group = "Exult"
 source = "script"
+area = [704, 286]
 
 [demozoo.181979]
 title = "Karma Cowboy"
 group = "Passion"
 source = "script"
 machine = "a1200"
+end = 20.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.20856]
 title = "Kassademo"
@@ -277,33 +376,49 @@ group = "After Eights"
 source = "script"
 machine = "a1200_fast"
 run = "kassadamo.exe"
+end = 583.2
+ending = "exit"
+area = [682, 542]
 
 [demozoo.96297]
 title = "Kastel"
 group = "Convex"
 source = "script"
 machine = "a1200"
+end = 77.5
+ending = "exit"
+area = [640, 266]
 
 [demozoo.380278]
 title = "Kata's Party Demo 2"
 group = "Anubis"
 source = "script"
+end = 595.1
+ending = "loop"
+area = [672, 266]
 
 [demozoo.240708]
 title = "Katakis"
 group = "Destiny Seven"
 source = "script"
+end = 347.8
+ending = "loop"
+area = [768, 260]
 
 [demozoo.245093]
 title = "Katt Skit"
 group = "Grace"
 source = "script"
+end = 507.0
+ending = "loop"
+area = [736, 257]
 
 [demozoo.24193]
 title = "Katten Paste"
 group = "Traktor"
 source = "script"
 machine = "a1200"
+area = [352, 256]
 
 [demozoo.63252]
 title = "Kawaleria Scenowa"
@@ -311,22 +426,30 @@ group = "Brygada RR"
 source = "script"
 machine = "a1200_fast"
 run = "KAWALERIA3.exe"
+end = 122.0
+ending = "exit"
+area = [320, 255]
 
 [demozoo.213533]
 title = "Kebab Intro"
 group = "Quartet"
 source = "script"
+area = [352, 247]
 
 [demozoo.213534]
 title = "Kebab Intro '91"
 group = "Quartet"
 source = "script"
+area = [352, 256]
 
 [demozoo.214054]
 title = "Kebenekajse"
 group = "Amiga Lords"
 source = "script"
 machine = "a500_512k"
+end = 620.2
+ending = "loop"
+area = [320, 200]
 
 [demozoo.223510]
 title = "Keep Cool"
@@ -338,16 +461,23 @@ result = "broken"
 title = "Keep Cool"
 group = "Bronx"
 source = "script"
+end = 311.3
+ending = "loop"
+area = [640, 256]
 
 [demozoo.219447]
 title = "Keep Drumming"
 group = "Tectron"
 source = "script"
+area = [640, 256]
 
 [demozoo.223830]
 title = "Keep on Ice"
 group = "The Cracking Boys"
 source = "script"
+end = 768.8
+ending = "loop"
+area = [352, 256]
 
 [demozoo.5317]
 title = "Kefmania"
@@ -363,21 +493,25 @@ note = "Line-F alert after the Jelly Keftale announcement, followed by a reset a
 title = "Kefrens Demo"
 group = "Kefrens"
 source = "script"
+area = [312, 256]
 
 [demozoo.221144]
 title = "Kefrens is Lame Part II - The Dry Nightmare"
 group = "Innerzity / Litany / Dizzcount / Disaster Design"
 source = "script"
+area = [672, 268]
 
 [demozoo.241854]
 title = "Kefrens Shut Up"
 group = "Co-Co Arts"
 source = "script"
+area = [352, 546]
 
 [demozoo.131267]
 title = "Keftales aka Cool'n'Crazy"
 group = "Kefrens"
 source = "script"
+area = [336, 264]
 
 [demozoo.222162]
 title = "Kei Pack 14 - intro"
@@ -388,42 +522,60 @@ source = "script"
 title = "Kein Flanner"
 group = "The Supply Team"
 source = "script"
+end = 791.9
+ending = "loop"
+area = [334, 256]
 
 [demozoo.281893]
 title = "Keks Design"
 group = "Aldi"
 source = "script"
+area = [320, 248]
 
 [demozoo.10001]
 title = "Kenguru 64k Intro"
 group = "Impulse"
 source = "script"
 machine = "a1200_fast"
+end = 177.5
+ending = "exit"
+area = [320, 200]
 
 [demozoo.215910]
 title = "Kenny Dalglish's Soccer Manager"
 group = "Goonies 2041"
 source = "script"
+end = 55.9
+ending = "loop"
+area = [640, 256]
 
 [demozoo.114813]
 title = "Kerygma"
 group = "Wizzcat"
 source = "script"
+area = [352, 508]
 
 [demozoo.308147]
 title = "KETAMUSKOLAR"
 group = "KONEY"
 source = "script"
+area = [640, 256]
 
 [demozoo.94351]
 title = "Ketchup"
 group = "The Beerz"
 source = "script"
+end = 86.8
+ending = "exit"
+area = [320, 244]
 
 [demozoo.223157]
 title = "Ketchup"
 group = "Beerz"
 source = "script"
+end = 86.8
+ending = "exit"
+area = [320, 244]
 
 [demozoo.32969]
 title = "Ketogane"
@@ -431,38 +583,57 @@ group = "Puzzle"
 source = "script"
 machine = "a1200"
 run = "Ketogane.exe"
+end = 51.1
+ending = "exit"
+area = [640, 266]
 
 [demozoo.257088]
 title = "Kewl"
 group = "Sardonyx"
 source = "script"
 machine = "a1200"
+end = 138.5
+ending = "exit"
+area = [704, 280]
 
 [demozoo.262113]
 title = "Kewl"
 group = "Dominators"
 source = "script"
+end = 532.8
+ending = "loop"
+area = [336, 285]
 
 [demozoo.222222]
 title = "Kewl Production"
 group = "Ghostbusters"
 source = "script"
+end = 164.3
+ending = "loop"
+area = [336, 284]
 
 [demozoo.262352]
 title = "Keyboard Demo"
 group = "The Gang / Triangle"
 source = "script"
+area = [336, 215]
 
 [demozoo.2507]
 title = "KG"
 group = "X-Factor"
 source = "script"
 machine = "a500_512k"
+end = 14.0
+ending = "exit"
+area = [640, 256]
 
 [demozoo.4686]
 title = "Kheper"
 group = "Moods Plateau"
 source = "script"
+end = 305.0
+ending = "loop"
+area = [320, 190]
 
 [demozoo.20694]
 title = "Khold"
@@ -475,57 +646,84 @@ events = [{ at = 18.0, key = "lmb" }]
 title = "Khul the Module"
 group = "Infect / Associate of Arts"
 source = "script"
+end = 432.3
+ending = "loop"
+area = [672, 276]
 
 [demozoo.89455]
 title = "Kick"
 group = "Defjam"
 source = "script"
+area = [330, 271]
 
 [demozoo.266251]
 title = "Kick 'Em All"
 group = "Leprosy"
 source = "script"
+end = 240.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.174486]
 title = "Kick Ass Dentro"
 group = "Legend"
 source = "script"
+end = 354.7
+ending = "exit"
+area = [320, 252]
 
 [demozoo.247805]
 title = "Kick On Ass demo"
 group = "Zenon"
 source = "script"
 machine = "a500_1mb"
+end = 139.1
+ending = "exit"
+area = [640, 256]
 
 [demozoo.8989]
 title = "Kick Out"
 group = "Coma"
 source = "script"
+end = 154.1
+ending = "loop"
+area = [640, 256]
 
 [demozoo.196004]
 title = "Kick Out"
 group = "Decade"
 source = "script"
+area = [304, 270]
 
 [demozoo.217001]
 title = "Kick Out"
 group = "Omikron / Nomad"
 source = "script"
+end = 449.8
+ending = "loop"
+area = [320, 240]
 
 [demozoo.217002]
 title = "Kick Out"
 group = "Omikron / Nomad"
 source = "script"
+end = 449.8
+ending = "loop"
+area = [320, 240]
 
 [demozoo.223767]
 title = "Kick Out The Jams"
 group = "Dark Millenium"
 source = "script"
+area = [320, 256]
 
 [demozoo.223768]
 title = "Kick Out the Jams II - The Revenge of the Jams"
 group = "Dark Millenium"
 source = "script"
+end = 271.9
+ending = "loop"
+area = [320, 259]
 
 [demozoo.306984]
 title = "Kick the Sofa"
@@ -533,11 +731,16 @@ group = "Focus Design"
 source = "script"
 machine = "a1200_030"
 run = "demo.exe"
+end = 250.0
+ending = "loop"
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.224171]
 title = "Kickboxer"
 group = "Hacktrick Cracking Crew"
 source = "script"
+area = [672, 276]
 
 [demozoo.20825]
 title = "Kicker"
@@ -546,59 +749,80 @@ source = "script"
 machine = "a1200_fast"
 events = [{ at = 30.0, key = "lmb" }]
 run = "Kicker"
+end = 318.4
+ending = "loop"
+area = [640, 512]
 
 [demozoo.229720]
 title = "Kicki'n Ass Party Raport"
 group = "Amiga Industries"
 source = "script"
+area = [320, 260]
 
 [demozoo.229719]
 title = "Kickin Ass Party Invitation"
 group = "Amiga Industries / Tristar and Red Sector Inc."
 source = "script"
+end = 506.8
+ending = "loop"
+area = [672, 256]
 
 [demozoo.223689]
 title = "Kicking Ass"
 group = "Mechanix"
 source = "script"
+end = 170.0
+ending = "loop"
+area = [320, 264]
 
 [demozoo.232810]
 title = "Kickload One One"
 group = "Unicorn / The Prophets AG"
 source = "script"
+end = 454.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.238565]
 title = "Kickstart Intro"
 group = "Black Monks"
 source = "script"
 boot = "floppy"
+end = 16.7
+ending = "still"
+area = [640, 259]
 
 [demozoo.390683]
 title = "Kickstart Intro"
 group = "Artstate"
 source = "script"
+area = [352, 246]
 
 [demozoo.149648]
 title = "Kicky"
 group = "Syndrome"
 source = "script"
 machine = "a1200"
+area = [624, 256]
 
 [demozoo.137914]
 title = "Kid"
 group = "Oops!"
 source = "script"
 machine = "a1200"
+area = [704, 279]
 
 [demozoo.156257]
 title = "Kifftro"
 group = "Addicts"
 source = "script"
+area = [320, 256]
 
 [demozoo.248456]
 title = "Kihtro"
 group = "Krafted"
 source = "script"
+area = [640, 256]
 
 [demozoo.33435]
 title = "Kiiltava Klitoris"
@@ -606,29 +830,36 @@ group = "Kinky"
 source = "script"
 machine = "a1200"
 run = "klitoris.bak"
+area = [736, 278]
 
 [demozoo.54292]
 title = "Kiiru"
 group = "Rave Network Overscan"
 source = "script"
+end = 117.8
+ending = "exit"
+area = [320, 256]
 
 [demozoo.29570]
 title = "Kiitos?"
 group = "Extend"
 source = "script"
 machine = "a1200_fast"
+area = [640, 264]
 
 [demozoo.245600]
 title = "Kikback BBS Intro"
 group = "Talent"
 source = "script"
 machine = "a1200"
+area = [320, 255]
 
 [demozoo.19436]
 title = "Kikize-tro"
 group = "Kiki Productions"
 source = "script"
 machine = "a1200_fast"
+area = [320, 256]
 
 [demozoo.97451]
 title = "Kilkenny"
@@ -636,16 +867,25 @@ group = "Iris"
 source = "script"
 machine = "a1200_030"
 run = "kilkenny.exe"
+end = 585.0
+ending = "loop"
+area = [400, 259]
 
 [demozoo.193510]
 title = "Kill 'em All"
 group = "Steelers"
 source = "script"
+end = 56.8
+ending = "loop"
+area = [640, 284]
 
 [demozoo.167298]
 title = "Kill Em All - The Dentro"
 group = "The Family"
 source = "script"
+end = 568.3
+ending = "loop"
+area = [320, 248]
 
 [demozoo.43289]
 title = "Kill Santa Claus"
@@ -653,16 +893,23 @@ group = "Darkage"
 source = "script"
 machine = "a1200_fast"
 run = "KillSantaClaus.exe"
+end = 108.1
+ending = "exit"
+area = [640, 256]
 
 [demozoo.177754]
 title = "Kill The Dutchman"
 group = "Proxis"
 source = "script"
+end = 140.0
+ending = "loop"
+area = [640, 256]
 
 [demozoo.221461]
 title = "Kill The Innocent"
 group = "Risky Business Boys"
 source = "script"
+area = [320, 255]
 
 [demozoo.19401]
 title = "Killer"
@@ -676,16 +923,23 @@ title = "Killer"
 group = "100 Lat Hutnictwa Na Ziemach Zamoyschyzny Design"
 source = "script"
 machine = "a1200_fast"
+end = 147.3
+ending = "exit"
+area = [320, 255]
 
 [demozoo.207279]
 title = "Killing Bullets 1 - menu"
 group = "Design"
 source = "script"
+end = 481.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.35217]
 title = "Killing Me Slowly"
 group = "Lairfight"
 source = "script"
+area = [320, 256]
 
 [demozoo.6956]
 title = "Killing Time"
@@ -694,6 +948,9 @@ source = "script"
 machine = "a1200"
 drives = 4
 disks = ["OXYRON-KillingTime-a.DMS", "OXYRON-KillingTime-b.DMS", "OXYRON-KillingTime-c.DMS", "OXYRON-KillingTime-d.DMS"]
+end = 333.4
+ending = "exit"
+area = [320, 260]
 note = "the sweep only reached disk 2 of 4"
 
 [demozoo.24666]
@@ -701,44 +958,66 @@ title = "Killtec"
 group = "Red Lobster"
 source = "script"
 machine = "a1200_fast"
+end = 120.4
+ending = "exit"
+area = [320, 256]
 
 [demozoo.223178]
 title = "Killtec"
 group = "Lobsters"
 source = "script"
 machine = "a1200_fast"
+end = 120.4
+ending = "exit"
+area = [320, 256]
 
 [demozoo.254341]
 title = "Kilo Demo 1"
 group = "PowerDrive"
 source = "script"
+area = [320, 256]
 
 [demozoo.4017]
 title = "Kilofix"
 group = "Iris"
 source = "script"
 machine = "a1200_060"
+end = 285.0
+ending = "loop"
+area = [640, 256]
 
 [demozoo.234978]
 title = "Kin Tups"
 group = "Aurora"
 source = "script"
+end = 360.9
+ending = "loop"
+area = [351, 273]
 
 [demozoo.37015]
 title = "Kina"
 group = "Ephidrena"
 source = "script"
 machine = "a1200_fast"
+end = 186.8
+ending = "exit"
+area = [320, 256]
 
 [demozoo.378193]
 title = "Kind Of Magic pack - intro"
 group = "Alpha Flight"
 source = "script"
+end = 143.7
+ending = "exit"
+area = [640, 256]
 
 [demozoo.183583]
 title = "Kinder An Die Macht - Part Two"
 group = "No-Soul Produkktions"
 source = "script"
+end = 184.6
+ending = "still"
+area = [320, 246]
 
 [demozoo.2505]
 title = "Kinderegg"
@@ -746,28 +1025,41 @@ group = "Apathy"
 source = "script"
 machine = "a1200"
 run = "KiNdErEGG!"
+end = 345.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.235079]
 title = "Kinderfreundlich - Kyle Birthday Intro"
 group = "Arise"
 source = "script"
+end = 252.3
+ending = "exit"
+area = [704, 288]
 
 [demozoo.151401]
 title = "Kindergarden"
 group = "Industry"
 source = "script"
 machine = "a1200_fast"
+end = 85.0
+ending = "exit"
+area = [640, 256]
 
 [demozoo.193561]
 title = "Kindergarden 1 Menu"
 group = "Medicine"
 source = "script"
+end = 329.8
+ending = "loop"
+area = [320, 254]
 
 [demozoo.2886]
 title = "Kindergarden Intro"
 group = "Triumph"
 source = "script"
 machine = "a1200_fast"
+area = [320, 256]
 
 [demozoo.76517]
 title = "Kindergarten Boogie"
@@ -775,18 +1067,25 @@ group = "Bluebox Cinematique Gmbh"
 source = "script"
 machine = "a1200_030"
 run = "bx-kgb.not_compressed"
+end = 137.4
+ending = "exit"
+area = [640, 256]
 
 [demozoo.33736]
 title = "Kinematic (preview)"
 group = "The Interceptors / Alien Projects"
 source = "script"
 machine = "a1200_fast"
+area = [320, 202]
 
 [demozoo.28468]
 title = "King Kong Experience"
 group = "Gigatron"
 source = "script"
 machine = "a1200"
+end = 160.0
+ending = "exit"
+area = [608, 256]
 
 [demozoo.25865]
 title = "King of Fuck"
@@ -794,34 +1093,45 @@ group = "Ephidrena / Spaceballs"
 source = "script"
 machine = "a1200_fast"
 run = "KingOfFuck.exe"
+end = 162.8
+ending = "exit"
+area = [318, 200]
 
 [demozoo.233417]
 title = "Kingdom Zoomtro"
 group = "Alpha Flight"
 source = "script"
 machine = "a500_1mb"
+area = [320, 256]
 
 [demozoo.336650]
 title = "Kinkvantesimå"
 group = "Desire"
 source = "script"
+area = [320, 256]
 
 [demozoo.7496]
 title = "Kintro"
 group = "Diffusion"
 source = "script"
+area = [320, 256]
 
 [demozoo.31462]
 title = "Kioea"
 group = "Madwizards"
 source = "script"
 machine = "a1200_030"
+end = 530.0
+ending = "loop"
+area = [640, 256]
 
 [demozoo.88410]
 title = "Kioskvältare"
 group = "Tulou"
 source = "script"
 machine = "a1200_030"
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.327319]
 title = "Kipir Kipir"
@@ -829,16 +1139,21 @@ group = "Bronx"
 source = "script"
 machine = "a1200"
 run = "BRONX-funS7"
+area = [368, 288]
 
 [demozoo.345932]
 title = "Kippesoep"
 group = "Desire"
 source = "script"
+end = 101.4
+ending = "loop"
+area = [320, 236]
 
 [demozoo.249054]
 title = "Kirby 2"
 group = "Lemon. / The Black Lotus"
 source = "script"
+area = [64, 42]
 
 [demozoo.249055]
 title = "Kirbys Lokeland"
@@ -851,12 +1166,16 @@ title = "Kishone Ogoorki Intro"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200"
+end = 100.0
+ending = "loop"
+area = [320, 284]
 
 [demozoo.227716]
 title = "Kisiel"
 group = "P.E.Z.M."
 source = "script"
 machine = "a1200_fast"
+area = [320, 272]
 
 [demozoo.9557]
 title = "Kiss My Jazz Intro"
@@ -872,98 +1191,136 @@ events = [
 title = "Kitten Mittens"
 group = "Virgill / Teo"
 source = "script"
+area = [640, 256]
 
 [demozoo.307042]
 title = "Kitty's Market Stroll"
 group = "mAZE"
 source = "script"
 run = "teo_-_moonlight.exe"
+end = 806.7
+ending = "loop"
+area = [640, 256]
 
 [demozoo.196363]
 title = "Kivameno"
 group = "Wunderbaum"
 source = "script"
 machine = "a1200"
+area = [320, 258]
 
 [demozoo.196434]
 title = "Kiviniemi City Blues"
 group = "Damage"
 source = "script"
+area = [352, 268]
 
 [demozoo.170048]
 title = "Kiwi Crap"
 group = "Reality"
 source = "script"
+area = [640, 255]
 
 [demozoo.221954]
 title = "Kix"
 group = "Gac"
 source = "script"
 machine = "a1200"
+end = 174.1
+ending = "still"
+area = [320, 268]
 
 [demozoo.226953]
 title = "Kjæld Kjæld Pornomodel"
 group = "Psychic Venom"
 source = "script"
+area = [320, 256]
 
 [demozoo.43160]
 title = "Kkkk"
 group = "Apathy"
 source = "script"
 machine = "a1200"
+end = 145.7
+ending = "exit"
+area = [320, 254]
 
 [demozoo.40324]
 title = "Kkube"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200_fast"
+end = 200.9
+ending = "loop"
+area = [320, 253]
 
 [demozoo.49255]
 title = "Kkube SLC Remix"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200_fast"
+end = 200.8
+ending = "loop"
+area = [320, 253]
 
 [demozoo.221318]
 title = "Klantro"
 group = "Demo Television"
 source = "script"
+end = 757.1
+ending = "loop"
+area = [704, 275]
 
 [demozoo.262351]
 title = "Klassisk Turk"
 group = "The Gang"
 source = "script"
+area = [320, 230]
 
 [demozoo.259276]
 title = "Kleine Jongen"
 group = "Spaceballs"
 source = "script"
+end = 272.3
+ending = "still"
+area = [640, 256]
 
 [demozoo.207265]
 title = "Kleines Arschloch"
 group = "Awesome"
 source = "script"
+area = [320, 246]
 
 [demozoo.222369]
 title = "KLF Communication - 3:A.M. Eternal Remix"
 group = "Nightmare Boyz"
 source = "script"
+area = [640, 256]
 
 [demozoo.234778]
 title = "Klojo - The Who Carez Demo"
 group = "Axis"
 source = "script"
+end = 424.8
+ending = "loop"
+area = [365, 268]
 
 [demozoo.234777]
 title = "Klojo for a Axis & Jetset Diskmag"
 group = "Axis"
 source = "script"
+end = 199.5
+ending = "loop"
+area = [365, 264]
 
 [demozoo.151666]
 title = "Klon"
 group = "Push Entertainment"
 source = "script"
 machine = "a1200_fast"
+end = 175.0
+ending = "exit"
+area = [320, 160]
 
 [demozoo.8120]
 title = "Klone"
@@ -971,33 +1328,47 @@ group = "Dual Crew Shining"
 source = "script"
 machine = "a1200_030"
 run = "dcs-klone.exe"
+end = 440.0
+ending = "loop"
+area = [320, 255]
 
 [demozoo.42159]
 title = "Klop"
 group = "Art-C"
 source = "script"
 machine = "a1200_fast"
+end = 130.0
+ending = "loop"
+area = [320, 255]
 
 [demozoo.318894]
 title = "Klorhexidin 4 Ever"
 group = "Timex"
 source = "script"
+area = [320, 248]
 
 [demozoo.215471]
 title = "Klotro"
 group = "Solution"
 source = "script"
+end = 643.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.258950]
 title = "Knack"
 group = "Spreadpoint"
 source = "script"
 boot = "floppy"
+end = 20.9
+ending = "exit"
+area = [320, 200]
 
 [demozoo.245297]
 title = "Knark"
 group = "Groovy Bits"
 source = "script"
+area = [383, 272]
 
 [demozoo.202829]
 title = "Knarkzilla"
@@ -1005,22 +1376,32 @@ group = "Ephidrena / Loonies / Kvasigen"
 source = "script"
 machine = "a1200_030"
 events = [{ at = 30.0, key = "return" }]
+end = 262.4
+ending = "exit"
+area = [640, 256]
 
 [demozoo.193]
 title = "Knickelbreaka - Friendchip Promotion Intro"
 group = "Haujobb"
 source = "script"
 machine = "a1200"
+end = 43.9
+ending = "still"
+area = [320, 256]
 
 [demozoo.242791]
 title = "Knickknack"
 group = "End of Century 1999"
 source = "script"
+area = [320, 275]
 
 [demozoo.158696]
 title = "Knight Rider"
 group = "Limbo"
 source = "script"
+end = 140.0
+ending = "loop"
+area = [320, 200]
 
 [demozoo.228726]
 title = "Knight Rider Demo 1"
@@ -1033,139 +1414,194 @@ title = "Knin Peaks"
 group = "Reality"
 source = "script"
 events = [{ at = 30.0, key = "lmb" }]
+end = 65.0
+ending = "still"
+area = [672, 254]
 
 [demozoo.5120]
 title = "Knitfellas"
 group = "Focus Design"
 source = "script"
 machine = "a1200_fast"
+area = [320, 200]
 
 [demozoo.184461]
 title = "Knock Knock"
 group = "Sanctuary"
 source = "script"
+end = 265.0
+ending = "loop"
+area = [640, 279]
 
 [demozoo.219145]
 title = "Knock Out 1"
 group = "Happy Hour Records / Warp 9"
 source = "script"
 machine = "a1200"
+end = 190.3
+ending = "exit"
+area = [320, 255]
 
 [demozoo.4023]
 title = "Knock Out 2"
 group = "Warp 9"
 source = "script"
 machine = "a1200_030"
+end = 285.4
+ending = "exit"
+area = [320, 255]
 
 [demozoo.247714]
 title = "Knäveck 19"
 group = "Keso"
 source = "script"
 machine = "a1200"
+end = 70.5
+ending = "exit"
+area = [320, 255]
 
 [demozoo.40928]
 title = "Kociokwik"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200"
+end = 223.4
+ending = "exit"
+area = [320, 255]
 
 [demozoo.33434]
 title = "Koira"
 group = "Zenon"
 source = "script"
 machine = "a1200_fast"
+area = [638, 552]
 
 [demozoo.247891]
 title = "Kolmiteho"
 group = "Ksylitol"
 source = "script"
+area = [320, 256]
 
 [demozoo.31862]
 title = "Kolor"
 group = "C-Lous"
 source = "script"
 machine = "a1200_fast"
+end = 161.1
+ending = "exit"
+area = [320, 256]
 
 [demozoo.32370]
 title = "Kolor Remix"
 group = "C-Lous"
 source = "script"
 machine = "a1200_fast"
+end = 167.5
+ending = "exit"
+area = [640, 256]
 
 [demozoo.158490]
 title = "Kolorado"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200_fast"
+end = 108.3
+ending = "exit"
+area = [320, 255]
 
 [demozoo.252512]
 title = "Kolors"
 group = "Odbyt Design"
 source = "script"
 machine = "a1200"
+area = [320, 255]
 
 [demozoo.254507]
 title = "Koloseum"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200_fast"
+area = [320, 255]
 
 [demozoo.248534]
 title = "Kompisar Från Förr"
 group = "Laxative Effects"
 source = "script"
 machine = "a500_1mb"
+end = 185.0
+ending = "exit"
+area = [320, 256]
 
 [demozoo.215547]
 title = "Kompress"
 group = "Violent Wave"
 source = "script"
+area = [640, 280]
 
 [demozoo.343138]
 title = "Kongo Acid"
 group = "Megaklopparna"
 source = "script"
+end = 170.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.355444]
 title = "Konrad Zuses Plankalkül"
 group = "The Electronic Knights"
 source = "script"
+area = [352, 256]
 
 [demozoo.20569]
 title = "Konsten Att Rigga En Bigscreen"
 group = "Killar i cykelbyxor"
 source = "script"
 machine = "a1200"
+end = 145.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.113975]
 title = "Kontakt Børge"
 group = "Kefrens"
 source = "script"
+area = [704, 280]
 
 [demozoo.205095]
 title = "Kontakt for Diskspreading"
 group = "Twins"
 source = "script"
+area = [768, 276]
 
 [demozoo.155048]
 title = "Koobz"
 group = "PACiF!C"
 source = "script"
+area = [320, 256]
 
 [demozoo.274569]
 title = "Koobz2"
 group = "PACiF!C"
 source = "script"
+end = 301.8
+ending = "loop"
+area = [320, 276]
 
 [demozoo.304650]
 title = "Kool Amiga Product"
 group = "Zero Page Inc."
 source = "script"
+end = 178.0
+ending = "loop"
+area = [320, 272]
 
 [demozoo.252574]
 title = "Kool As Drool"
 group = "Orbital"
 source = "script"
+end = 266.1
+ending = "loop"
+area = [352, 284]
 
 [demozoo.36617]
 title = "Koppis"
@@ -1173,35 +1609,53 @@ group = "Dekadence"
 source = "script"
 machine = "a1200"
 run = "dkd-koppis.exe"
+end = 150.4
+ending = "exit"
+area = [320, 192]
 
 [demozoo.9340]
 title = "Korn"
 group = "Amnesty"
 source = "script"
 machine = "a1200_fast"
+end = 287.7
+ending = "exit"
+area = [320, 195]
 
 [demozoo.141416]
 title = "Korreks"
 group = "Spaceballs"
 source = "script"
+end = 127.5
+ending = "still"
+area = [320, 192]
 
 [demozoo.254508]
 title = "Kosher"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200"
+end = 202.8
+ending = "exit"
+area = [320, 256]
 
 [demozoo.204010]
 title = "Kossa Intro (cow I)"
 group = "Nukleus"
 source = "script"
 machine = "a1200"
+end = 145.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.28155]
 title = "Kossaintro"
 group = "Nukleus"
 source = "script"
 machine = "a1200"
+end = 145.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.247892]
 title = "Kotka"
@@ -1213,17 +1667,24 @@ result = "unknown"
 title = "Kotzflash Pack Preview"
 group = "Paradise"
 source = "script"
+area = [352, 242]
 
 [demozoo.184503]
 title = "Kotzflash Preview"
 group = "Jetset"
 source = "script"
+end = 136.0
+ending = "loop"
+area = [704, 276]
 
 [demozoo.163836]
 title = "Kouek"
 group = "Sadist"
 source = "script"
 machine = "a1200_fast"
+end = 130.0
+ending = "loop"
+area = [320, 254]
 
 [demozoo.139682]
 title = "KoWoDo"
@@ -1236,36 +1697,53 @@ title = "Kraaks"
 group = "Sauron Society"
 source = "script"
 machine = "a1200"
+end = 355.5
+ending = "loop"
+area = [365, 264]
 
 [demozoo.262578]
 title = "Krabat Intro"
 group = "The Prophets AG"
 source = "script"
+end = 97.6
+ending = "loop"
+area = [734, 257]
 
 [demozoo.3003]
 title = "Krakktro"
 group = "Planet Jazz"
 source = "script"
+end = 64.9
+ending = "exit"
+area = [320, 256]
 
 [demozoo.195755]
 title = "Krakout"
 group = "Absolute!"
 source = "script"
+end = 385.0
+ending = "loop"
+area = [320, 248]
 
 [demozoo.189038]
 title = "KrakrZ"
 group = "MotionRide"
 source = "script"
+area = [320, 256]
 
 [demozoo.159845]
 title = "Kramdjur och Kritor"
 group = "Genesis Project"
 source = "script"
+end = 148.3
+ending = "loop"
+area = [352, 272]
 
 [demozoo.211384]
 title = "Kramp"
 group = "Rigor Mortis"
 source = "script"
+area = [320, 80]
 
 [demozoo.38345]
 title = "Krava"
@@ -1273,145 +1751,215 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "--> HERE <--"
+end = 40.5
+ending = "still"
+area = [640, 256]
 
 [demozoo.234224]
 title = "Kreator's First Demo"
 group = "Anarchy"
 source = "script"
+area = [720, 256]
 
 [demozoo.29340]
 title = "Kreijsi"
 group = "Candle"
 source = "script"
 machine = "a1200"
+area = [640, 268]
 
 [demozoo.122160]
 title = "Krieepss Again"
 group = "Amaze"
 source = "script"
+end = 735.0
+ending = "loop"
+area = [352, 280]
 
 [demozoo.175615]
 title = "Kris Kros Sucks"
 group = "Kefrens"
 source = "script"
 machine = "a500_1mb"
+end = 135.0
+ending = "loop"
+area = [320, 512]
 
 [demozoo.177807]
 title = "Kropelki"
 group = "Damage"
 source = "script"
+end = 85.5
+ending = "exit"
+area = [256, 224]
 
 [demozoo.239520]
 title = "Kropelki #176 X-Mass Edition"
 group = "Damage"
 source = "script"
+area = [256, 256]
 
 [demozoo.239521]
 title = "Kropelki 2"
 group = "Damage"
 source = "script"
+area = [256, 256]
 
 [demozoo.239522]
 title = "Kropelki 35"
 group = "Damage"
 source = "script"
+end = 196.6
+ending = "exit"
+area = [256, 256]
 
 [demozoo.239523]
 title = "Kropulki #35"
 source = "script"
+end = 196.6
+ending = "exit"
+area = [256, 256]
 
 [demozoo.191780]
 title = "Krtek"
 group = "Odbyt"
 source = "script"
 machine = "a1200_fast"
+end = 382.0
+ending = "exit"
+area = [320, 255]
 
 [demozoo.21844]
 title = "Kryptonite"
 group = "Depth"
 source = "script"
 machine = "a1200_fast"
+end = 470.6
+ending = "loop"
+area = [1280, 256]
 
 [demozoo.44917]
 title = "Kryptonite II"
 group = "Depth"
 source = "script"
 machine = "a1200_fast"
+end = 200.0
+ending = "loop"
+area = [320, 208]
 
 [demozoo.227317]
 title = "Krytyk"
 group = "Brygada RR"
 source = "script"
 machine = "a1200"
+end = 70.3
+ending = "exit"
+area = [320, 255]
 
 [demozoo.92773]
 title = "Kto Ukradl Babci Lakry"
 group = "Water Closet Design"
 source = "script"
 machine = "a1200"
+end = 163.6
+ending = "loop"
+area = [320, 256]
 
 [demozoo.227309]
 title = "Kto Ukradl Babci Lakry"
 group = "Water Closet Design"
 source = "script"
 machine = "a500_1mb"
+end = 730.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.254254]
 title = "Kubacki"
 group = "Polopiryna Dezajn"
 source = "script"
+end = 250.4
+ending = "exit"
+area = [640, 263]
 
 [demozoo.170748]
 title = "Kublai"
 group = "Focus Design"
 source = "script"
 machine = "a1200_fast"
+end = 152.1
+ending = "exit"
+area = [320, 200]
 
 [demozoo.307284]
 title = "Kuchmistrz"
 group = "Lamers"
 source = "script"
 machine = "a1200_fast"
+end = 182.7
+ending = "exit"
+area = [320, 255]
 
 [demozoo.26031]
 title = "Kuck I Rompa"
 group = "Resistance"
 source = "script"
 machine = "a1200"
+end = 473.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.18027]
 title = "Kugalskap"
 group = "Ephidrena"
 source = "script"
 machine = "a500_2mb_chip"
+end = 95.0
+ending = "still"
+area = [640, 271]
 
 [demozoo.226989]
 title = "Kuihtunut Kossupullo"
 group = "D/Cide"
 source = "script"
+end = 403.1
+ending = "loop"
+area = [640, 256]
 
 [demozoo.37217]
 title = "Kuka pelkaa?"
 group = "Computer Haters Inc."
 source = "script"
 machine = "a1200"
+end = 53.8
+ending = "exit"
+area = [320, 266]
 
 [demozoo.108080]
 title = "Kukabwlargh"
 group = "Iris"
 source = "script"
+end = 793.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.64411]
 title = "Kunto"
 group = "Loonies"
 source = "script"
 machine = "a500_1mb"
+end = 76.7
+ending = "still"
+area = [320, 257]
 
 [demozoo.30470]
 title = "Kup pEntiuma"
 group = "Illusion"
 source = "script"
 machine = "a1200"
+end = 45.2
+ending = "exit"
+area = [320, 272]
 
 [demozoo.33713]
 title = "Kurva Anyad"
@@ -1419,11 +1967,15 @@ group = "Crimson Jihad"
 source = "script"
 machine = "a1200_fast"
 run = "Start"
+area = [640, 512]
 
 [demozoo.225403]
 title = "Kusi-Intro"
 group = "Deafmutes"
 source = "script"
+end = 216.3
+ending = "loop"
+area = [320, 272]
 
 [demozoo.141367]
 title = "Kutikula"
@@ -1431,43 +1983,67 @@ group = "L.O.D"
 source = "script"
 machine = "a1200"
 run = "11-Joker.Focus"
+end = 535.3
+ending = "loop"
+area = [640, 257]
 
 [demozoo.224786]
 title = "Kutikula"
 group = "Lod Production"
 source = "script"
 machine = "a1200"
+end = 233.8
+ending = "loop"
+area = [352, 260]
 
 [demozoo.148030]
 title = "Kutistunut Kaurapuuro Intro"
 group = "Diffusion"
 source = "script"
+end = 185.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.212240]
 title = "Kuusipuu"
 group = "Havis Produktion"
 source = "script"
+end = 72.9
+ending = "loop"
+area = [320, 272]
 
 [demozoo.306049]
 title = "Kuusnelo-Sintro"
 group = "Sacred"
 source = "script"
+end = 236.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.483]
 title = "Kvaak.exe"
 group = "Banal Projects"
 source = "script"
+end = 124.0
+ending = "loop"
+area = [352, 260]
 
 [demozoo.129250]
 title = "Kwadraty: Szarszy3"
 group = "Przyjaciele Stefana B."
 source = "script"
 machine = "a1200"
+end = 238.7
+ending = "exit"
+area = [320, 255]
 
 [demozoo.264674]
 title = "Kyrpaa Demo"
 group = "Wizzcat"
 source = "script"
+end = 530.2
+ending = "loop"
+area = [360, 273]
 
 [demozoo.142852]
 title = "Käyrä Soiro"
@@ -1475,9 +2051,15 @@ group = "dA JoRMaS"
 source = "script"
 machine = "a500_1mb"
 run = "JRM-soir.exe"
+end = 254.7
+ending = "exit"
+area = [336, 272]
 
 [demozoo.75533]
 title = "Kühlschränke"
 group = "Bluebox Cinematique Gmbh"
 source = "script"
 boot = "floppy"
+end = 19.7
+ending = "exit"
+area = [640, 256]

@@ -2,27 +2,38 @@
 title = "Z-Out"
 group = "Proton Ltd"
 source = "script"
+area = [352, 261]
 
 [demozoo.208638]
 title = "Zaganuga Intro"
 group = "Alpha Flight / Zylon"
 source = "script"
+end = 269.3
+ending = "loop"
+area = [320, 256]
 
 [demozoo.359665]
 title = "Zajawka (Anty wojna)"
 group = "Zack Team"
 source = "script"
 events = [{ at = 70.0, key = "f1" }]
+end = 110.0
+ending = "loop"
+area = [320, 163]
 
 [demozoo.324613]
 title = "Zajawka AmiParty (Bulbmaster)"
 group = "Stoopi"
 source = "script"
+end = 60.9
+ending = "exit"
+area = [320, 256]
 
 [demozoo.263680]
 title = "Zak McKracken Import"
 group = "Trilogy"
 source = "script"
+area = [640, 256]
 
 [demozoo.42169]
 title = "zakazany owoc"
@@ -31,122 +42,168 @@ source = "script"
 machine = "a1200_fast"
 run = "ZakazanyOwoc"
 assign = { ScalaMMPlayer = "Demo:", tfonts = "Demo:", ZakazanyOwoc = "Demo:" }
+area = [724, 566]
 
 [demozoo.215646]
 title = "Zantifancy Intro"
 group = "Scrapers"
 source = "script"
+end = 391.4
+ending = "loop"
+area = [782, 268]
 
 [demozoo.221508]
 title = "Zap Disk 03 - intro"
 group = "Finnish Bit Wizards"
 source = "script"
+area = [352, 258]
 
 [demozoo.221510]
 title = "Zap Disk 05 - intro"
 group = "Finnish Bit Wizards"
 source = "script"
+area = [352, 258]
 
 [demozoo.221513]
 title = "Zap Disk 09 - intro"
 group = "Finnish Bit Wizards"
 source = "script"
+end = 379.4
+ending = "loop"
+area = [352, 236]
 
 [demozoo.182706]
 title = "Zap Man Demo"
 group = "Supplex"
 source = "script"
+end = 249.7
+ending = "loop"
+area = [768, 258]
 
 [demozoo.257524]
 title = "Zap V2.05 Intro"
 group = "Scoopex"
 source = "script"
+area = [352, 205]
 
 [demozoo.377282]
 title = "ZapDemo"
 group = "Master Zap"
 source = "script"
+area = [311, 256]
 
 [demozoo.266604]
 title = "Zaphod Collection 2"
 group = "Zaphod"
 source = "script"
+area = [320, 211]
 
 [demozoo.219898]
 title = "Zapp Is Still Alive"
 group = "The Zapp"
 source = "script"
+area = [704, 260]
 
 [demozoo.234796]
 title = "Zappa Zoo / DPaint Unpack"
 group = "Axenon"
 source = "script"
+area = [320, 256]
 
 [demozoo.310421]
 title = "Zapped In"
 group = "Abyss"
 source = "script"
+area = [640, 256]
 
 [demozoo.208507]
 title = "Zappel Demo"
 group = "Zodiac"
 source = "script"
+end = 606.8
+ending = "loop"
+area = [320, 224]
 
 [demozoo.289073]
 title = "Zaproszenie Na Party"
 group = "Ladybird Design / Lamers"
 source = "script"
+area = [640, 265]
 
 [demozoo.194949]
 title = "Zarbi"
 group = "Hemoroids"
 source = "script"
+end = 761.0
+ending = "loop"
+area = [320, 256]
 
 [demozoo.220096]
 title = "Zarch Music Collection 3 - F5"
 group = "Zarch"
 source = "script"
+end = 235.3
+ending = "loop"
+area = [320, 234]
 
 [demozoo.209604]
 title = "Zarch's First Intro"
 group = "Zarch / Nuke / Wizoid"
 source = "script"
+area = [384, 198]
 
 [demozoo.231907]
 title = "Zardisk 8 Packmenu"
 group = "Fifth Generation"
 source = "script"
+end = 165.2
+ending = "loop"
+area = [672, 271]
 
 [demozoo.245295]
 title = "Zarified"
 group = "Hemoroids"
 source = "script"
+end = 790.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.217546]
 title = "Zarter Schmelz"
 group = "Irongods"
 source = "script"
+end = 640.5
+ending = "loop"
+area = [320, 256]
 
 [demozoo.223470]
 title = "Zaxs Intro"
 group = "Trilogy / Zaxs"
 source = "script"
+end = 658.0
+ending = "loop"
+area = [350, 206]
 
 [demozoo.45343]
 title = "Zaïebanï"
 group = "Zaïebanï"
 source = "script"
+area = [384, 259]
 
 [demozoo.191793]
 title = "Zbocz"
 group = "Trzech Zgrzybialych Pedofiluuf"
 source = "script"
 machine = "a1200_fast"
+end = 97.5
+ending = "exit"
+area = [320, 255]
 
 [demozoo.176973]
 title = "Zczota Lurez"
 group = "Beacon"
 source = "script"
+area = [320, 256]
 
 [demozoo.326330]
 title = "Zdzich"
@@ -159,55 +216,77 @@ note = "The launcher stays black. The Scala script expects its assets in RAM:Zdz
 title = "Ze Intro"
 group = "Zenon"
 source = "script"
+end = 107.1
+ending = "exit"
+area = [320, 256]
 
 [demozoo.66652]
 title = "Zebra"
 group = "Pas Maters"
 source = "script"
 machine = "a1200_fast"
+area = [536, 384]
 
 [demozoo.3116]
 title = "Zeebeeking"
 group = "Apathy"
 source = "script"
 machine = "a1200"
+end = 215.6
+ending = "exit"
+area = [192, 192]
 
 [demozoo.92783]
 title = "Zemsta Robola"
 group = "Socjopata"
 source = "script"
 machine = "a1200"
+end = 129.2
+ending = "exit"
+area = [320, 200]
 
 [demozoo.261130]
 title = "Zen Pack 2 Intro"
 group = "Zenith"
 source = "script"
+area = [640, 256]
 
 [demozoo.179531]
 title = "Zener Drive"
 group = "Altair"
 source = "script"
 machine = "a500_1mb"
+area = [320, 200]
 
 [demozoo.261122]
 title = "Zenith Pack 8 Menu"
 group = "Zenith"
 source = "script"
+area = [704, 268]
 
 [demozoo.128897]
 title = "Zenpack 7 Intro"
 group = "Zenith"
 source = "script"
+end = 420.3
+ending = "loop"
+area = [640, 259]
 
 [demozoo.95004]
 title = "Zentro"
 group = "Zenith"
 source = "script"
+end = 746.1
+ending = "loop"
+area = [344, 280]
 
 [demozoo.119637]
 title = "Zentro 4"
 group = "Zenith"
 source = "script"
+end = 422.5
+ending = "loop"
+area = [352, 267]
 
 [demozoo.24881]
 title = "Zeon"
@@ -215,23 +294,33 @@ group = "Nature"
 source = "script"
 machine = "a1200_030"
 run = "Nature-Zeon.uncr"
+area = [624, 256]
 
 [demozoo.182271]
 title = "Zer0 - No Sense aka Ground Zero"
 group = "C-Lous"
 source = "script"
 machine = "a1200"
+end = 82.5
+ending = "exit"
+area = [320, 260]
 
 [demozoo.3591]
 title = "Zer0-FX"
 group = "Moods Plateau"
 source = "script"
 machine = "a1200"
+end = 471.8
+ending = "loop"
+area = [320, 154]
 
 [demozoo.247198]
 title = "Zero Defecation"
 group = "Italian Bad Boys / Piranhas"
 source = "script"
+end = 48.6
+ending = "loop"
+area = [640, 256]
 
 [demozoo.49455]
 title = "Zero Divide"
@@ -239,52 +328,75 @@ group = "Grim Project / Intense"
 source = "script"
 machine = "a1200_fast"
 run = "zerodivide.aga"
+end = 274.1
+ending = "exit"
+area = [640, 256]
 
 [demozoo.50583]
 title = "Zero Divide RMX"
 group = "Grim Project"
 source = "script"
 machine = "a1200_fast"
+end = 273.9
+ending = "exit"
+area = [640, 256]
 
 [demozoo.7718]
 title = "Zero Gravity"
 group = "Scoopex"
 source = "script"
 machine = "a1200"
+end = 117.3
+ending = "exit"
+area = [320, 272]
 
 [demozoo.23615]
 title = "Zero Gravity"
 group = "Venus Art / Appendix"
 source = "script"
 machine = "a1200_fast"
+end = 306.1
+ending = "exit"
+area = [640, 512]
 
 [demozoo.18510]
 title = "Zero-G 2"
 group = "Scoopex"
 source = "script"
 machine = "a1200_fast"
+area = [672, 200]
 
 [demozoo.19194]
 title = "Zero-G III"
 group = "Scoopex"
 source = "script"
 machine = "a1200_fast"
+end = 40.5
+ending = "exit"
+area = [320, 192]
 
 [demozoo.183357]
 title = "Zeroes and Ones"
 group = "Asylum"
 source = "script"
 machine = "a1200"
+end = 506.3
+ending = "loop"
+area = [656, 256]
 
 [demozoo.236552]
 title = "Zerox"
 group = "Cascade 1733"
 source = "script"
+end = 347.1
+ending = "loop"
+area = [704, 263]
 
 [demozoo.116158]
 title = "Zetaniks"
 group = "The Specials"
 source = "script"
+area = [768, 263]
 
 [demozoo.193828]
 title = "Zeus Meeting Intro"
@@ -296,11 +408,15 @@ machine = "a500_512k"
 title = "Zgon"
 group = "Hlor Dezing"
 source = "script"
+end = 127.3
+ending = "exit"
+area = [640, 256]
 
 [demozoo.259850]
 title = "Zhembar"
 group = "Supplex"
 source = "script"
+area = [640, 266]
 
 [demozoo.7467]
 title = "ZIF"
@@ -308,94 +424,136 @@ group = "Parallax"
 source = "script"
 machine = "a1200"
 run = "ZiF.run"
+area = [320, 256]
 
 [demozoo.241456]
 title = "Zig-Zag Demo"
 group = "Doom"
 source = "script"
+end = 757.3
+ending = "loop"
+area = [640, 256]
 
 [demozoo.28967]
 title = "Zimbabwe"
 group = "Bizarre Arts"
 source = "script"
 machine = "a1200"
+end = 243.5
+ending = "still"
+area = [1280, 256]
 
 [demozoo.102215]
 title = "Zimbabwe"
 group = "Convex"
 source = "script"
 machine = "a1200"
+end = 205.0
+ending = "loop"
+area = [352, 259]
 
 [demozoo.229745]
 title = "Zimbabwe"
 group = "Vision Soft"
 source = "script"
+end = 97.1
+ending = "exit"
+area = [320, 256]
 
 [demozoo.260595]
 title = "Zimmi's Intro"
 group = "Tetragon"
 source = "script"
+end = 117.2
+ending = "loop"
+area = [320, 256]
 
 [demozoo.40861]
 title = "Zimny Kaloryfer"
 group = "Random22"
 source = "script"
+area = [640, 266]
 
 [demozoo.116170]
 title = "Zine 11 Headlines - Blue Incantation"
 group = "Brainstorm"
 source = "script"
+area = [640, 266]
 
 [demozoo.238761]
 title = "Zine 7 Headlines"
 group = "Brainstorm"
 source = "script"
+end = 366.1
+ending = "loop"
+area = [320, 256]
 
 [demozoo.268126]
 title = "Zine 7 Intro"
 group = "Brainstorm"
 source = "script"
+end = 412.4
+ending = "loop"
+area = [320, 256]
 
 [demozoo.116174]
 title = "Zine 8 Headlines"
 group = "Brainstorm"
 source = "script"
+end = 333.5
+ending = "loop"
+area = [320, 256]
 
 [demozoo.238762]
 title = "Zine 8 Headlines 1991"
 group = "Brainstorm"
 source = "script"
+area = [320, 256]
 
 [demozoo.238763]
 title = "Zine 9 Headlines"
 group = "Brainstorm"
 source = "script"
+end = 686.7
+ending = "loop"
+area = [640, 269]
 
 [demozoo.154110]
 title = "Zine 9 Headlines Intro"
 group = "Brainstorm"
 source = "script"
+end = 195.4
+ending = "loop"
+area = [320, 228]
 
 [demozoo.238764]
 title = "Zine Title Page"
 group = "Brainstorm"
 source = "script"
+end = 17.5
+ending = "exit"
+area = [320, 256]
 
 [demozoo.224645]
 title = "Zini Zine Sine Intro"
 group = "Idiosyncatris"
 source = "script"
+end = 279.9
+ending = "loop"
+area = [320, 268]
 
 [demozoo.254299]
 title = "Zinko -The Sign-"
 group = "Polka Brothers"
 source = "script"
 machine = "a1200"
+area = [656, 520]
 
 [demozoo.1136]
 title = "Zinustus"
 group = "Midnightsun"
 source = "script"
+area = [350, 190]
 
 [demozoo.307966]
 title = "Zitrax +1"
@@ -407,21 +565,25 @@ result = "unknown"
 title = "Zitrax Intro"
 group = "Magnificent Force"
 source = "script"
+area = [640, 263]
 
 [demozoo.229788]
 title = "Zivotinja"
 group = "Enemy"
 source = "script"
+area = [320, 256]
 
 [demozoo.132795]
 title = "Zkloff"
 group = "Dazzle"
 source = "script"
+area = [352, 268]
 
 [demozoo.208496]
 title = "Zneipens Kuk"
 group = "Fucking Nerds"
 source = "script"
+area = [352, 260]
 
 [demozoo.211701]
 title = "Zodiac"
@@ -433,47 +595,64 @@ machine = "a1200"
 title = "Zodiaco"
 group = "Octagon"
 source = "script"
+end = 789.4
+ending = "loop"
+area = [352, 269]
 
 [demozoo.233091]
 title = "Zodmania"
 group = "Alcatraz"
 source = "script"
+end = 452.8
+ending = "loop"
+area = [320, 256]
 
 [demozoo.207496]
 title = "Zombie Intro, The"
 group = "Genocide"
 source = "script"
+end = 772.1
+ending = "loop"
+area = [320, 280]
 
 [demozoo.160630]
 title = "Zombie Pacman"
 group = "Scoopex / Tulou"
 source = "script"
+area = [304, 256]
 
 [demozoo.215358]
 title = "Zombies First"
 group = "Master Crew"
 source = "script"
+area = [320, 200]
 
 [demozoo.257747]
 title = "Zone One BBS 3"
 group = "Shrimps Design"
 source = "script"
+end = 95.9
+ending = "loop"
+area = [640, 256]
 
 [demozoo.257749]
 title = "Zone One BBS intro (1)"
 group = "Shrimps Design"
 source = "script"
 machine = "a1200"
+area = [704, 280]
 
 [demozoo.257748]
 title = "Zone One BBS intro (2)"
 group = "Shrimps Design"
 source = "script"
+area = [640, 256]
 
 [demozoo.249436]
 title = "Zone One BBSTro"
 group = "Loons"
 source = "script"
+area = [640, 256]
 
 [demozoo.773]
 title = "Zoo"
@@ -481,22 +660,30 @@ group = "Puzzle"
 source = "script"
 machine = "a1200_fast"
 run = "pzlzoo.exe"
+area = [640, 256]
 
 [demozoo.318340]
 title = "Zoo-TV"
 group = "Young Offenders"
 source = "script"
+end = 101.7
+ending = "exit"
+area = [320, 256]
 
 [demozoo.246891]
 title = "Zool Pack 12 Menu"
 group = "Intense"
 source = "script"
+end = 153.5
+ending = "loop"
+area = [672, 262]
 
 [demozoo.19191]
 title = "Zoom"
 group = "Anadune"
 source = "script"
 machine = "a1200_fast"
+area = [640, 512]
 
 [demozoo.253819]
 title = "Zoom"
@@ -509,120 +696,167 @@ note = "A1200 KS3.1 HD and A500 floppy stay at AmigaDOS. The sole executable ref
 title = "Zoom"
 group = "The Softkiller Crew"
 source = "script"
+area = [320, 254]
 
 [demozoo.221705]
 title = "Zoom Parallax Demo"
 group = "Balance"
 source = "script"
 events = [{ at = 30.0, key = "lmb" }]
+area = [704, 516]
 
 [demozoo.28443]
 title = "Zoombi"
 group = "Union / Public Image Limited"
 source = "script"
 machine = "a1200"
+end = 365.7
+ending = "loop"
+area = [642, 256]
 
 [demozoo.366948]
 title = "Zoombi - bonus version"
 group = "Public Image Limited / Union"
 source = "script"
 machine = "a1200"
+end = 390.0
+ending = "loop"
+area = [642, 256]
 
 [demozoo.243005]
 title = "Zoomed Reality BBS Intro"
 group = "Equinox"
 source = "script"
+area = [704, 256]
 
 [demozoo.234793]
 title = "Zoomer - Slideshow Advert"
 group = "Axis"
 source = "script"
+area = [640, 258]
 
 [demozoo.237354]
 title = "Zooming Scroller"
 group = "Cinefex Design"
 source = "script"
+area = [640, 256]
 
 [demozoo.249940]
 title = "ZoomIt"
 group = "Majic 12"
 source = "script"
+area = [347, 280]
 
 [demozoo.249941]
 title = "ZoomIt 2"
 group = "Majic 12"
 source = "script"
+end = 226.9
+ending = "loop"
+area = [349, 264]
 
 [demozoo.183568]
 title = "Zoomtro"
 group = "Surprise! Productions / Creator"
 source = "script"
 machine = "a500_1mb"
+end = 233.1
+ending = "loop"
+area = [704, 556]
 
 [demozoo.6957]
 title = "Zootje"
 group = "Tragedy"
 source = "script"
 machine = "a1200"
+end = 345.0
+ending = "loop"
+area = [352, 288]
 
 [demozoo.227328]
 title = "Zorek"
 group = "Brygada RR"
 source = "script"
 machine = "a1200"
+end = 92.1
+ending = "exit"
+area = [320, 255]
 
 [demozoo.227311]
 title = "ZSMP"
 group = "Water Closet Design"
 source = "script"
+area = [320, 256]
 
 [demozoo.254646]
 title = "ZTP"
 group = "Profecy"
 source = "script"
+end = 367.9
+ending = "loop"
+area = [320, 256]
 
 [demozoo.254647]
 title = "ZTP II Demo"
 group = "Profecy"
 source = "script"
+area = [320, 256]
 
 [demozoo.258762]
 title = "ZuttZutt"
 group = "Software of Sweden"
 source = "script"
+area = [320, 256]
 
 [demozoo.305378]
 title = "ZX 512K"
 group = "djay"
 source = "script"
+end = 46.2
+ending = "still"
+area = [320, 224]
 
 [demozoo.5326]
 title = "Zyclonium"
 group = "Parasite"
 source = "script"
+end = 627.9
+ending = "loop"
+area = [704, 576]
 
 [demozoo.127515]
 title = "Zymoscii"
 group = "Zymosis / Accession"
 source = "script"
+end = 194.6
+ending = "exit"
+area = [640, 200]
 
 [demozoo.243758]
 title = "Zymox Megademo Part"
 group = "Fairlight"
 source = "script"
 machine = "a500_ks12"
+end = 191.0
+ending = "loop"
+area = [359, 260]
 
 [demozoo.226679]
 title = "Zyntro"
 group = "The Zynaps"
 source = "script"
+end = 195.5
+ending = "loop"
+area = [320, 272]
 
 [demozoo.221584]
 title = "Zzzod Intro"
 group = "The Living Box"
 source = "script"
+area = [640, 256]
 
 [demozoo.221585]
 title = "Zzzod Intro Small"
 group = "The Living Box"
 source = "script"
+area = [640, 256]
