@@ -15,7 +15,7 @@ somebody edited is kept as written, so not that one.
 """
 
 from .. import events
-from ..core import export, gatelog
+from ..core import catalog, export, gatelog
 from . import area, classes, config, gate, media, replay
 
 _RUNS = ("works", "works-short")
@@ -156,6 +156,28 @@ def _entry(title, groups, v, variants, cls, default, failed=False):
     return e
 
 
+def _corrupted_tags():
+    """Production ids tagged ``corrupted-file`` on Demozoo (empty if index.sqlite is absent)."""
+    try:
+        return set(catalog.tagged(("corrupted-file",)))
+    except Exception:
+        return set()
+
+
+def with_corrupted(entry, corrupted):
+    """If ``entry`` failed as ``unknown`` and Demozoo tags it ``corrupted-file``,
+    classify it as ``broken`` so sweeps do not re-triage known-corrupt files."""
+    if not corrupted or entry.get("result") != "unknown":
+        return entry
+    note = entry.get("note")
+    tag_note = "Demozoo tagged corrupted-file"
+    if not note:
+        note = tag_note
+    elif "corrupted-file" not in note:
+        note = f"{note}; {tag_note}"
+    return {**entry, "result": "broken", "note": note}
+
+
 def with_area(entry, held, ending=None):
     """``entry`` saying the area ``held`` (see Store.areas), when it runs
     and the area was measured of it (and the run actually started)."""
@@ -196,8 +218,11 @@ def run(store, data=None, ids=None, jobs=None, log=print):
                                  export.default_machine(data), kept, ids)
     entries, errors = export.gated(store, data, entries, to_gate, gate.first,
                                    jobs, log)
+    corrupted = _corrupted_tags()
     areas = store.areas()
     endings = store.endings() if hasattr(store, "endings") else {}
-    export.run(data, (("demozoo", p, with_area(e, areas.get(p), endings.get(p)))
+    export.run(data, (("demozoo", p, with_corrupted(
+                          with_area(e, areas.get(p), endings.get(p)),
+                          p in corrupted))
                       for p, e in sorted(entries.items())))
     return errors

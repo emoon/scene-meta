@@ -398,6 +398,26 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(list(self.export(ids={8})), [8])
         self.assertEqual(self.played, [(8, "a600")])
 
+    def test_corrupted_file_tag_promotes_unknown_to_broken_not_working(self):
+        working = {"title": "Good", "source": "script"}
+        self.assertEqual(export.with_corrupted(working, True), working)
+        unknown = {"title": "Bad", "source": "script", "result": "unknown"}
+        got = export.with_corrupted(unknown, True)
+        self.assertEqual(got["result"], "broken")
+        self.assertEqual(got["note"], "Demozoo tagged corrupted-file")
+        with_note = {"title": "Bad", "source": "script", "result": "unknown", "note": "no-activity"}
+        got2 = export.with_corrupted(with_note, True)
+        self.assertEqual((got2["result"], got2["note"]),
+                         ("broken", "no-activity; Demozoo tagged corrupted-file"))
+        self.assertEqual(export.with_corrupted(unknown, False), unknown)
+
+    def test_with_area_skips_not_started_ending(self):
+        e = {"title": "000", "source": "script", "machine": "a1200"}
+        name = gatelog.name(e)
+        held = (name, result.Area(640, 256, 640, 256))
+        self.assertIn("area", export.with_area(e, held, (name, {"ending": "loops"})))
+        self.assertNotIn("area", export.with_area(e, held, (name, {"ending": "not-started"})))
+
 
 if __name__ == "__main__":
     unittest.main()
