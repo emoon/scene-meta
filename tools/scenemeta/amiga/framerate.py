@@ -9,18 +9,21 @@ re-evaluated offline without re-running the emulator.
 from __future__ import annotations
 
 import csv
+import json
 import os
 import pathlib
 import shutil
+import sqlite3
 import tempfile
 import time
 
 import numpy as np
 
+from .. import merge
 from ..core import gatelog
 from ..core.errors import CannotPlay
 from ..core.export import default_machine
-from . import config, emulator, machines, player, replay
+from . import config, emulator, gate, machines, player, replay
 
 FPS = 50.0
 DEFAULT_FRAMES = 9000   # 3 minutes at 50 Hz PAL
@@ -487,3 +490,133 @@ def run(
             log(f"{prod:7d} {title[:32]:<32} {base_m:<10} "
                 f"{base_res['p50']:4.1f} fps (act={base_res['active_s']:.0f}s)", flush=True)
     return errors
+
+
+def read_framerates(path: str | pathlib.Path) -> dict[tuple[int, str], tuple[str, dict]]:
+    """Read stored framerate rows via a read-only SQLite connection (WAL-safe)."""
+    uri = pathlib.Path(path).resolve().as_uri() + "?mode=ro"
+    db = sqlite3.connect(uri, uri=True, timeout=30)
+    try:
+        exists = db.execute(
+            "select 1 from sqlite_master where type='table' and name='framerate'"
+        ).fetchone()
+        if not exists:
+            return {}
+        return {
+            (prod, mach): (entry, json.loads(detail))
+            for prod, mach, entry, detail in db.execute(
+                "select prod_id, machine, entry, detail from framerate")
+        }
+    finally:
+        db.close()
+
+
+def _comparable_runs(base: dict, fast: dict) -> bool:
+    """True when base and fast measurements used the same capture settings."""
+    return (base.get("target_frames") == fast.get("target_frames")
+            and bool(base.get("patient", False)) == bool(fast.get("patient", False)))
+
+
+def export_proposals(
+    entries: dict[int, dict],
+    held: dict[tuple[int, str], tuple[str, dict]],
+    default: str,
+    *,
+    ids=None,
+    machines_filter=None,
+    aga: bool = False,
+    compare: str = "a1200_060",
+    log=print,
+) -> list[tuple[int, dict, str]]:
+    """Return ``[(prod, entry, reason)]`` for script entries eligible for ``runs_best_on``."""
+    selected = _select_entries(
+        entries, default, ids=ids, machines_filter=machines_filter, aga=aga)
+    out: list[tuple[int, dict, str]] = []
+    for prod, entry in selected:
+        base_m = entry.get("machine", default)
+        if entry.get("result") or entry.get("runs_best_on") or base_m == compare:
+            continue
+        name = gatelog.name(entry)
+        b_row = held.get((prod, base_m))
+        f_row = held.get((prod, compare))
+        if not b_row or not f_row or b_row[0] != name or f_row[0] != name:
+            continue
+        if not _comparable_runs(b_row[1], f_row[1]):
+            continue
+        outcome, reason = classify_comparison(b_row[1], f_row[1])
+        if outcome != "promote":
+            continue
+        title = entry.get("title", "?")
+        if entry.get("source") != "script":
+            log(f"{prod:7d} {title[:32]:<32} {entry.get('source')} entry kept; "
+                f"proposes runs_best_on={compare} ({reason})")
+            continue
+        out.append((prod, entry, reason))
+        log(f"{prod:7d} {title[:32]:<32} {base_m:<10} -> runs_best_on={compare} ({reason})")
+    return out
+
+
+def export_best(
+    *,
+    ids=None,
+    data=None,
+    db_path=None,
+    machines_filter=None,
+    aga: bool = False,
+    compare: str = "a1200_060",
+    jobs: int | None = None,
+    write: bool = False,
+    log=print,
+) -> int:
+    """Preview or write gated ``runs_best_on`` annotations into ``data/amiga``."""
+    data = data or config.DATA_DIR
+    default = default_machine(data)
+    held = read_framerates(db_path or config.RESULTS_DB)
+    candidates = export_proposals(
+        replay.all_entries(data), held, default,
+        ids=ids, machines_filter=machines_filter, aga=aga, compare=compare, log=log)
+    if not write or not candidates:
+        log(f"{len(candidates)} proposed; 0 written")
+        return 0
+
+    jobs = jobs or max(1, (os.cpu_count() or 4) // 2)
+    todo = [(prod, entry) for prod, entry, _ in candidates]
+    by_id = dict(todo)
+
+    def _gate_one(prod, entry):
+        override = {**entry, "machine": compare}
+        judgement, _ = gate._one(prod, override, default)
+        return judgement
+
+    passed_ids: list[int] = []
+    failed = 0
+    for prod, ok, got in player.each_played(todo, _gate_one, jobs):
+        entry = by_id[prod]
+        title = entry.get("title", "?")
+        if not ok:
+            failed += 1
+            log(f"{prod:7d} {title[:32]:<32} gate error on {compare}: {got}", flush=True)
+            continue
+        if not got.passed:
+            failed += 1
+            log(f"{prod:7d} {title[:32]:<32} gate failed on {compare}: {got.reason}", flush=True)
+            continue
+        passed_ids.append(prod)
+        log(f"{prod:7d} {title[:32]:<32} gate pass on {compare}", flush=True)
+
+    # Re-read live entries before merging so concurrent edits during gating are
+    # preserved and deleted or changed entries are skipped safely.
+    live = replay.all_entries(data)
+    approved = []
+    for prod in passed_ids:
+        cur = live.get(prod)
+        if (cur is None or cur.get("source") != "script"
+                or cur.get("runs_best_on") or cur.get("result")
+                or gatelog.name(cur) != gatelog.name(by_id[prod])):
+            continue
+        approved.append(("demozoo", prod, {**cur, "runs_best_on": compare}))
+
+    report = merge.merge(data, approved) if approved else None
+    written = report.replaced if report else 0
+    log(f"{len(candidates)} proposed; {len(passed_ids)} passed gate; {failed} failed; {written} written")
+    return 0

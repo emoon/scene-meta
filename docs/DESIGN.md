@@ -77,6 +77,7 @@ appears once per platform, as a key or as a cross-reference.
 | `title`, `group` | for the reader, and for bucketing and sorting; `group` is optional |
 | `source` | how the entry was found, see below; required |
 | `machine` | preset name; omitted when it is the platform default |
+| `runs_best_on` | optional faster preset name when the production runs measurably smoother there while keeping `machine` as its minimum working config |
 | hardware fields | overrides on the preset |
 | `result` | only when the production does not simply work: `broken`, `crashes-later`, `unknown`, `unsupported` |
 | `boot` | `floppy` or `hd`: what to start it from, when that is not the first thing the download offers (an executable that only runs from a floppy, a disk set better run from its hard-drive archive) |

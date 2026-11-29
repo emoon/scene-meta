@@ -51,6 +51,16 @@ def _load(directory):
     return found, preambles, texts
 
 
+def _preserve_annotations(old, new):
+    out = {**{k: old[k] for k in schema.PRESERVED_ANNOTATIONS if k in old}, **new}
+    if "variant" in old and "variant" in new and len(old["variant"]) == len(new["variant"]):
+        out["variant"] = [
+            {**{k: ov[k] for k in schema.PRESERVED_ANNOTATIONS if k in ov}, **nv}
+            for ov, nv in zip(old["variant"], new["variant"])
+        ]
+    return out
+
+
 def merge(directory, new):
     """Merge ``new`` (``(namespace, id, entry)`` triples) into the files of
     ``directory``; returns a Report."""
@@ -65,9 +75,9 @@ def merge(directory, new):
                                      for d in _differences(old[0], entry)]
             continue
         if old and settings(old[0]) == settings(entry):
-            # A fresh sweep of the same playback must keep its known timing.
-            entry = {**{k: old[0][k] for k in schema.TIMING_FIELDS if k in old[0]},
-                     **entry}
+            # A fresh sweep of the same playback must keep its known timing
+            # and runs_best_on annotations.
+            entry = _preserve_annotations(old[0], entry)
         block = document.render(namespace, id_, entry)
         if not old:
             report.added += 1

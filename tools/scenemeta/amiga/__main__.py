@@ -20,6 +20,9 @@
     python3 -m scenemeta amiga framerate [--ids ...] [--machine NAME ...] [--aga]
                                          [--jobs N] [--frames N] [--compare NAME]
                                          [--compare-all] [--again] [--report]
+    python3 -m scenemeta amiga export-framerate [--ids ...] [--machine NAME ...]
+                                                [--aga] [--compare NAME]
+                                                [--jobs N] [--write]
     python3 -m scenemeta amiga migrate [scene.db]
 """
 
@@ -130,6 +133,20 @@ def main(argv=None):
                    help="print stored comparison table from scene.db without running Amiberry")
     p.add_argument("--patient", action="store_true",
                    help="every event at its until, not its at")
+    p = sub.add_parser("export-framerate", help="review or write gated"
+                       " runs_best_on annotations from stored framerate data")
+    p.add_argument("--ids", type=int, nargs="*")
+    p.add_argument("--machine", dest="machines", action="append",
+                   choices=list(machines.BY_NAME),
+                   help="only entries currently filed under this machine (repeatable)")
+    p.add_argument("--aga", action="store_true",
+                   help="only entries currently filed under AGA machines")
+    p.add_argument("--compare", default="a1200_060",
+                   choices=list(machines.BY_NAME),
+                   help="target runs_best_on machine (default a1200_060)")
+    p.add_argument("--jobs", type=int)
+    p.add_argument("--write", action="store_true",
+                   help="gate candidates on --compare and write runs_best_on into data/amiga")
     args = ap.parse_args(argv)
     if args.cmd == "shots" and not args.out:
         ap.error("shots needs --out or $SCENEMETA_SHOTS")
@@ -138,6 +155,8 @@ def main(argv=None):
             ap.error("--frames must be positive")
         if args.jobs is not None and args.jobs <= 0:
             ap.error("--jobs must be positive")
+    if args.cmd == "export-framerate" and args.jobs is not None and args.jobs <= 0:
+        ap.error("--jobs must be positive")
     try:
         return _command(args)
     except CannotPlay as e:
@@ -151,6 +170,10 @@ def _command(args):
     # that could not be played fails the command.
     if args.cmd == "export-endings":
         return endings.run(ids=args.ids, write=args.write)
+    if args.cmd == "export-framerate":
+        return framerate.export_best(
+            ids=args.ids, machines_filter=args.machines, aga=args.aga,
+            compare=args.compare, jobs=args.jobs, write=args.write)
     if args.cmd == "replay":
         return min(1, replay.run(args.ids, jobs=args.jobs,
                                  patient=args.patient))

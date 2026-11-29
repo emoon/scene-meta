@@ -4,7 +4,9 @@ import tempfile
 import unittest
 from unittest import mock
 
-from scenemeta.amiga import framerate, replay, store
+from scenemeta import document, merge, validate
+from scenemeta.amiga import framerate, gate, replay, store
+from scenemeta.core import gatelog
 from scenemeta.core.errors import CannotPlay
 
 
@@ -195,6 +197,97 @@ class StoreFramerateTest(unittest.TestCase):
             m.reset_mock()
             framerate.run(db, ids=[42], jobs=1, frames=3000, compare=None, log=cap)
             self.assertEqual(m.call_count, 1)
+
+
+class RunsBestOnTest(unittest.TestCase):
+    def test_validate_document_merge_and_gatelog_stability(self):
+        entry = {"title": "Lapsuus", "group": "Maturefurk", "source": "script",
+                 "machine": "a1200_030"}
+        enriched = {**entry, "runs_best_on": "a1200_060"}
+
+        # Adding runs_best_on must not invalidate existing gate/ending digests.
+        self.assertEqual(gatelog.name(entry), gatelog.name(enriched))
+
+        # Rendering places runs_best_on right after machine.
+        rendered = document.render("demozoo", 25838, enriched)
+        self.assertIn('machine = "a1200_030"\nruns_best_on = "a1200_060"', rendered)
+
+        # Validation accepts distinct preset, rejects unknown or duplicate preset.
+        presets = {"a500": {}, "a1200_030": {}, "a1200_060": {}}
+        self.assertEqual(list(validate._production("demozoo", enriched, presets, "a500")), [])
+        self.assertTrue(any("not in" in p for p in validate._production(
+            "demozoo", {**entry, "runs_best_on": "a4000"}, presets, "a500")))
+        self.assertTrue(any("repeats machine" in p for p in validate._production(
+            "demozoo", {**entry, "runs_best_on": "a1200_030"}, presets, "a500")))
+        self.assertTrue(any("repeats machine" in p for p in validate._production(
+            "demozoo", {"title": "Arte", "source": "script", "runs_best_on": "a500"},
+            presets, "a500")))
+
+        # Merge preserves runs_best_on when a fresh sweep replaces same playback.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = pathlib.Path(tmp.name)
+        (d / "machines.toml").write_text('default = "a500"\n[a500]\n[a1200_030]\n[a1200_060]\n')
+        (d / "l.toml").write_text(rendered + "\n")
+        rep = merge.merge(d, [("demozoo", 25838, entry)])
+        self.assertEqual(rep.replaced, 0)
+        self.assertIn('runs_best_on = "a1200_060"', (d / "l.toml").read_text())
+
+    def test_export_best_preview_and_gated_write(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = pathlib.Path(tmp.name)
+        data_dir = root / "data"
+        data_dir.mkdir()
+        (data_dir / "machines.toml").write_text(
+            'default = "a500"\n[a500]\n[a1200_030]\n[a1200_060]\n')
+        e1 = {"title": "Alpha", "source": "script", "machine": "a1200_030"}
+        e2 = {"title": "Beta", "source": "script", "machine": "a1200_030"}
+        e3 = {"title": "Gamma", "source": "verified", "machine": "a1200_030"}
+        (data_dir / "a.toml").write_text(document.render("demozoo", 1, e1) + "\n")
+        (data_dir / "b.toml").write_text(document.render("demozoo", 2, e2) + "\n")
+        (data_dir / "g.toml").write_text(document.render("demozoo", 3, e3) + "\n")
+
+        db_path = root / "scene.db"
+        db = store.Store(db_path)
+        self.addCleanup(db.close)
+        slow = {"frames": 9000, "active_s": 100.0, "p10": 2.0, "p25": 3.0,
+                "p50": 4.0, "p90": 6.0, "pct_under_15": 100.0, "pct_under_25": 100.0,
+                "had_alert": False}
+        fast = {"frames": 9000, "active_s": 120.0, "p10": 35.0, "p25": 40.0,
+                "p50": 45.0, "p90": 50.0, "pct_under_15": 0.0, "pct_under_25": 0.0,
+                "had_alert": False}
+        for pid, e in ((1, e1), (2, e2), (3, e3)):
+            db.put_framerate(pid, "a1200_030", e, slow)
+            db.put_framerate(pid, "a1200_060", e, fast)
+
+        # Preview mode: writes nothing, skips verified entry.
+        logs = []
+        framerate.export_best(data=data_dir, db_path=db_path, write=False,
+                              log=lambda m, **_: logs.append(m))
+        self.assertIn("2 proposed; 0 written", logs[-1])
+        self.assertNotIn("runs_best_on", (data_dir / "a.toml").read_text())
+
+        # Write mode: entry 1 passes gate, entry 2 fails gate.
+        class _J:
+            def __init__(self, passed, reason=""):
+                self.passed = passed
+                self.reason = reason
+
+        def fake_gate(prod, override, default):
+            self.assertEqual(override["machine"], "a1200_060")
+            return (_J(True) if prod == 1 else _J(False, "crashed")), "sha"
+
+        with mock.patch.object(gate, "_one", side_effect=fake_gate), \
+             mock.patch.object(framerate.player.media, "require_mirror"):
+            logs.clear()
+            framerate.export_best(data=data_dir, db_path=db_path, jobs=1,
+                                  write=True, log=lambda m, **_: logs.append(m))
+        self.assertIn("1 passed gate; 1 failed; 1 written", logs[-1])
+        self.assertIn('runs_best_on = "a1200_060"', (data_dir / "a.toml").read_text())
+        self.assertNotIn("runs_best_on", (data_dir / "b.toml").read_text())
+        self.assertNotIn("runs_best_on", (data_dir / "g.toml").read_text())
+        self.assertEqual(validate.check_platform(data_dir), [])
 
 
 if __name__ == "__main__":

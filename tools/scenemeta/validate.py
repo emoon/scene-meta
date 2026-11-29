@@ -160,15 +160,22 @@ PRODUCTION = {
 }
 
 
-def _settings(table, known, presets):
+def _settings(table, known, presets, default=None):
     """Problems in the settings fields of a production or a variant."""
     hardware = machines.hardware_fields(presets)
     for name, value in table.items():
         if name in known:
             continue
         if name == "machine":
-            if value not in presets:
+            if not isinstance(value, str) or value not in presets:
                 yield f"machine {value!r} is not in {MACHINES}"
+        elif name == "runs_best_on":
+            if not isinstance(value, str) or value not in presets:
+                yield f"runs_best_on {value!r} is not in {MACHINES}"
+            else:
+                base = table.get("machine", default)
+                if base is not None and value == base:
+                    yield f"runs_best_on {value!r} repeats machine"
         elif name in hardware:
             if not machines.hardware_value(value):
                 yield f"{name} must be a string or a whole number"
@@ -179,7 +186,7 @@ def _settings(table, known, presets):
             yield f"unknown field {name}"
 
 
-def _production(namespace, entry, presets):
+def _production(namespace, entry, presets, default=None):
     for name in ("title", "source"):
         if name not in entry:
             yield f"needs {name}"
@@ -188,7 +195,7 @@ def _production(namespace, entry, presets):
             yield f"{name} {problem}"
     if namespace in entry:
         yield f"{namespace} repeats the key"
-    yield from _settings(entry, PRODUCTION.keys() | {"variant"}, presets)
+    yield from _settings(entry, PRODUCTION.keys() | {"variant"}, presets, default)
 
     yield from _timing(entry)
 
@@ -203,13 +210,18 @@ def _production(namespace, entry, presets):
                 yield f"variant needs {name}"
             elif problem := check(variant[name]):
                 yield f"variant {name} {problem}"
-        for problem in _settings(variant, VARIANT.keys(), presets):
+        eff_default = entry.get("machine", default)
+        for problem in _settings(variant, VARIANT.keys(), presets, eff_default):
             yield f"variant {problem}"
+        if "runs_best_on" not in variant and isinstance(entry.get("runs_best_on"), str):
+            v_mach = variant.get("machine", eff_default)
+            if v_mach == entry["runs_best_on"]:
+                yield f"variant runs_best_on {v_mach!r} repeats machine"
         for problem in _timing({**entry, **variant}):
             yield f"variant {problem}"
 
 
-def _file(path, presets, seen):
+def _file(path, presets, seen, default=None):
     """Problems in one production file. ``seen`` maps every ID met so far in
     the platform to where it was."""
     try:
@@ -228,7 +240,7 @@ def _file(path, presets, seen):
                     or not isinstance(entry, dict):
                 yield f"{where} must be a table with a numeric ID"
                 continue
-            for problem in _production(namespace, entry, presets):
+            for problem in _production(namespace, entry, presets, default):
                 yield f"{where} {problem}"
 
             ids = [(namespace, int(key))] + \
@@ -251,12 +263,12 @@ def _file(path, presets, seen):
 
 def check_platform(directory):
     """Problems in one platform's directory, as printable lines."""
-    _, presets, problems = machines.load(directory / MACHINES)
+    default, presets, problems = machines.load(directory / MACHINES)
     out = [f"{directory / MACHINES}: {p}" for p in problems]
     seen = {}
     for path in sorted(directory.glob("*.toml")):
         if path.name != MACHINES:
-            out += [f"{path}: {p}" for p in _file(path, presets, seen)]
+            out += [f"{path}: {p}" for p in _file(path, presets, seen, default)]
     return out
 
 
