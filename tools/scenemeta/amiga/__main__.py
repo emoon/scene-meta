@@ -17,6 +17,9 @@
                                           [--patient]
     python3 -m scenemeta amiga end-judge REC_DIR [OUT.json] [--jobs N]
                                          [--reuse-songs]
+    python3 -m scenemeta amiga framerate [--ids ...] [--machine NAME ...] [--aga]
+                                         [--jobs N] [--frames N] [--compare NAME]
+                                         [--compare-all] [--again] [--report]
     python3 -m scenemeta amiga migrate [scene.db]
 """
 
@@ -25,7 +28,7 @@ import sys
 
 from ..core import cli
 from . import (catalog, classes, config, enddetect, endings, expected, export, fetch,
-               gate, machines, media, migrate, replay, shots, store, sweep)
+               framerate, gate, machines, media, migrate, replay, shots, store, sweep)
 from ..core.expected import Invalid
 from ..core.errors import CannotPlay
 
@@ -104,9 +107,37 @@ def main(argv=None):
     p.add_argument("--jobs", type=int)
     p.add_argument("--reuse-songs", action="store_true",
                    help="reuse cached .songs.json instead of re-running note matcher")
+    p = sub.add_parser("framerate", help="measure effective rendered FPS via"
+                       " JIT-safe vtrace and compare against a faster machine")
+    p.add_argument("--ids", type=int, nargs="*")
+    p.add_argument("--machine", dest="machines", action="append",
+                   choices=list(machines.BY_NAME),
+                   help="only entries currently filed under this machine (repeatable)")
+    p.add_argument("--aga", action="store_true",
+                   help="only entries currently filed under AGA machines")
+    p.add_argument("--jobs", type=int)
+    p.add_argument("--frames", type=int, default=framerate.DEFAULT_FRAMES,
+                   help=f"frames to record per run (default {framerate.DEFAULT_FRAMES})")
+    p.add_argument("--compare", default="a1200_060",
+                   choices=list(machines.BY_NAME) + ["none"],
+                   help="faster machine to compare slow/precalc entries against (default a1200_060)")
+    p.add_argument("--compare-all", action="store_true",
+                   help="always run the --compare machine even if base p50 is already smooth")
+    p.add_argument("--out", help="directory to keep vtrace CSVs under (temp dir if omitted)")
+    p.add_argument("--again", action="store_true",
+                   help="re-measure entries already stored in scene.db")
+    p.add_argument("--report", action="store_true",
+                   help="print stored comparison table from scene.db without running Amiberry")
+    p.add_argument("--patient", action="store_true",
+                   help="every event at its until, not its at")
     args = ap.parse_args(argv)
     if args.cmd == "shots" and not args.out:
         ap.error("shots needs --out or $SCENEMETA_SHOTS")
+    if args.cmd == "framerate":
+        if args.frames <= 0:
+            ap.error("--frames must be positive")
+        if args.jobs is not None and args.jobs <= 0:
+            ap.error("--jobs must be positive")
     try:
         return _command(args)
     except CannotPlay as e:
@@ -161,6 +192,13 @@ def _command(args):
                 db, ids=args.ids, jobs=args.jobs, frames=args.frames,
                 out=args.out, again=args.again, machine=args.machine,
                 patient=args.patient, area=args.area))
+        elif args.cmd == "framerate":
+            cmp = None if args.compare == "none" else args.compare
+            return min(1, framerate.run(
+                db, ids=args.ids, machines_filter=args.machines, aga=args.aga,
+                jobs=args.jobs, frames=args.frames, compare=cmp,
+                compare_all=args.compare_all, again=args.again,
+                report_only=args.report, out=args.out, patient=args.patient))
     finally:
         db.close()
 
