@@ -156,10 +156,12 @@ def _entry(title, groups, v, variants, cls, default, failed=False):
     return e
 
 
-def with_area(entry, held):
+def with_area(entry, held, ending=None):
     """``entry`` saying the area ``held`` (see Store.areas), when it runs
-    and the area was measured of it."""
-    if not held or entry.get("result") or held[0] != gatelog.name(entry):
+    and the area was measured of it (and the run actually started)."""
+    if (not held or entry.get("result") or held[0] != gatelog.name(entry)
+            or (ending and ending[0] == held[0]
+                and ending[1].get("ending") == "not-started")):
         return entry
     return {**entry, **area.fields(held[1])}
 
@@ -195,6 +197,7 @@ def run(store, data=None, ids=None, jobs=None, log=print):
     entries, errors = export.gated(store, data, entries, to_gate, gate.first,
                                    jobs, log)
     areas = store.areas()
-    export.run(data, (("demozoo", p, with_area(e, areas.get(p)))
+    endings = store.endings() if hasattr(store, "endings") else {}
+    export.run(data, (("demozoo", p, with_area(e, areas.get(p), endings.get(p)))
                       for p, e in sorted(entries.items())))
     return errors

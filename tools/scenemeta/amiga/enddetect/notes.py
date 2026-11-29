@@ -5,7 +5,7 @@ channel, rather than raw frames.
 
     python3 -m scenemeta.amiga.enddetect.notes TRACE.csv.notes
 """
-import bisect, collections, sys
+import bisect, collections, os, sys
 
 K = 16        # consecutive events of one channel that make a run to match
 FPS = 50
@@ -15,6 +15,7 @@ TAIL = 3000    # frames at the end of the trace the loop is looked for in
 BEND = 0.03    # share a period may move from the last note's and not be a note
 QUIET_TAIL = 500  # frames: if last note is older than this before trace_end, music stopped
 MAX_LAG_SAMPLES = 64  # cap backward occurrences per event to keep histogram O(N)
+MAX_NOTES_BYTES = 100 * 1024 * 1024  # fall back to audio_loop() on Paula-hammering traces
 
 
 def channel(ev, k=K):
@@ -91,6 +92,9 @@ def song_loop(path, log=lambda *a: None, trace_end=None):
     considered, and if no note occurred within QUIET_TAIL frames of
     ``trace_end``, returns None (music stopped before trace_end).
     """
+    if os.path.getsize(path) > MAX_NOTES_BYTES:
+        log(f"notes file too large ({os.path.getsize(path)} bytes > {MAX_NOTES_BYTES}): skipping note matcher")
+        return None
     chans, cur = collections.defaultdict(list), {}
     with open(path) as fh:
         for line in fh:
