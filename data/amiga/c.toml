@@ -27,8 +27,10 @@ source = "script"
 [demozoo.232036]
 title = "C.O.W.'S (In Color)"
 group = "Accession"
-source = "script"
+source = "ai"
 machine = "a500_ks12_512k"
+result = "broken"
+note = "An invalid message-port list pointer causes a 68000 address error before any production graphics or music appear."
 
 [demozoo.269268]
 title = "C46"
@@ -94,8 +96,8 @@ source = "script"
 [demozoo.151504]
 title = "Cadmium"
 group = "Interactive"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 run = "ia-cadmium.exe"
 
 [demozoo.246796]
@@ -1384,7 +1386,8 @@ source = "script"
 [demozoo.27714]
 title = "Chrchl"
 group = "Vectors / Conspiracy / Pici / Division"
-source = "script"
+source = "ai"
+machine = "a500_1mb"
 
 [demozoo.207509]
 title = "Chris Huelsbeck Sounddemo Advertising"
@@ -1914,7 +1917,8 @@ source = "script"
 [demozoo.263838]
 title = "Coca Cola"
 group = "Triangle"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.256403]
 title = "Coca Cola Commercial"
@@ -4074,8 +4078,8 @@ source = "script"
 [demozoo.38209]
 title = "Copperophilia"
 group = "Spaceballs"
-source = "script"
-machine = "a500_512k"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.236600]
 title = "Copperorgasm"
@@ -4286,8 +4290,8 @@ machine = "a1200_030"
 [demozoo.196941]
 title = "Corpse Animation-tro"
 group = "Agoa"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.237648]
 title = "Corpse's Party Report"
@@ -5444,8 +5448,8 @@ note = "Both stock A1200 and a1200_030 reach the dragon crest, then raise #80000
 [demozoo.277033]
 title = "Cubic Meditation"
 group = "Software Failure"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_060"
 
 [demozoo.196058]
 title = "Cubit"

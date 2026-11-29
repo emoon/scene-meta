@@ -784,7 +784,8 @@ machine = "a1200"
 [demozoo.221468]
 title = "Uridium Demo"
 group = "Soft Sonic Force"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.64107]
 title = "Urine"

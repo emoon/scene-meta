@@ -103,7 +103,8 @@ source = "script"
 [demozoo.213475]
 title = "Rabbitmania"
 group = "Secret System Scientist"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.7626]
 title = "Rabies"
@@ -1064,7 +1065,8 @@ source = "script"
 [demozoo.228633]
 title = "Real Time Raytracing Demo"
 group = "Blitz / Digital Design"
-source = "script"
+source = "ai"
+events = [{ at = 45.0, key = "lmb" }]
 
 [demozoo.373654]
 title = "Real Virtuality"

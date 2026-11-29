@@ -530,9 +530,11 @@ note = "its readme asks for a 68040 with FPU; frozen on a plasma frame from 88 s
 [demozoo.239910]
 title = "Impact"
 group = "DC.Clark"
-source = "script"
+source = "ai"
 machine = "a1200"
-boot = "floppy"
+boot = "hd"
+run = "impact020.exe"
+assign = { Impact = "Demo:" }
 
 [demozoo.139426]
 title = "Impassioned"
@@ -2676,7 +2678,8 @@ machine = "a1200"
 [demozoo.221471]
 title = "Intro 5"
 group = "Perfect Cracking Team"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.240316]
 title = "Intro 5 Preview"

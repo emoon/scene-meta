@@ -253,9 +253,9 @@ machine = "a1200_fast"
 [demozoo.130185]
 title = "Back In Town"
 group = "Embassy"
-source = "script"
+source = "ai"
 machine = "a1200_030"
-run = "mainf.bit"
+run = "bit.exe"
 
 [demozoo.145313]
 title = "Back In Town"
@@ -765,8 +765,8 @@ result = "broken"
 [demozoo.40176]
 title = "Bangcock"
 group = "Embassy"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_030"
 
 [demozoo.213832]
 title = "Banlon - Microintro 2"
@@ -1496,8 +1496,10 @@ note = "a500_2mb_chip shows Guru 00000003. A1200 KS3.1 raises 80000003. a500_ks1
 [demozoo.203703]
 title = "BBStro"
 group = "Laban"
-source = "script"
-machine = "a500_512k"
+source = "ai"
+machine = "a1200"
+result = "broken"
+note = "BBStro overwrites the first instruction of its own VBlank wait, causing a visible Line-F failure shortly after launch."
 
 [demozoo.209990]
 title = "BBSTro"
@@ -1612,8 +1614,8 @@ machine = "a1200_030"
 [demozoo.55861]
 title = "Beape"
 group = "mayHem"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_ks31"
 
 [demozoo.292287]
 title = "Bears"
@@ -4070,8 +4072,9 @@ machine = "a1200_fast"
 [demozoo.32759]
 title = "Bol Boller"
 group = "Depth"
-source = "script"
+source = "ai"
 machine = "a1200"
+events = [{ at = 18.0, key = "p" }, { at = 18.2, key = "r" }, { at = 18.4, key = "e" }, { at = 18.6, key = "t" }, { at = 18.8, key = "e" }, { at = 19.0, key = "e" }, { at = 19.2, key = "n" }]
 run = "Depth.BolBoller.exe"
 
 [demozoo.18879]
@@ -4150,9 +4153,9 @@ source = "script"
 [demozoo.94241]
 title = "Bombfire Night"
 group = "Camel Kaos"
-source = "script"
-machine = "a1200"
-run = "part1"
+source = "ai"
+machine = "a1200_fast"
+run = "CK-Bombfire.exe"
 
 [demozoo.313715]
 title = "Bombtriangles"
@@ -5115,8 +5118,10 @@ machine = "a1200"
 [demozoo.225081]
 title = "Borntro"
 group = "Ball"
-source = "script"
+source = "ai"
 machine = "a500_ks12_512k"
+result = "broken"
+note = "Mark broken. The current entry repeatedly reboots before clean demo output, and the tested alternatives Guru."
 
 [demozoo.226592]
 title = "Borntro"
@@ -5886,9 +5891,10 @@ machine = "a1200_060"
 [demozoo.92777]
 title = "Brygada"
 group = "Brygada RR"
-source = "script"
+source = "ai"
 machine = "a1200"
 run = "DajMiTenMocz"
+assign = { RR = "Demo:" }
 
 [demozoo.393539]
 title = "BS Cracktro"

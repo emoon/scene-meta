@@ -299,7 +299,9 @@ machine = "a1200"
 [demozoo.92148]
 title = "A Little Dentro aka Chimay"
 group = "Alliance Design / Quartex"
-source = "script"
+source = "ai"
+result = "crashes-later"
+note = "Corrupted Quartex scroller, reset and CPU double fault around 395s."
 
 [demozoo.544]
 title = "A Little Intro"
@@ -2125,8 +2127,8 @@ source = "script"
 [demozoo.29096]
 title = "Aeti"
 group = "Wunderbaum"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.229775]
 title = "Affects People"
@@ -2783,8 +2785,8 @@ source = "script"
 [demozoo.156293]
 title = "Almost a 4o kb"
 group = "Tulou"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.156020]
 title = "Almost Nothing"
@@ -3121,7 +3123,8 @@ source = "script"
 [demozoo.124435]
 title = "Amiga Demo 1"
 group = "1001 Crew"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.262723]
 title = "Amiga Demo Disk 2 Intro"
@@ -3316,7 +3319,8 @@ source = "script"
 [demozoo.292459]
 title = "Amiga Swaptro"
 group = "Tristar and Red Sector Inc."
-source = "script"
+source = "ai"
+events = [{ at = 28.0, key = "lmb" }]
 
 [demozoo.158302]
 title = "Amiga Symphony Orchestra Demo"
@@ -4084,8 +4088,10 @@ source = "script"
 [demozoo.263192]
 title = "Another BBS Intro"
 group = "Tragedy"
-source = "script"
+source = "ai"
 machine = "a500_512k"
+result = "broken"
+note = "An invalid return address triggers a 68000 address error during startup, with a garbled display followed by a visible Guru."
 
 [demozoo.254842]
 title = "Another Belgium Release"
@@ -6902,7 +6908,8 @@ source = "script"
 [demozoo.122676]
 title = "Atari Demo"
 group = "Abandon"
-source = "script"
+source = "ai"
+machine = "a500_1mb"
 
 [demozoo.213495]
 title = "Atari K"
@@ -7226,8 +7233,10 @@ source = "script"
 [demozoo.39707]
 title = "Automatikk For The People"
 group = "Madwizards"
-source = "script"
+source = "ai"
 machine = "a1200_030"
+result = "crashes-later"
+note = "Opcode-fetch halt while the closing MaWi card remains on screen."
 
 [demozoo.240166]
 title = "Autumn Breeze"

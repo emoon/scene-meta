@@ -725,8 +725,8 @@ source = "script"
 [demozoo.1904]
 title = "Get A Grep"
 group = "Elcrew"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_030"
 
 [demozoo.178057]
 title = "Get ass"
@@ -2051,7 +2051,8 @@ source = "script"
 [demozoo.210690]
 title = "Greetings Demo"
 group = "Relax"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.193682]
 title = "Greetings Intro"
@@ -2107,7 +2108,8 @@ run = "bzb-sauna!-020+.exe"
 [demozoo.281479]
 title = "Greetingxscroller"
 group = "Apex"
-source = "script"
+source = "ai"
+machine = "a500_1mb"
 
 [demozoo.241066]
 title = "Greetro"
@@ -2572,7 +2574,8 @@ source = "script"
 [demozoo.36017]
 title = "Guru"
 group = "Tulou"
-source = "script"
+source = "ai"
+machine = "a1200"
 run = "TLU-GURU.exe"
 
 [demozoo.249892]

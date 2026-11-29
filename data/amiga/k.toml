@@ -352,10 +352,12 @@ source = "script"
 [demozoo.5317]
 title = "Kefmania"
 group = "Cult"
-source = "script"
+source = "ai"
+machine = "a500_1mb_chip"
+result = "crashes-later"
 disks = ["Cult.Kefmania-1.dms", "Cult.Kefmania-2.dms"]
 events = [{ at = 43.3, disk = 2 }]
-machine = "a500_1mb_chip"
+note = "Line-F alert after the Jelly Keftale announcement, followed by a reset and an idle Disk II title."
 
 [demozoo.248092]
 title = "Kefrens Demo"
@@ -465,8 +467,9 @@ source = "script"
 [demozoo.20694]
 title = "Khold"
 group = "Tulou / Traktor"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
+events = [{ at = 18.0, key = "lmb" }]
 
 [demozoo.238076]
 title = "Khul the Module"

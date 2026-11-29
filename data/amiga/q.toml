@@ -43,7 +43,8 @@ source = "script"
 [demozoo.196070]
 title = "Quackbusted"
 group = "Rednex"
-source = "script"
+source = "ai"
+machine = "a500_1mb_chip"
 
 [demozoo.119680]
 title = "Quackbusted 2"

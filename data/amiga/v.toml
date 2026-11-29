@@ -1147,8 +1147,8 @@ source = "script"
 [demozoo.32972]
 title = "Vi Elsker Darkhawk"
 group = "Depth"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.235473]
 title = "Vi Naar Det Nok"
@@ -1566,8 +1566,10 @@ source = "script"
 [demozoo.254258]
 title = "Vittuliukaste -Vittu, pakko kai tää on julkasta ku tuli tehtyä-"
 group = "Poro"
-source = "script"
-machine = "a1200_060"
+source = "ai"
+machine = "a1200_030"
+result = "crashes-later"
+note = "Use a1200_030 to reach the ending text, with crashes-later for the confirmed divide-by-zero."
 
 [demozoo.247637]
 title = "Vitun Munkit"
@@ -1659,8 +1661,8 @@ source = "script"
 [demozoo.28497]
 title = "Voices From The Dark"
 group = "Promise"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.202454]
 title = "Void Versus Cubes"
@@ -1842,8 +1844,8 @@ source = "script"
 [demozoo.167242]
 title = "Vrroemm?!"
 group = "Desire"
-source = "script"
-machine = "a500_1mb"
+source = "ai"
+machine = "a1200"
 
 [demozoo.2155]
 title = "Vuku"

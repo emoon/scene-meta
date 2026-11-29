@@ -960,8 +960,8 @@ source = "script"
 [demozoo.214025]
 title = "Harlequin Demo"
 group = "TecSoft"
-source = "script"
-machine = "a500_512k"
+source = "ai"
+run = "Harlequin"
 
 [demozoo.213874]
 title = "Harley Davidson"
@@ -1053,9 +1053,10 @@ source = "script"
 [demozoo.178686]
 title = "Hate"
 group = "Fanatic"
-source = "script"
+source = "ai"
 machine = "a1200_060"
-run = "Hate1.dat"
+run = "Hate.exe"
+assign = { Hate = "Demo:" }
 
 [demozoo.7473]
 title = "Hate 2"
@@ -1408,8 +1409,8 @@ machine = "a1200_030"
 [demozoo.145022]
 title = "Heartcore"
 group = "Delon Dezign"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_030"
 
 [demozoo.219449]
 title = "Heartro"

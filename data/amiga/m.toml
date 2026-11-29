@@ -854,8 +854,11 @@ machine = "a1200_fast"
 [demozoo.64105]
 title = "Manure"
 group = "3 Amigos"
-source = "script"
+source = "ai"
 machine = "a1200_030"
+result = "crashes-later"
+run = "manure.exe"
+note = "Halts while rendering soundtrack samples on 68030 and 68060."
 
 [demozoo.229400]
 title = "Mapper Demo"
@@ -1748,9 +1751,10 @@ source = "script"
 [demozoo.254614]
 title = "Meeting Intro"
 group = "Prologic"
-source = "script"
-machine = "a1200"
-run = "intro.txt2"
+source = "ai"
+machine = "a500_1mb"
+boot = "floppy"
+run = "Prologic"
 
 [demozoo.262818]
 title = "Meeting Intro"
@@ -2307,8 +2311,9 @@ source = "script"
 [demozoo.166861]
 title = "Megademo"
 group = "Legion 7"
-source = "script"
+source = "ai"
 machine = "a500_512k"
+events = [{ at = 33.0, key = "rmb" }, { at = 55.0, key = "lmb" }]
 
 [demozoo.167262]
 title = "Megademo"
@@ -2508,8 +2513,10 @@ events = [{ at = 106.0, disk = 2 }, { at = 111.0, key = "lmb" }]
 [demozoo.225442]
 title = "Megademo"
 group = "Design House"
-source = "script"
+source = "ai"
 machine = "a500_ks12_512k"
+result = "crashes-later"
+note = "Double-fault halt during the load after the green-frame scroller."
 
 [demozoo.227083]
 title = "Megademo"
@@ -4340,7 +4347,8 @@ source = "script"
 [demozoo.238745]
 title = "Metal Demo"
 group = "Brainstorm"
-source = "script"
+source = "ai"
+machine = "a500_ks12_512k"
 
 [demozoo.270922]
 title = "Metal Demo"
@@ -5740,8 +5748,8 @@ machine = "a1200_fast"
 [demozoo.229]
 title = "Mnemonics"
 group = "Haujobb"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.52038]
 title = "Mo'Saik"
@@ -6423,9 +6431,11 @@ source = "script"
 [demozoo.262349]
 title = "Motala Party Demo"
 group = "The Gang"
-source = "script"
+source = "ai"
 machine = "a500_512k"
 boot = "floppy"
+result = "crashes-later"
+note = "Illegal-instruction Guru after The Gang scroller blanks."
 
 [demozoo.5125]
 title = "Mother mother, there are clowns in my bed!"

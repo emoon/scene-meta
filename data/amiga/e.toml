@@ -165,7 +165,8 @@ machine = "a1200"
 [demozoo.19458]
 title = "Eat 4K"
 group = "J-Boy"
-source = "script"
+source = "ai"
+machine = "a1200"
 
 [demozoo.80016]
 title = "Eat Candies"
@@ -1106,8 +1107,8 @@ machine = "a1200"
 [demozoo.134615]
 title = "Energie"
 group = "Warp 9"
-source = "script"
-machine = "a1200_030"
+source = "ai"
+machine = "a1200_060"
 
 [demozoo.18870]
 title = "Energy - Fraction II"

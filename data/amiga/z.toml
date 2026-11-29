@@ -289,7 +289,8 @@ source = "script"
 [demozoo.193828]
 title = "Zeus Meeting Intro"
 group = "Trackers"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.245971]
 title = "Zgon"

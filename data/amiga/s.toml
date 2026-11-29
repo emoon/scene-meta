@@ -24,7 +24,8 @@ machine = "a500_1mb"
 [demozoo.248241]
 title = "S.M.A.S.H The Beast - intro"
 group = "Complex"
-source = "script"
+source = "ai"
+events = [{ at = 19.0, key = "lmb" }]
 
 [demozoo.288]
 title = "S.M.U.D.O.-tro"
@@ -779,7 +780,8 @@ source = "script"
 [demozoo.232057]
 title = "Scandinavian Cruise Invitation"
 group = "Accession"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.115245]
 title = "Scanline"
@@ -1139,7 +1141,8 @@ run = "scrimm04.exe"
 [demozoo.221474]
 title = "Scroll Demo"
 group = "Perfect Cracking Team"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.228106]
 title = "Scroll Demo"
@@ -1524,8 +1527,10 @@ source = "script"
 [demozoo.97447]
 title = "Secret Members"
 group = "Mainzelmännchen Produktion"
-source = "script"
+source = "ai"
 machine = "a1200"
+boot = "hd"
+run = "mmp3.exe"
 
 [demozoo.262784]
 title = "Secret Of Monkey Island Demo"
@@ -2172,7 +2177,7 @@ title = "Shedule One"
 group = "Nah-Kolor / Phase Truce"
 source = "ai"
 machine = "a1200_060"
-events = [{ at = 42.0, key = "lmb", pos = [124, 176] }, { at = 46.0, key = "lmb", pos = [68, 398] }]
+events = [{ at = 52.0, key = "lmb", pos = [124, 224] }, { at = 56.0, key = "lmb", pos = [68, 398] }]
 
 [demozoo.44914]
 title = "Sheep Dictionary"
@@ -3370,8 +3375,8 @@ source = "script"
 [demozoo.170900]
 title = "Singularities"
 group = "Unique"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_060"
 
 [demozoo.151171]
 title = "Singularity Is Just The Beginning"
@@ -4545,7 +4550,9 @@ machine = "a1200"
 [demozoo.10348]
 title = "Smoker"
 group = "Anarchy"
-source = "script"
+source = "ai"
+result = "broken"
+note = "The HD boot reaches the CLI and then shows a confirmed Guru, with no demo screen captured."
 
 [demozoo.205851]
 title = "Smoker"
@@ -6259,7 +6266,8 @@ run = "spb-spark.exe"
 [demozoo.210691]
 title = "Sparrow's New Demo"
 group = "Relax"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.151466]
 title = "Spasm"
@@ -6292,8 +6300,8 @@ source = "script"
 [demozoo.35130]
 title = "Spawn"
 group = "Appendix"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_030"
 run = "spawn.exe"
 
 [demozoo.255206]
@@ -8027,7 +8035,8 @@ machine = "a1200_fast"
 [demozoo.221439]
 title = "Strange Demo"
 group = "Crackbrains Int. / Golden Tribute"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.219577]
 title = "Strange Features"
@@ -8889,8 +8898,8 @@ events = [{ at = 30.0, key = "lmb" }]
 [demozoo.33982]
 title = "Suoli"
 group = "Kinky"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.259563]
 title = "Suomen Lista 2 Intro"
@@ -9972,7 +9981,8 @@ machine = "a1200"
 [demozoo.50949]
 title = "Systro"
 group = "Apathy"
-source = "script"
+source = "ai"
+machine = "a1200"
 
 [demozoo.250921]
 title = "Szarik"

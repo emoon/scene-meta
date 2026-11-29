@@ -1967,8 +1967,9 @@ source = "script"
 [demozoo.32533]
 title = "The Dimension"
 group = "MGDesign"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
+run = "DIMENSION!"
 
 [demozoo.184614]
 title = "The Disk"
@@ -2276,7 +2277,9 @@ source = "script"
 [demozoo.248246]
 title = "The Final Bobs - 225 Bobs"
 group = "Complex"
-source = "script"
+source = "ai"
+machine = "a500_512k"
+boot = "floppy"
 
 [demozoo.164982]
 title = "The Final Cut"
@@ -2829,7 +2832,9 @@ source = "script"
 [demozoo.144420]
 title = "The Juggler"
 group = "Eric Graham"
-source = "script"
+source = "ai"
+events = [{ at = 44.0, key = "return" }]
+run = "juggler"
 
 [demozoo.321842]
 title = "The Jungle 9 Intro"
@@ -5624,12 +5629,14 @@ source = "script"
 [demozoo.264417]
 title = "Timezone BBS Ad"
 group = "Tronix"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.264416]
 title = "Timezone BBS Ad 2"
 group = "Tronix"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.264415]
 title = "Timezone BBS Ad 3"
@@ -5639,7 +5646,8 @@ source = "script"
 [demozoo.264414]
 title = "Timezone BBS Ad 4"
 group = "Tronix"
-source = "script"
+source = "ai"
+machine = "a1200"
 
 [demozoo.200532]
 title = "Timmys Rotating Megamaso Trip"
@@ -6907,7 +6915,8 @@ run = "Trash.bre"
 [demozoo.70661]
 title = "Trash"
 group = "Digital"
-source = "script"
+source = "ai"
+machine = "a500_1mb"
 
 [demozoo.249003]
 title = "Trash Pack 01 Menu"
@@ -7065,7 +7074,8 @@ source = "script"
 [demozoo.243736]
 title = "Triad Copy Party Demo"
 group = "Fairlight"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.263244]
 title = "Triad Is Back"

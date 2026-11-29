@@ -992,8 +992,8 @@ machine = "a1200"
 [demozoo.222095]
 title = "Debut"
 group = "Elanthia"
-source = "script"
-machine = "a500_ks12"
+source = "ai"
+machine = "a1200"
 
 [demozoo.240045]
 title = "Debut"
@@ -2052,7 +2052,8 @@ source = "script"
 [demozoo.216391]
 title = "Demo Disk 1"
 group = "Apology"
-source = "script"
+source = "ai"
+events = [{ at = 20.0, key = "lmb" }]
 
 [demozoo.243812]
 title = "Demo Disk 1"
@@ -4891,7 +4892,8 @@ source = "script"
 [demozoo.255382]
 title = "Dreamscape BBS"
 group = "Ram Jam"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.242325]
 title = "Dreamscape BBStro"

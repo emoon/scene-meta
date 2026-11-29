@@ -822,8 +822,8 @@ source = "script"
 [demozoo.228018]
 title = "New Boards Advertisement"
 group = "Phoenix"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.186598]
 title = "New Bob Demo"
@@ -1649,7 +1649,8 @@ source = "script"
 [demozoo.213473]
 title = "New Intro"
 group = "Secret System Scientist"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.214312]
 title = "New Intro"
@@ -2125,8 +2126,8 @@ source = "script"
 [demozoo.244803]
 title = "New Little Crack Intro"
 group = "Genesis Project"
-source = "script"
-machine = "a500_ks12"
+source = "ai"
+machine = "a1200"
 
 [demozoo.132806]
 title = "New Little Dentro"
@@ -2639,7 +2640,8 @@ source = "script"
 [demozoo.134767]
 title = "New Stuff"
 group = "Antitrax 2010"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.158891]
 title = "New Stuff"
@@ -2951,7 +2953,8 @@ note = "DD&TheGuide-NewStuff returns code 20 on a500_512k and A1200 KS3.1."
 [demozoo.230043]
 title = "New Stuff"
 group = "The New Generation"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.230432]
 title = "New Stuff"

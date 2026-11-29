@@ -1947,8 +1947,8 @@ source = "script"
 [demozoo.5808]
 title = "First Demo"
 group = "Model"
-source = "script"
-machine = "a500_1mb_chip"
+source = "ai"
+machine = "a500_2mb_chip"
 
 [demozoo.22198]
 title = "First Demo"
@@ -2244,7 +2244,10 @@ source = "script"
 [demozoo.229715]
 title = "First Demo"
 group = "Amiga Industries"
-source = "script"
+source = "ai"
+machine = "a500_512k"
+result = "crashes-later"
+note = "The chip-only preset restores the display, but a Guru interrupts the greetings scroller."
 
 [demozoo.229883]
 title = "First Demo"
@@ -2683,7 +2686,8 @@ source = "script"
 [demozoo.210689]
 title = "First Intro"
 group = "Relax"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.211917]
 title = "First Intro"
@@ -2824,7 +2828,8 @@ source = "script"
 [demozoo.223557]
 title = "First Intro"
 group = "Golden Tribute"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.223825]
 title = "First Intro"
@@ -2966,8 +2971,8 @@ source = "script"
 [demozoo.228624]
 title = "First Intro"
 group = "No Comment"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.229236]
 title = "First Intro"
@@ -4168,7 +4173,8 @@ source = "script"
 [demozoo.224577]
 title = "Fly with us Through Stars"
 group = "Pepsi Drinkers Inc"
-source = "script"
+source = "ai"
+events = [{ at = 12.06, key = "esc" }, { at = 12.24, key = "esc" }]
 
 [demozoo.259726]
 title = "Flying Bubbles"
@@ -4821,7 +4827,8 @@ source = "script"
 [demozoo.221555]
 title = "Freddys Intro"
 group = "Crack Band Crew"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.240076]
 title = "Freddys Revenge"
@@ -5628,8 +5635,8 @@ source = "script"
 [demozoo.5783]
 title = "Full Moon"
 group = "Virtual Dreams"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 
 [demozoo.493]
 title = "Full of Enjoyment"
@@ -5901,8 +5908,8 @@ source = "script"
 [demozoo.90583]
 title = "Future"
 group = "Gods"
-source = "script"
-machine = "a500_512k"
+source = "ai"
+machine = "a1200"
 
 [demozoo.179520]
 title = "Future Balls"
@@ -5958,7 +5965,8 @@ source = "script"
 [demozoo.221479]
 title = "Future Intro 9"
 group = "Alpha Flight / Active Cracking Force"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.202823]
 title = "Future of Limits"

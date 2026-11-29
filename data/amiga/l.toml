@@ -1022,7 +1022,8 @@ source = "script"
 [demozoo.226557]
 title = "Leatherneck"
 group = "Free Network / High Speed Crack / Digital Technology Incorporated"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 
 [demozoo.236721]
 title = "Leave-Demo"
