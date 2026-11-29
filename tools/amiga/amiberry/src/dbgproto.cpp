@@ -392,12 +392,12 @@ static void quit_batch(void)
 	set_special(SPCFLAG_BRK | SPCFLAG_MODE_CHANGE);
 }
 
-static FILE *trace_fp_get(void);
+static bool trace_needs_instr(void);
 static void update_instr_gate(void)
 {
 	int prev = dbgproto_instr_gate;
 	dbgproto_instr_gate = dbgproto_active &&
-		(!started || trace_fp_get() || (run_active == RUN_BP && bp_count > 0)
+		(!started || trace_needs_instr() || (run_active == RUN_BP && bp_count > 0)
 		 || (run_active == RUN_WATCH && watch_size > 0));
 	if (currprefs.cachesize && dbgproto_instr_gate != prev)
 		set_special(SPCFLAG_MODE_CHANGE);
@@ -1085,6 +1085,7 @@ static void cmd_watch(int s, const std::string &cmd,
  * `trace PATH` writes one CSV line per frame: what the display, Paula and
  * the CPU did in it, consumed host-side by tools/scenemeta/amiga/enddetect/. */
 static FILE *trace_fp = NULL;
+static bool trace_vsync_only = false;  /* vtrace: skip per-instr/read hooks so JIT stays active */
 static FILE *notes_fp = NULL;   /* PATH.notes: frame,channel,reg,value */
 #define TR_COLS 4
 #define TR_ROWS 8
@@ -1282,9 +1283,10 @@ static void trace_vsync(void)
 		fputc(tr_chen[i] == 0 ? 'S' : tr_same[i] >= 2 ? 'R' : 'P', trace_fp);
 		tr_chen[i] = 0;
 	}
+	const int prev_read_trace = dbgproto_read_trace;
 	dbgproto_read_trace = 0;
 	const uint32_t alert = trace_alert();
-	dbgproto_read_trace = 1;
+	dbgproto_read_trace = prev_read_trace;
 	fprintf(trace_fp, ",%x,%ld,%ld,%ld,%d,%x,%x",
 		alert, tr_new_ram, tr_new_read, tr_new_site,
 		solid ? 1 : 0, (unsigned)cs.bplcon0, (unsigned)cs.cop1lc);
@@ -1297,9 +1299,25 @@ static void trace_vsync(void)
 	tr_apeak = 0;
 }
 
+static void trace_reset_counters(void)
+{
+	tr_awhash = 2166136261u;
+	tr_awrites = tr_aenergy = tr_asamples = tr_new_pc = tr_new_ram = tr_new_read = tr_new_site = tr_logged_read = tr_logged_site = tr_instr = tr_rom_instr = 0;
+	tr_apeak = 0;
+	for (int i = 0; i < 4; i++) {
+		tr_chen[i] = 0;
+		tr_same[i] = 0;
+		tr_prev_pass[i] = 0;
+		tr_pass[i] = 2166136261u;
+		tr_aout[i] = 0;
+	}
+}
+
 static void trace_close(void)
 {
 	dbgproto_read_trace = 0;
+	trace_vsync_only = false;
+	trace_reset_counters();
 	if (trace_fp) {
 		fclose(trace_fp);
 		trace_fp = NULL;
@@ -1314,7 +1332,7 @@ static void trace_close(void)
 	}
 }
 
-static void cmd_trace(int s, const std::string &cmd, const std::string &path)
+static void cmd_trace(int s, const std::string &cmd, const std::string &path, bool vsync_only)
 {
 	trace_close();
 	trace_fp = fopen(path.c_str(), "w");
@@ -1322,15 +1340,22 @@ static void cmd_trace(int s, const std::string &cmd, const std::string &path)
 		emit_error(s, cmd, "cannot open trace file");
 		return;
 	}
-	notes_fp = fopen((path + ".notes").c_str(), "w");
-	if (!cov_bits)
-		cov_bits = (uint8_t *)calloc(COV_BITS / 8, 1);
-	if (!read_bits)
-		read_bits = (uint8_t *)calloc((READ_LOW + READ_Z3_SIZE) / 8, 1);
-	if (!site_bits)
-		site_bits = (uint8_t *)calloc(SITE_BITS / 8, 1);
-	reads_fp = fopen((path + ".reads").c_str(), "w");
-	dbgproto_read_trace = 1;
+	trace_vsync_only = vsync_only;
+	if (vsync_only) {
+		remove((path + ".notes").c_str());
+		remove((path + ".reads").c_str());
+	} else {
+		notes_fp = fopen((path + ".notes").c_str(), "w");
+		if (!cov_bits)
+			cov_bits = (uint8_t *)calloc(COV_BITS / 8, 1);
+		if (!read_bits)
+			read_bits = (uint8_t *)calloc((READ_LOW + READ_Z3_SIZE) / 8, 1);
+		if (!site_bits)
+			site_bits = (uint8_t *)calloc(SITE_BITS / 8, 1);
+		reads_fp = fopen((path + ".reads").c_str(), "w");
+		if (read_bits && site_bits)
+			dbgproto_read_trace = 1;
+	}
 	fprintf(trace_fp, "frame,dmacon,awhash,awrites,aenergy,apeak,asamples,"
 		"newpc,instr,rominstr,lastdma,resets,pc,chan,alert,newram,newread,newsite,"
 		"solid,bplcon0,cop1lc");
@@ -1347,7 +1372,7 @@ static void cmd_state_save(int s, const std::string &cmd, const std::string &pat
 	savestate_state = STATE_SAVE;   /* written at the next hsync */
 	emit(s, cmd, "{\"ok\":true}");
 }
-static FILE *trace_fp_get(void) { return trace_fp; }
+static bool trace_needs_instr(void) { return trace_fp != NULL && !trace_vsync_only; }
 /* ---- end per-frame trace ---------------------------------------------- */
 
 static void dispatch(void)
@@ -1419,7 +1444,9 @@ static void dispatch(void)
 		} else if (t[0] == "input") {
 			cmd_input(s, cmd, t);
 		} else if (t[0] == "trace" && t.size() >= 2) {
-			cmd_trace(s, cmd, cmd.substr(cmd.find(' ') + 1));
+			cmd_trace(s, cmd, cmd.substr(cmd.find(' ') + 1), false);
+		} else if (t[0] == "vtrace" && t.size() >= 2) {
+			cmd_trace(s, cmd, cmd.substr(cmd.find(' ') + 1), true);
 		} else if (t[0] == "state" && t.size() >= 3 && t[1] == "save") {
 			size_t p = cmd.find("save");
 			p = cmd.find_first_not_of(' ', p + 4);
@@ -1469,7 +1496,7 @@ void dbgproto_instr(uaecptr pc)
 		dispatch();
 		return;
 	}
-	if (trace_fp)
+	if (trace_fp && !trace_vsync_only && cov_bits)
 		trace_instr(pc);
 	if (run_active == RUN_BP) {
 		pc_ring[pc_ring_n++ % PC_RING] = pc;
