@@ -134,8 +134,11 @@ LADDER = (
                                                        "cpu_24bit_addressing=false")
             + "z3mem_size=8\n",
             True, "A1200 68020, AGA, KS3.0, 2M chip + 8M fast"),
+    # Paced to ~50 MHz Blizzard 1230-IV (~87k–107k instr/PAL-frame, ~5 MIPS)
+    # rather than uncapped cpu_speed=max (~2.5–3x faster than real 030).
     Machine("a1200_030", "kick30.rom",
-            "cpu_type=68030\ncpu_model=68030\nfpu_model=68882\ncpu_speed=max\n"
+            "cpu_type=68030\ncpu_model=68030\nfpu_model=68882\n"
+            "cpu_speed=real\ncpu_throttle=500.0\n"
             + _FAST_CPU + "z3mem_size=32\n",
             True, "A1200 68030 + 68882, AGA, KS3.0, 2M chip + 32M fast",
             aga_era=True),

@@ -108,6 +108,12 @@ class ConfigTest(unittest.TestCase):
             text = machines.uae_text(m)
             self.assertNotIn("no_unimplemented=true", text, m.name)
 
+    def test_a1200_030_is_paced_to_50mhz(self):
+        text = machines.uae_text(machines.BY_NAME["a1200_030"])
+        self.assertIn("cpu_speed=real\n", text)
+        self.assertIn("cpu_throttle=500.0\n", text)
+        self.assertNotIn("cpu_speed=max\n", text)
+
 
 class StartTest(LadderTest):
     def test_a_known_machine_skips_the_rungs_below_it(self):
