@@ -3494,7 +3494,7 @@ source = "script"
 machine = "a1200_060"
 end = 329.6
 ending = "still"
-area = [319, 200]
+area = [320, 200]
 
 [demozoo.159364]
 title = "Rigmalore Intro"

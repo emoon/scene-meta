@@ -5543,13 +5543,28 @@ static void dbgproto_note_line(void)
 		hstop |= 0x100;
 	}
 	// The first pixel fetched at DDFSTRT comes out this many lores pixels
-	// later: $38 gives $81 in lores, $3c gives $81 in hires.
+	// later: $38 gives $81 in lores, $3c gives $81 in hires. BPLCON1 then
+	// selects the horizontal counter phase (PF1 odd planes, PF2 even planes;
+	// matches drawing.cpp's delayoffset/delaymask calculation).
 	static const int delay[] = { 0x11, 0x09, 0x05 };
-	int x0 = ddfstrt * 2 + delay[bplcon0_res];
+	int pf1 = bplcon1 & 0x0f;
+	int pf2 = (bplcon1 >> 4) & 0x0f;
+	if (aga_mode) {
+		pf1 |= (bplcon1 & 0x0c00) >> 6;
+		pf2 |= (bplcon1 & 0xc000) >> 10;
+	}
+	int delaymask = ((16 << fetchmode) >> GET_RES_DENISE(bplcon0)) - 1;
+	int delayoffset = (16 << fetchmode) - (((ddfstrt - 0x18) & fetchstart_mask) << 1);
+	pf1 = (pf1 + delayoffset) & delaymask;
+	pf2 = (pf2 + delayoffset) & delaymask;
+	int d0 = bplcon0_planes > 1 ? std::min(pf1, pf2) : pf1;
+	int d1 = bplcon0_planes > 1 ? std::max(pf1, pf2) : pf1;
+	int fetch_x0 = ddfstrt * 2 + delay[bplcon0_res];
+	int x0 = fetch_x0 + d0;
 	int x1 = hstop;
 	if (ddfstop >= ddfstrt) {
 		int units = (ddfstop - ddfstrt + fetchunit - 1) / fetchunit + 1;
-		x1 = x0 + units * fetchunit * 2;
+		x1 = fetch_x0 + units * fetchunit * 2 + d1;
 	}
 	x0 = std::max(x0, hstrt);
 	x1 = std::min(x1, hstop);

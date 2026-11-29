@@ -7200,7 +7200,7 @@ source = "script"
 machine = "a1200"
 end = 333.8
 ending = "exit"
-area = [318, 220]
+area = [310, 220]
 
 [demozoo.46968]
 title = "November Light"
