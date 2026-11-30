@@ -17,6 +17,7 @@ title = "Y'on"
 group = "Anadune / Floppy"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 384.5
 ending = "still"
 area = [656, 512]
@@ -47,6 +48,7 @@ title = "Yawp Cola"
 group = "3 Little Elks"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 area = [1280, 518]
 
 [demozoo.351838]
@@ -98,6 +100,7 @@ title = "Yes!"
 group = "Haujobb / Loveboat"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 end = 129.5
 ending = "exit"
 area = [336, 198]
@@ -429,6 +432,7 @@ title = "Yom Kippur"
 group = "Resurrected"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 area = [352, 284]
 
 [demozoo.22681]
@@ -436,6 +440,7 @@ title = "Yoman 3"
 group = "Donut Fetish"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.38145]
@@ -443,6 +448,7 @@ title = "Yoo!"
 group = "Moons"
 source = "script"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 run = "mns-yoo!.exe_uncru"
 area = [640, 256]
 
@@ -466,6 +472,7 @@ title = "You Are Completely Anonymous"
 group = "Monkeyman / Xeron"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 386.3
 ending = "loop"
 area = [640, 256]
@@ -553,6 +560,7 @@ title = "Your Amiga Can Do This"
 group = "Union"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 664.0
 ending = "loop"
 area = [676, 267]

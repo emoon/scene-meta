@@ -155,6 +155,7 @@ title = "uloste"
 group = "Rave Network Overscan / Fit"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 end = 177.9
 ending = "exit"
 area = [320, 254]
@@ -164,6 +165,7 @@ title = "Ulsteri"
 group = "dA JoRMaS"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 280.8
 ending = "exit"
 area = [536, 480]
@@ -179,6 +181,7 @@ title = "Ultimate 1000"
 group = "Project R3D"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 
 [demozoo.209062]
 title = "Ultimate Dream"
@@ -388,6 +391,7 @@ title = "Unanimiter"
 group = "Floppy"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 end = 101.4
 ending = "still"
 area = [320, 200]
@@ -397,6 +401,7 @@ title = "Unauthorized Lands"
 group = "Nah Kolor"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 199.2
 ending = "still"
 area = [640, 512]
@@ -440,6 +445,7 @@ title = "Under Pressure"
 group = "Darkage"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 194.4
 ending = "exit"
 area = [320, 223]
@@ -471,6 +477,7 @@ title = "Underground"
 group = "Venture"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 end = 135.0
 ending = "loop"
 area = [320, 256]
@@ -487,6 +494,7 @@ title = "Underground"
 group = "Floppy / Crazy Drivers"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 area = [704, 286]
 
 [demozoo.212096]
@@ -656,6 +664,7 @@ title = "United"
 group = "Kangooroo"
 source = "script"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.225454]
@@ -909,6 +918,7 @@ title = "Untitled"
 group = "Floppy"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 run = "FLP-Untitled.exe"
 area = [640, 256]
 
@@ -942,6 +952,7 @@ title = "Up n'x"
 group = "Appendix"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "UPN'X.exe"
 end = 169.4
 ending = "exit"
@@ -1068,6 +1079,7 @@ title = "Urine"
 group = "3 Amigos"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [688, 160]
 
 [demozoo.229113]
@@ -1098,6 +1110,7 @@ title = "Useless"
 group = "Appendix"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 end = 99.3
 ending = "still"
 area = [320, 200]
@@ -1310,6 +1323,7 @@ title = "Utopia"
 group = "Madwizards"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [640, 512]
 
 [demozoo.195761]
@@ -1339,6 +1353,7 @@ title = "Uusi"
 group = "Cromatics"
 source = "script"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.195568]

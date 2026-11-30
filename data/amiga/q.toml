@@ -12,6 +12,7 @@ title = "Q(R)COV"
 group = "Pas Maters / Industry"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.4221]
@@ -40,6 +41,7 @@ title = "Qapmoc"
 group = "Black Monks"
 source = "script"
 machine = "a1200"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.136341]
@@ -66,6 +68,7 @@ title = "Quacker"
 group = "po-RNO"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 193.4
 ending = "exit"
 area = [320, 200]
@@ -106,6 +109,7 @@ title = "Quagmire"
 group = "Venus Art"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "Quagmire.notcrunched"
 end = 189.5
 ending = "exit"
@@ -116,6 +120,7 @@ title = "Quagmire II Remix"
 group = "Pic Saint Loup / Venus Art"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.20713]
@@ -154,6 +159,7 @@ title = "Quantum"
 group = "Scoopex / Bomb"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 90.7
 ending = "exit"
 area = [320, 259]
@@ -163,6 +169,7 @@ title = "Quark"
 group = "Anadune"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 141.0
 ending = "exit"
 area = [656, 256]
@@ -190,6 +197,7 @@ title = "Quattro Stage One"
 group = "Nature"
 source = "script"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 end = 213.5
 ending = "still"
 area = [320, 200]
@@ -205,6 +213,7 @@ title = "quberty"
 group = "mayHem"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [312, 240]
 
 [demozoo.28465]
@@ -243,6 +252,7 @@ title = "Quest"
 group = "Iris"
 source = "script"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 end = 519.6
 ending = "exit"
 area = [640, 512]
@@ -353,6 +363,7 @@ title = "Quicktro"
 group = "Capsule"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [320, 199]
 
 [demozoo.236571]
@@ -360,6 +371,7 @@ title = "Quicktro Final"
 group = "Capsule"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [320, 199]
 
 [demozoo.253694]
@@ -375,6 +387,7 @@ title = "Quicktro Preview"
 group = "Capsule"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 area = [320, 199]
 
 [demozoo.39730]
@@ -382,6 +395,7 @@ title = "Quiet"
 group = "Darkage"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 132.2
 ending = "exit"
 area = [320, 256]
@@ -458,6 +472,7 @@ title = "Quotation Marks"
 group = "Dekadence"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 end = 175.7
 ending = "exit"
 area = [320, 180]
@@ -475,5 +490,6 @@ title = "QuU"
 group = "Extend"
 source = "script"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "QuU.exe"
 area = [640, 542]
