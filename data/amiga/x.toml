@@ -432,6 +432,7 @@ area = [320, 210]
 title = "X-Mas Orgy"
 group = "Master Crew"
 source = "script"
+runs_best_on = "a1200_060"
 area = [768, 256]
 
 [demozoo.2664]
@@ -550,6 +551,7 @@ area = [640, 256]
 title = "Xanadu-Box BBS"
 group = "Analog"
 source = "script"
+runs_best_on = "a1200_060"
 area = [730, 259]
 
 [demozoo.329781]
@@ -817,6 +819,7 @@ area = [704, 552]
 title = "XTC Rave"
 group = "Spacecake"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.96294]

@@ -406,6 +406,7 @@ area = [347, 269]
 title = "Lame Stuff"
 group = "Taurus"
 source = "script"
+runs_best_on = "a1200_060"
 area = [336, 200]
 
 [demozoo.258130]
@@ -485,6 +486,7 @@ area = [320, 258]
 title = "Lamer Creation"
 group = "UNIBITS"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.218274]
@@ -693,6 +695,7 @@ area = [320, 264]
 title = "Last Demo"
 group = "Azure"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.201850]
@@ -1171,6 +1174,7 @@ area = [320, 256]
 title = "Latest Production"
 group = "H2o"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.26525]
@@ -1185,6 +1189,7 @@ area = [352, 253]
 title = "Latest Stuff"
 group = "Bitflasher / Blackflash"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 284]
 
 [demozoo.278409]
@@ -1695,6 +1700,7 @@ area = [352, 272]
 title = "Lemphobia"
 group = "Disknet"
 source = "script"
+runs_best_on = "a1200_060"
 end = 449.7
 ending = "loop"
 area = [640, 256]
@@ -2883,6 +2889,7 @@ area = [360, 263]
 title = "Little Intro"
 group = "Seefeel"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 199]
 
 [demozoo.208698]
@@ -2921,6 +2928,7 @@ area = [368, 280]
 title = "Little Intro"
 group = "Soldiers And Flowers"
 source = "script"
+runs_best_on = "a1200_060"
 end = 112.3
 ending = "exit"
 area = [640, 256]
@@ -2982,6 +2990,7 @@ area = [640, 260]
 title = "Little Intro"
 group = "Thrashin'"
 source = "script"
+runs_best_on = "a1200_060"
 end = 239.9
 ending = "loop"
 area = [640, 260]
@@ -3058,6 +3067,7 @@ area = [320, 210]
 title = "Little Intro"
 group = "Flashing Bytes"
 source = "script"
+runs_best_on = "a1200_060"
 area = [319, 256]
 
 [demozoo.271558]
@@ -3489,6 +3499,7 @@ area = [320, 272]
 title = "Loading..."
 group = "NPLI"
 source = "script"
+runs_best_on = "a1200_060"
 end = 122.3
 ending = "exit"
 area = [320, 256]
@@ -3753,6 +3764,7 @@ area = [351, 268]
 title = "LooP Demo"
 group = "Triumph"
 source = "script"
+runs_best_on = "a1200_060"
 area = [216, 192]
 
 [demozoo.263291]
@@ -3845,6 +3857,7 @@ area = [308, 263]
 title = "Los Caballos Feos"
 group = "MuMu21"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 512]
 
 [demozoo.190851]
@@ -3926,6 +3939,7 @@ area = [352, 272]
 title = "Lost in Otaniemi"
 group = "Up Rough Soundsystem / Spaceballs"
 source = "script"
+runs_best_on = "a1200_060"
 end = 82.5
 ending = "still"
 area = [320, 186]
@@ -3988,6 +4002,7 @@ area = [640, 266]
 title = "Lot-Lot Intro"
 group = "Crusaders"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 270]
 
 [demozoo.227277]
@@ -4211,6 +4226,7 @@ area = [287, 264]
 title = "Low Budget Intro"
 group = "Abnormal"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 250]
 
 [demozoo.272076]
@@ -4465,6 +4481,7 @@ title = "Lutkaintro 2"
 group = "Kinky"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 468.7
 ending = "still"
 area = [640, 520]

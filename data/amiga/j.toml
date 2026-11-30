@@ -588,6 +588,7 @@ area = [320, 256]
 title = "JobJay day"
 group = "Steffest"
 source = "script"
+runs_best_on = "a1200_060"
 end = 181.0
 ending = "exit"
 area = [320, 256]
@@ -660,6 +661,7 @@ area = [704, 285]
 title = "Join Us"
 group = "Act"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.222846]
@@ -844,6 +846,7 @@ area = [640, 256]
 title = "Joinus"
 group = "Dazzle"
 source = "script"
+runs_best_on = "a1200_060"
 end = 409.6
 ending = "loop"
 area = [704, 256]
@@ -942,6 +945,7 @@ area = [640, 259]
 title = "Jong, Snel & Wild 10 Support Intro"
 group = "Da Bagger Production Posse"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 284]
 
 [demozoo.239436]
@@ -1479,6 +1483,7 @@ title = "Jumping"
 group = "Chrilles Cracking Crew"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 242.4
 ending = "exit"
 area = [640, 256]
@@ -1693,6 +1698,7 @@ area = [704, 256]
 title = "Just a intro"
 group = "Eternal"
 source = "script"
+runs_best_on = "a1200_060"
 end = 232.5
 ending = "loop"
 area = [640, 256]

@@ -337,6 +337,7 @@ area = [352, 252]
 title = "Quick-N-Easy"
 group = "Cycron"
 source = "script"
+runs_best_on = "a1200_060"
 end = 501.2
 ending = "loop"
 area = [320, 254]

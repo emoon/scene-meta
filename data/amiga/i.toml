@@ -64,6 +64,7 @@ area = [640, 256]
 title = "I Have A Dog!"
 group = "Enemy"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 30.0, key = "lmb" }]
 end = 255.1
 ending = "loop"
@@ -373,6 +374,7 @@ area = [336, 208]
 title = "Ich Ficke Meine Mutti"
 group = "Anti Hardcore Crew"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 272]
 
 [demozoo.245124]
@@ -960,6 +962,7 @@ area = [640, 278]
 title = "Important News From Immortal"
 group = "Immortal"
 source = "script"
+runs_best_on = "a1200_060"
 area = [704, 242]
 
 [demozoo.119663]
@@ -1191,6 +1194,7 @@ area = [320, 277]
 title = "In Full Affect"
 group = "Wildfire"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 512]
 
 [demozoo.68792]
@@ -1240,6 +1244,7 @@ area = [320, 256]
 title = "In My Pond"
 group = "AceMan"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.225018]
@@ -1452,6 +1457,7 @@ area = [384, 263]
 title = "Independence Intro"
 group = "Nikki Corruptions"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.38146]
@@ -1870,6 +1876,7 @@ area = [640, 256]
 title = "Infotro"
 group = "Legend"
 source = "script"
+runs_best_on = "a1200_060"
 area = [656, 261]
 
 [demozoo.265607]
@@ -2113,6 +2120,7 @@ area = [640, 255]
 title = "Inside 68.0kHz"
 group = "Greippi"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 276]
 
 [demozoo.172885]
@@ -2215,6 +2223,7 @@ area = [320, 256]
 title = "Inspiration"
 group = "The Wave"
 source = "script"
+runs_best_on = "a1200_060"
 end = 300.2
 ending = "exit"
 area = [320, 259]
@@ -2320,6 +2329,7 @@ area = [640, 268]
 title = "Inte Utan Min Farfars Gröna Slips"
 group = "Septic"
 source = "script"
+runs_best_on = "a1200_060"
 area = [368, 256]
 
 [demozoo.230733]
@@ -2348,6 +2358,7 @@ area = [688, 264]
 title = "Intel Outside"
 group = "Intruders"
 source = "script"
+runs_best_on = "a1200_060"
 end = 633.6
 ending = "loop"
 area = [320, 259]
@@ -2749,6 +2760,7 @@ area = [352, 255]
 title = "Intoxication"
 group = "Abyss"
 source = "script"
+runs_best_on = "a1200_060"
 end = 435.4
 ending = "loop"
 area = [320, 280]
@@ -3046,6 +3058,7 @@ area = [320, 256]
 title = "Intro"
 group = "Crazy Crowd"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.223959]
@@ -3512,6 +3525,7 @@ area = [320, 200]
 title = "Intro"
 group = "Seven Up Import Division"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.329357]
@@ -3577,6 +3591,7 @@ area = [642, 256]
 title = "Intro"
 group = "Extacy"
 source = "script"
+runs_best_on = "a1200_060"
 end = 204.3
 ending = "loop"
 area = [320, 256]
@@ -3591,6 +3606,7 @@ area = [336, 170]
 title = "Intro"
 group = "System X"
 source = "script"
+runs_best_on = "a1200_060"
 area = [272, 256]
 
 [demozoo.385701]
@@ -3658,6 +3674,7 @@ area = [672, 256]
 title = "Intro 1"
 group = "Upfront"
 source = "script"
+runs_best_on = "a1200_060"
 end = 388.1
 ending = "loop"
 area = [640, 256]
@@ -3873,6 +3890,7 @@ area = [320, 255]
 title = "Intro Do Jaja"
 group = "Brdzej"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 255]
 
 [demozoo.252964]
@@ -4145,6 +4163,7 @@ area = [352, 258]
 title = "Intro To Trinity"
 group = "Monk"
 source = "script"
+runs_best_on = "a1200_060"
 end = 783.3
 ending = "loop"
 area = [736, 288]
@@ -4208,6 +4227,7 @@ area = [315, 256]
 title = "Intro64kB"
 group = "Dreamolers CAPS"
 source = "script"
+runs_best_on = "a1200_060"
 end = 355.2
 ending = "loop"
 area = [320, 256]
@@ -4995,6 +5015,7 @@ area = [640, 256]
 title = "It's Tricky"
 group = "Surprise! Productions"
 source = "script"
+runs_best_on = "a1200_060"
 end = 706.0
 ending = "loop"
 area = [320, 256]

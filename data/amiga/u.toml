@@ -74,6 +74,7 @@ area = [640, 256]
 title = "Uge Pappi the Age Pup"
 group = "dA JoRMaS"
 source = "script"
+runs_best_on = "a1200_060"
 end = 152.1
 ending = "exit"
 area = [352, 272]
@@ -116,6 +117,7 @@ area = [320, 256]
 title = "UK Charts 2"
 group = "Voodoo Design"
 source = "script"
+runs_best_on = "a1200_060"
 area = [656, 256]
 
 [demozoo.265109]
@@ -275,6 +277,7 @@ title = "Ultimate Stress"
 group = "Bomb Squad"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [326, 259]
 
 [demozoo.229902]
@@ -648,6 +651,7 @@ area = [352, 284]
 title = "Unique Intro"
 group = "Opus Mag"
 source = "script"
+runs_best_on = "a1200_060"
 end = 92.6
 ending = "exit"
 area = [320, 256]
@@ -700,6 +704,7 @@ area = [352, 150]
 title = "Universal Pictures Part 2 - Licence To Fill"
 group = "Unique"
 source = "script"
+runs_best_on = "a1200_060"
 end = 429.2
 ending = "loop"
 area = [352, 185]
@@ -903,6 +908,7 @@ area = [672, 272]
 title = "Unstable Traktor"
 group = "AceMan"
 source = "script"
+runs_best_on = "a1200_060"
 run = "AceMan - Unstable Traktor (68000).exe"
 area = [640, 256]
 
@@ -1170,6 +1176,7 @@ area = [704, 275]
 title = "Utah Saints Fan Club Intro"
 group = "Absolute!"
 source = "script"
+runs_best_on = "a1200_060"
 end = 45.0
 ending = "loop"
 area = [320, 256]

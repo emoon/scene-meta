@@ -771,6 +771,7 @@ area = [368, 283]
 title = "Elastik Pitch #63"
 group = "dA JoRMaS"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 270]
 
 [demozoo.190880]
@@ -971,6 +972,7 @@ area = [320, 256]
 title = "Electronic Trip"
 group = "Nova"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 280]
 
 [demozoo.361872]
@@ -1891,6 +1893,7 @@ area = [320, 231]
 title = "Equalizer v2"
 group = "Freedom Force"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 252]
 
 [demozoo.240705]
@@ -2558,6 +2561,7 @@ area = [318, 250]
 title = "Everybody Dance"
 group = "Scoopex"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.31856]
@@ -3257,6 +3261,7 @@ area = [320, 268]
 title = "Explicit - First Demo"
 group = "Innovation"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.139514]

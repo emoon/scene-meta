@@ -205,6 +205,7 @@ title = "Ocean Floor"
 group = "Ghetto Crew"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [320, 231]
 
 [demozoo.270570]
@@ -945,12 +946,14 @@ area = [320, 256]
 title = "On a Wing and a Prayer Preview"
 group = "Spectre"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.214338]
 title = "On Da Movement"
 group = "Magicians"
 source = "script"
+runs_best_on = "a1200_060"
 end = 390.5
 ending = "loop"
 area = [640, 256]
@@ -1536,6 +1539,7 @@ area = [768, 265]
 title = "Optical Illusions"
 group = "Septic"
 source = "script"
+runs_best_on = "a1200_060"
 area = [736, 256]
 
 [demozoo.247088]
@@ -1961,6 +1965,7 @@ area = [640, 256]
 title = "Our First Demo"
 group = "Bloodsuckers"
 source = "script"
+runs_best_on = "a1200_060"
 end = 48.2
 ending = "loop"
 area = [320, 260]
@@ -2036,6 +2041,7 @@ area = [352, 272]
 title = "Our Monochrome Sandcastle"
 group = "Hackers"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.323]
@@ -2222,6 +2228,7 @@ area = [640, 256]
 title = "Outdated"
 group = "Trance Inc."
 source = "script"
+runs_best_on = "a1200_060"
 end = 201.1
 ending = "loop"
 area = [704, 536]
@@ -2276,6 +2283,7 @@ area = [352, 280]
 title = "Outland"
 group = "Suspect"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.244576]
@@ -2373,6 +2381,7 @@ area = [640, 256]
 title = "Over Dimension"
 group = "Aero"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 246]
 
 [demozoo.224367]

@@ -108,6 +108,7 @@ area = [704, 260]
 title = "Zappa Zoo / DPaint Unpack"
 group = "Axenon"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.310421]
@@ -188,6 +189,7 @@ area = [350, 206]
 title = "Zaïebanï"
 group = "Zaïebanï"
 source = "script"
+runs_best_on = "a1200_060"
 area = [384, 259]
 
 [demozoo.191793]
@@ -492,6 +494,7 @@ area = [640, 266]
 title = "Zine 7 Headlines"
 group = "Brainstorm"
 source = "script"
+runs_best_on = "a1200_060"
 end = 366.1
 ending = "loop"
 area = [320, 256]
@@ -500,6 +503,7 @@ area = [320, 256]
 title = "Zine 7 Intro"
 group = "Brainstorm"
 source = "script"
+runs_best_on = "a1200_060"
 end = 412.4
 ending = "loop"
 area = [320, 256]
@@ -508,6 +512,7 @@ area = [320, 256]
 title = "Zine 8 Headlines"
 group = "Brainstorm"
 source = "script"
+runs_best_on = "a1200_060"
 end = 333.5
 ending = "loop"
 area = [320, 256]
@@ -816,6 +821,7 @@ area = [320, 256]
 title = "ZuttZutt"
 group = "Software of Sweden"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.305378]

@@ -585,6 +585,7 @@ area = [640, 256]
 title = "Hanse"
 group = "Keso"
 source = "script"
+runs_best_on = "a1200_060"
 end = 389.8
 ending = "exit"
 area = [640, 256]
@@ -654,6 +655,7 @@ area = [343, 276]
 title = "Happy Birthday GNO"
 group = "Sardonyx"
 source = "script"
+runs_best_on = "a1200_060"
 end = 79.3
 ending = "loop"
 area = [352, 284]
@@ -754,6 +756,7 @@ area = [320, 256]
 title = "Happy Carva #74"
 group = "dA JoRMaS"
 source = "script"
+runs_best_on = "a1200_060"
 end = 403.3
 ending = "exit"
 area = [336, 256]
@@ -842,6 +845,7 @@ area = [352, 288]
 title = "Happy New Year"
 group = "Spasm"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.263881]
@@ -1070,6 +1074,7 @@ title = "Hard Fired"
 group = "Spedes"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 392.6
 ending = "loop"
 area = [320, 268]
@@ -1279,6 +1284,7 @@ title = "Hardweird"
 group = "Equinox"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 278.8
 ending = "exit"
 area = [704, 284]
@@ -1513,6 +1519,7 @@ area = [640, 256]
 title = "Hawk Demo"
 group = "Hawk"
 source = "script"
+runs_best_on = "a1200_060"
 end = 668.3
 ending = "loop"
 area = [624, 257]
@@ -1661,6 +1668,7 @@ area = [320, 200]
 title = "HC Andersens Raveclub 15"
 group = "dA JoRMaS"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.239579]
@@ -1878,6 +1886,7 @@ area = [704, 287]
 title = "Headline Informer"
 group = "Stone Arts"
 source = "script"
+runs_best_on = "a1200_060"
 end = 422.4
 ending = "loop"
 area = [656, 288]
@@ -1895,6 +1904,7 @@ area = [320, 151]
 title = "Heart Burn"
 group = "Aeroholics"
 source = "script"
+runs_best_on = "a1200_060"
 end = 839.9
 ending = "loop"
 area = [704, 256]
@@ -1976,6 +1986,7 @@ area = [704, 257]
 title = "Heavy Ball"
 group = "Brainstorm"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 30.0, key = "lmb" }]
 end = 365.8
 ending = "loop"
@@ -2112,6 +2123,7 @@ area = [320, 256]
 title = "Hello"
 group = "The Commodore Guys"
 source = "script"
+runs_best_on = "a1200_060"
 area = [368, 282]
 
 [demozoo.150131]
@@ -2142,6 +2154,7 @@ area = [640, 256]
 title = "Hello Demo Scene"
 group = "Outsiders"
 source = "script"
+runs_best_on = "a1200_060"
 end = 110.3
 ending = "still"
 area = [320, 256]
@@ -2319,6 +2332,7 @@ area = [332, 288]
 title = "Hemskglass"
 group = "X-Zone / Candle"
 source = "script"
+runs_best_on = "a1200_060"
 end = 77.9
 ending = "exit"
 area = [352, 260]
@@ -3021,6 +3035,7 @@ area = [656, 199]
 title = "Hiki Carpalo 47"
 group = "dA JoRMaS"
 source = "script"
+runs_best_on = "a1200_060"
 area = [656, 256]
 
 [demozoo.190857]
@@ -3377,6 +3392,7 @@ area = [704, 256]
 title = "hOffmann"
 group = "OCS-Farts"
 source = "script"
+runs_best_on = "a1200_060"
 end = 656.4
 ending = "loop"
 area = [320, 256]
@@ -3419,12 +3435,14 @@ note = "the sweep only reached disk 1 of 3"
 title = "Hokus Pokus Trailer"
 group = "Facet's Pussy / Mellow"
 source = "script"
+runs_best_on = "a1200_060"
 area = [672, 287]
 
 [demozoo.223090]
 title = "Hola De Nuevo"
 group = "Destroyers"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 211]
 
 [demozoo.259096]
@@ -5162,6 +5180,7 @@ area = [640, 532]
 title = "Hysteria"
 group = "Exodus"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 536]
 
 [demozoo.221964]

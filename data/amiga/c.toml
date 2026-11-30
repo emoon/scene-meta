@@ -671,6 +671,7 @@ area = [624, 396]
 title = "Cashana"
 group = "Clan"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.4323]
@@ -750,6 +751,7 @@ area = [320, 256]
 title = "Cat"
 group = "The Silents / Crionics"
 source = "script"
+runs_best_on = "a1200_060"
 area = [344, 256]
 
 [demozoo.170898]
@@ -2529,6 +2531,7 @@ area = [320, 196]
 title = "Climax!!"
 group = "Unreal"
 source = "script"
+runs_best_on = "a1200_060"
 end = 89.1
 ending = "exit"
 area = [320, 256]
@@ -2801,6 +2804,7 @@ area = [352, 256]
 title = "Coder Wanted Desperately"
 group = "Enigma"
 source = "script"
+runs_best_on = "a1200_060"
 end = 392.5
 ending = "loop"
 area = [320, 266]
@@ -2989,6 +2993,7 @@ area = [704, 276]
 title = "Coke Demo"
 group = "The Warfalcons"
 source = "script"
+runs_best_on = "a1200_060"
 end = 387.6
 ending = "loop"
 area = [352, 281]
@@ -3445,6 +3450,7 @@ area = [320, 254]
 title = "Comeback?"
 group = "Network"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 232]
 
 [demozoo.251959]
@@ -3931,6 +3937,7 @@ area = [320, 264]
 title = "Comvision 1995 Invitation"
 group = "Scanner / Staffan"
 source = "script"
+runs_best_on = "a1200_060"
 area = [656, 256]
 
 [demozoo.262558]
@@ -4123,6 +4130,7 @@ area = [320, 275]
 title = "Connection Megademo"
 group = "Technobrains"
 source = "script"
+runs_best_on = "a1200_060"
 disks = ["TCB-Connection1.DMS", "TCB-Connection2.DMS"]
 area = [320, 200]
 note = "the sweep only reached disk 1 of 2"
@@ -4191,6 +4199,7 @@ area = [640, 256]
 title = "Contact"
 group = "Brainwave"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 255]
 
 [demozoo.187685]
@@ -4571,6 +4580,7 @@ area = [704, 576]
 title = "Contemplation"
 group = "Iris"
 source = "script"
+runs_best_on = "a1200_060"
 end = 777.0
 ending = "loop"
 area = [320, 256]
@@ -4645,6 +4655,7 @@ area = [480, 262]
 title = "Contribution"
 group = "Don Martini / Mr. Wacko"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 270]
 
 [demozoo.232387]
@@ -5709,6 +5720,7 @@ area = [352, 260]
 title = "Coppers Return"
 group = "Goonies 2041"
 source = "script"
+runs_best_on = "a1200_060"
 end = 575.9
 ending = "loop"
 area = [320, 256]
@@ -6081,6 +6093,7 @@ area = [320, 256]
 title = "Cosmic Warez 1"
 group = "Doxos Industrie"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 226]
 
 [demozoo.238655]
@@ -6138,6 +6151,7 @@ area = [320, 256]
 title = "Cough It Up"
 group = "Majic 12"
 source = "script"
+runs_best_on = "a1200_060"
 area = [327, 232]
 
 [demozoo.182743]
@@ -6468,6 +6482,7 @@ machine = "a1200"
 title = "Cracktro - Funtro - BBSTro - Uno"
 group = "Alpha Flight"
 source = "script"
+runs_best_on = "a1200_060"
 end = 134.9
 ending = "loop"
 area = [336, 258]
@@ -6570,6 +6585,7 @@ area = [640, 256]
 title = "CrapCrunch 2020"
 group = "CrapTeam"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.267234]
@@ -6577,6 +6593,7 @@ title = "Crapium"
 group = "CrapTeam"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 245.7
 ending = "loop"
 area = [320, 256]
@@ -6622,6 +6639,7 @@ area = [359, 235]
 title = "Craps Academy"
 group = "Hellraisers"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 211]
 
 [demozoo.7168]
@@ -7237,6 +7255,7 @@ title = "Cruel Summer 2013"
 group = "Axel Retro-Software"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 373.2
 ending = "exit"
 area = [736, 568]
@@ -7409,6 +7428,7 @@ area = [640, 256]
 title = "Cryptopack 12 Intro"
 group = "Cryptoburners"
 source = "script"
+runs_best_on = "a1200_060"
 end = 281.8
 ending = "loop"
 area = [320, 269]
@@ -7549,6 +7569,7 @@ area = [320, 200]
 title = "Cube-o-Matic"
 group = "Spreadpoint"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 30.0, key = "lamiga_v" }]
 end = 803.6
 ending = "loop"
@@ -7770,6 +7791,7 @@ area = [448, 400]
 title = "Cyberdick"
 group = "iNSANE"
 source = "script"
+runs_best_on = "a1200_060"
 end = 276.6
 ending = "loop"
 area = [352, 576]
@@ -8030,6 +8052,7 @@ area = [320, 256]
 title = "Cypress Pack Preview"
 group = "The Dark Demon / Principes"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.325761]

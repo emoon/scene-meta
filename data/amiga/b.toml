@@ -395,6 +395,7 @@ area = [640, 512]
 title = "Back Pack 01 - menu"
 group = "Alchemy"
 source = "script"
+runs_best_on = "a1200_060"
 end = 71.8
 ending = "loop"
 area = [320, 256]
@@ -999,6 +1000,7 @@ result = "unknown"
 title = "Banana Jones"
 group = "Void"
 source = "script"
+runs_best_on = "a1200_060"
 end = 247.1
 ending = "loop"
 area = [352, 278]
@@ -1196,6 +1198,7 @@ area = [640, 256]
 title = "Bash 2 Dentro"
 group = "23 Celsius Crew"
 source = "script"
+runs_best_on = "a1200_060"
 area = [688, 280]
 
 [demozoo.214160]
@@ -1219,6 +1222,7 @@ title = "Basic Instinct BBS"
 group = "Suspiria / Scoopex"
 source = "script"
 machine = "a500_ks12_512k"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.195697]
@@ -1438,6 +1442,7 @@ area = [640, 256]
 title = "Battle Valley"
 group = "G-Force"
 source = "script"
+runs_best_on = "a1200_060"
 end = 87.0
 ending = "loop"
 area = [320, 244]
@@ -1524,6 +1529,7 @@ area = [320, 271]
 title = "BBS Advert"
 group = "F Team"
 source = "script"
+runs_best_on = "a1200_060"
 end = 187.2
 ending = "loop"
 area = [656, 261]
@@ -2209,6 +2215,7 @@ area = [640, 278]
 title = "Beachtro"
 group = "Devils / Dreamdealers / End of Century 1999"
 source = "script"
+runs_best_on = "a1200_060"
 end = 326.8
 ending = "loop"
 area = [352, 273]
@@ -2450,6 +2457,7 @@ area = [320, 256]
 title = "Beer"
 group = "Beermacht"
 source = "script"
+runs_best_on = "a1200_060"
 area = [368, 256]
 
 [demozoo.166900]
@@ -2545,6 +2553,7 @@ area = [640, 568]
 title = "Behind The Window"
 group = "Suspect / Adrenaline"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 274]
 
 [demozoo.222135]
@@ -2947,6 +2956,7 @@ area = [640, 259]
 title = "Beyond Imagination"
 group = "Miranda"
 source = "script"
+runs_best_on = "a1200_060"
 end = 352.9
 ending = "loop"
 area = [352, 284]
@@ -3664,6 +3674,7 @@ area = [320, 256]
 title = "Bishob by Weyland Corp"
 group = "CrapTeam"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 263]
 
 [demozoo.243954]
@@ -3808,6 +3819,7 @@ area = [320, 200]
 title = "BITS Intro 501 - Under Water"
 group = "BITS"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 288]
 
 [demozoo.86599]
@@ -4908,6 +4920,7 @@ area = [352, 260]
 title = "Blue Fish Cebit Music"
 group = "Aquarium"
 source = "script"
+runs_best_on = "a1200_060"
 area = [624, 512]
 
 [demozoo.96597]
@@ -5786,6 +5799,7 @@ area = [320, 256]
 title = "Bombuzal"
 group = "Australian Crackers United"
 source = "script"
+runs_best_on = "a1200_060"
 end = 207.1
 ending = "loop"
 area = [640, 256]
@@ -6005,6 +6019,7 @@ area = [768, 268]
 title = "Boogietown"
 group = "Rave Network Overscan / Ghostown"
 source = "script"
+runs_best_on = "a1200_060"
 run = "boogietown.exe"
 area = [320, 200]
 
@@ -6062,6 +6077,7 @@ title = "Boom Boom"
 group = "Flying Cows Inc."
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [736, 576]
 
 [demozoo.212375]
@@ -6132,12 +6148,14 @@ area = [320, 200]
 title = "Boot block intro"
 group = "Threat"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 112]
 
 [demozoo.232655]
 title = "Boot block intro"
 group = "Threat"
 source = "script"
+runs_best_on = "a1200_060"
 end = 16.4
 ending = "loop"
 area = [384, 284]
@@ -6291,6 +6309,7 @@ area = [80, 157]
 title = "Boot Intro"
 group = "Alpha Flight"
 source = "script"
+runs_best_on = "a1200_060"
 end = 59.8
 ending = "loop"
 area = [320, 256]
@@ -6747,6 +6766,7 @@ area = [320, 200]
 title = "Born"
 group = "Ghostriders"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.213963]
@@ -6767,6 +6787,7 @@ area = [730, 268]
 title = "Born"
 group = "Tornado"
 source = "script"
+runs_best_on = "a1200_060"
 area = [368, 256]
 
 [demozoo.216824]
@@ -7073,6 +7094,7 @@ area = [320, 256]
 title = "Borntro"
 group = "Outlaws"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 199]
 
 [demozoo.209729]
@@ -7153,6 +7175,7 @@ area = [320, 256]
 title = "Borntro"
 group = "Elysion"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 258]
 
 [demozoo.246655]
@@ -7204,12 +7227,14 @@ area = [640, 256]
 title = "BornTro 2025"
 group = "Data Crime"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 206]
 
 [demozoo.252236]
 title = "Borås Mini Conference"
 group = "Noxious"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 287]
 
 [demozoo.257839]
@@ -7413,6 +7438,7 @@ area = [350, 256]
 title = "Boxer"
 group = "Soc. Brigade"
 source = "script"
+runs_best_on = "a1200_060"
 area = [892, 550]
 
 [demozoo.195993]
@@ -8188,6 +8214,7 @@ assign = { RR = "Demo:" }
 title = "BS Cracktro"
 group = "EviL"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.235332]
@@ -8497,6 +8524,7 @@ area = [640, 256]
 title = "bunch of craving kids"
 group = "Bunch of Craving Kids"
 source = "script"
+runs_best_on = "a1200_060"
 end = 607.1
 ending = "exit"
 area = [352, 268]

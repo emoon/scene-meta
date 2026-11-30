@@ -468,6 +468,7 @@ title = "Salvation Mind"
 group = "Moment 22"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 151.9
 ending = "loop"
 area = [320, 256]
@@ -754,6 +755,7 @@ area = [640, 256]
 title = "Satanic Rites Reprieve"
 group = "Destiny"
 source = "script"
+runs_best_on = "a1200_060"
 end = 443.3
 ending = "exit"
 area = [320, 200]
@@ -1082,6 +1084,7 @@ machine = "a500_512k"
 title = "Scanline"
 group = "Den Ensamma Mannen"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 288]
 
 [demozoo.275347]
@@ -1334,6 +1337,7 @@ area = [320, 256]
 title = "Schwung"
 group = "Laxative Effects"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.88995]
@@ -2518,6 +2522,7 @@ area = [320, 282]
 title = "Servus!"
 group = "Moods Plateau"
 source = "script"
+runs_best_on = "a1200_060"
 end = 331.9
 ending = "loop"
 area = [320, 256]
@@ -2596,6 +2601,7 @@ area = [344, 256]
 title = "Seven Huntsmen"
 group = "Desire"
 source = "script"
+runs_best_on = "a1200_060"
 end = 305.6
 ending = "loop"
 area = [320, 220]
@@ -2795,6 +2801,7 @@ area = [624, 184]
 title = "Shadeways To Heaven"
 group = "Alchemy"
 source = "script"
+runs_best_on = "a1200_060"
 end = 402.5
 ending = "loop"
 area = [640, 254]
@@ -2812,6 +2819,7 @@ title = "Shadow Fighter"
 group = "Up Rough"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.283798]
@@ -3191,6 +3199,7 @@ area = [352, 215]
 title = "Shiny Bubbles"
 group = "Dual Crew"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 60.0, key = "space" }]
 area = [320, 200]
 
@@ -3331,6 +3340,7 @@ area = [640, 256]
 title = "Shocker"
 group = "Brainstorm"
 source = "script"
+runs_best_on = "a1200_060"
 end = 771.0
 ending = "loop"
 area = [684, 256]
@@ -3372,6 +3382,7 @@ area = [336, 280]
 title = "Shoot"
 group = "Unique"
 source = "script"
+runs_best_on = "a1200_060"
 end = 110.4
 ending = "exit"
 area = [320, 256]
@@ -3662,6 +3673,7 @@ area = [352, 265]
 title = "Sidbee"
 group = "Sidcrew"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.9987]
@@ -3820,6 +3832,7 @@ area = [1280, 256]
 title = "Silent Service"
 group = "Finnish Amiga Duo"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.220707]
@@ -4248,6 +4261,7 @@ area = [336, 268]
 title = "Sine"
 group = "Kryptic"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.233147]
@@ -5573,6 +5587,7 @@ area = [320, 256]
 title = "Slam"
 group = "Tesko"
 source = "script"
+runs_best_on = "a1200_060"
 end = 130.0
 ending = "loop"
 area = [640, 512]
@@ -5746,6 +5761,7 @@ area = [674, 278]
 title = "Slemming"
 group = "Eon"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 30.0, key = "lmb" }]
 area = [320, 250]
 
@@ -5890,6 +5906,7 @@ area = [640, 518]
 title = "Sma Bananbitar och annat kladd"
 group = "Benny Boys / The Suprahackers"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 120.0, key = "rmb" }]
 end = 127.7
 ending = "loop"
@@ -6717,6 +6734,7 @@ area = [320, 255]
 title = "So Groovy"
 group = "Arise"
 source = "script"
+runs_best_on = "a1200_060"
 end = 176.1
 ending = "loop"
 area = [352, 285]
@@ -6741,6 +6759,7 @@ area = [674, 275]
 title = "So Small - So Nice"
 group = "Banal Projects"
 source = "script"
+runs_best_on = "a1200_060"
 end = 328.4
 ending = "loop"
 area = [704, 406]
@@ -6749,6 +6768,7 @@ area = [704, 406]
 title = "So What"
 group = "Equinox"
 source = "script"
+runs_best_on = "a1200_060"
 disks = ["EQUINOX-Sowhat-A.dms", "EQUINOX-SoWhat-B.dms"]
 area = [704, 260]
 note = "the sweep only reached disk 1 of 2"
@@ -6783,6 +6803,7 @@ area = [320, 230]
 title = "So You Thought Solaris Was Dead?"
 group = "Solaris"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.89558]
@@ -7052,6 +7073,7 @@ area = [320, 256]
 title = "Solskogen 2002 Amiga Invtro"
 group = "Spaceballs"
 source = "script"
+runs_best_on = "a1200_060"
 end = 72.3
 ending = "loop"
 area = [320, 200]
@@ -7402,6 +7424,7 @@ area = [640, 288]
 title = "Some Nice Stuff"
 group = "Kefrens"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 201]
 
 [demozoo.247184]
@@ -7484,6 +7507,7 @@ area = [640, 256]
 title = "Some Wicked Shit"
 group = "Pearl"
 source = "script"
+runs_best_on = "a1200_060"
 end = 73.2
 ending = "loop"
 area = [320, 159]
@@ -7684,6 +7708,7 @@ area = [351, 256]
 title = "Son of Tremlo"
 group = "Blitting Image"
 source = "script"
+runs_best_on = "a1200_060"
 end = 644.6
 ending = "loop"
 area = [640, 256]
@@ -7784,6 +7809,7 @@ area = [320, 256]
 title = "Soon-Comming"
 group = "Cyberdyne"
 source = "script"
+runs_best_on = "a1200_060"
 end = 272.1
 ending = "exit"
 area = [352, 288]
@@ -8097,6 +8123,7 @@ area = [358, 256]
 title = "Sound Warz 2 Ad-tro"
 group = "Futura"
 source = "script"
+runs_best_on = "a1200_060"
 end = 338.9
 ending = "loop"
 area = [320, 256]
@@ -8120,6 +8147,7 @@ area = [352, 238]
 title = "Sounddisk 02 - intro"
 group = "Shining 8"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.257798]
@@ -8447,6 +8475,7 @@ area = [360, 233]
 title = "Space Drop"
 group = "Zeus"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.253453]
@@ -8579,6 +8608,7 @@ title = "Space Travel"
 group = "Apathy"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 635.0
 ending = "loop"
 area = [736, 278]
@@ -8651,6 +8681,7 @@ area = [320, 256]
 title = "Spacekitten"
 group = "Rave Network Overscan"
 source = "script"
+runs_best_on = "a1200_060"
 end = 141.3
 ending = "exit"
 area = [320, 200]
@@ -8743,6 +8774,7 @@ area = [640, 272]
 title = "Spaghetti House BBS New Number"
 group = "Shining 8"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.1565]
@@ -9417,6 +9449,7 @@ area = [320, 265]
 title = "Split 7 BBS no3"
 group = "Bronx"
 source = "script"
+runs_best_on = "a1200_060"
 end = 176.1
 ending = "loop"
 area = [336, 256]
@@ -10489,6 +10522,7 @@ area = [320, 204]
 title = "Starslug"
 group = "AceMan"
 source = "script"
+runs_best_on = "a1200_060"
 run = "68000.exe"
 area = [640, 256]
 
@@ -10577,6 +10611,7 @@ area = [320, 256]
 title = "State of Health"
 group = "X-Tension / Thefect"
 source = "script"
+runs_best_on = "a1200_060"
 end = 407.7
 ending = "loop"
 area = [640, 256]
@@ -10727,6 +10762,7 @@ area = [320, 249]
 title = "Stencil Vectors"
 group = "Benny Boys"
 source = "script"
+runs_best_on = "a1200_060"
 end = 24.8
 ending = "loop"
 area = [320, 260]
@@ -11094,6 +11130,7 @@ area = [716, 259]
 title = "Stop Fascism"
 group = "Alcatraz"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 286]
 
 [demozoo.184868]
@@ -11844,6 +11881,7 @@ title = "Sucked Again"
 group = "Analog"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 362.0
 ending = "exit"
 area = [640, 259]
@@ -11989,6 +12027,7 @@ area = [320, 259]
 title = "Sulky Fellow 1"
 group = "Deathstar"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 200]
 
 [demozoo.243830]
@@ -12312,6 +12351,7 @@ area = [319, 256]
 title = "Sunny"
 group = "Sound Bwoy Studios"
 source = "script"
+runs_best_on = "a1200_060"
 area = [592, 256]
 
 [demozoo.209405]
@@ -12428,6 +12468,7 @@ area = [320, 253]
 title = "Sunshine"
 group = "Vectra"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.113547]
@@ -12744,6 +12785,7 @@ title = "Supergrisen"
 group = "Logic Design"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.9529]
@@ -12810,6 +12852,7 @@ title = "Superpig (スーパーブタ)"
 group = "Horizonal Lamerz"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 264.1
 ending = "loop"
 area = [320, 255]
@@ -12938,6 +12981,7 @@ area = [320, 256]
 title = "Surprise -X Mastro-"
 group = "Nihondreamers"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.303916]
@@ -12961,6 +13005,7 @@ area = [320, 134]
 title = "Surprise Is Out of TRSI!"
 group = "Tristar and Red Sector Inc."
 source = "script"
+runs_best_on = "a1200_060"
 end = 431.7
 ending = "loop"
 area = [320, 262]
@@ -12989,6 +13034,7 @@ area = [320, 226]
 title = "Sus Ultimas Novedades"
 group = "Destroyers"
 source = "script"
+runs_best_on = "a1200_060"
 end = 85.5
 ending = "loop"
 area = [640, 256]

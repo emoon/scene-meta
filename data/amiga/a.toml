@@ -74,6 +74,7 @@ area = [352, 256]
 title = "A Bit Intro"
 group = "Darkness / Spanish Archer"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.240701]
@@ -450,6 +451,7 @@ area = [320, 512]
 title = "A Little Intro"
 group = "Purple Turtle"
 source = "script"
+runs_best_on = "a1200_060"
 end = 355.4
 ending = "exit"
 area = [320, 200]
@@ -901,6 +903,7 @@ area = [320, 205]
 title = "A New Gamerelease"
 group = "Bad Trip"
 source = "script"
+runs_best_on = "a1200_060"
 area = [686, 259]
 
 [demozoo.279552]
@@ -1597,12 +1600,14 @@ area = [640, 256]
 title = "A New Release"
 group = "Hawkmoon"
 source = "script"
+runs_best_on = "a1200_060"
 area = [304, 232]
 
 [demozoo.234820]
 title = "A New Release"
 group = "Avenger"
 source = "script"
+runs_best_on = "a1200_060"
 end = 106.3
 ending = "loop"
 area = [352, 245]
@@ -1772,6 +1777,7 @@ area = [320, 215]
 title = "A Quality Product"
 group = "Laxative Effects"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.212943]
@@ -1854,6 +1860,7 @@ area = [352, 258]
 title = "A Small Intro"
 group = "Motion"
 source = "script"
+runs_best_on = "a1200_060"
 end = 809.7
 ending = "loop"
 area = [352, 253]
@@ -2543,6 +2550,7 @@ title = "Acid Inferno"
 group = "Redline"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 198.7
 ending = "loop"
 area = [704, 280]
@@ -2718,6 +2726,7 @@ area = [352, 260]
 title = "Action Pack Intro"
 group = "Network"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 227]
 
 [demozoo.191778]
@@ -2865,6 +2874,7 @@ area = [320, 256]
 title = "Adrenalin"
 group = "Nerve Axis"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.27958]
@@ -2925,6 +2935,7 @@ area = [320, 256]
 title = "Advertisment Box Announce"
 group = "Utopia"
 source = "script"
+runs_best_on = "a1200_060"
 end = 124.6
 ending = "loop"
 area = [320, 280]
@@ -3274,6 +3285,7 @@ area = [704, 288]
 title = "Agtann / Announce Intro"
 group = "Almagest"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.24026]
@@ -4378,6 +4390,7 @@ area = [768, 256]
 title = "Amiga DIY #1"
 group = "The Kingdom"
 source = "script"
+runs_best_on = "a1200_060"
 end = 60.2
 ending = "loop"
 area = [320, 256]
@@ -4741,6 +4754,7 @@ title = "AmiParty XXV"
 group = "CrapTeam"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [352, 516]
 
 [demozoo.268785]
@@ -4876,6 +4890,7 @@ area = [320, 200]
 title = "Amos Tribute"
 group = "Universe"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 512]
 
 [demozoo.167515]
@@ -4950,6 +4965,7 @@ area = [654, 272]
 title = "Amusing IV"
 group = "Razor 1911"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 30.0, key = "lmb" }]
 area = [312, 255]
 
@@ -5541,6 +5557,7 @@ area = [320, 256]
 title = "Announcetro"
 group = "Addicts"
 source = "script"
+runs_best_on = "a1200_060"
 end = 647.3
 ending = "loop"
 area = [320, 258]
@@ -6054,6 +6071,7 @@ area = [640, 268]
 title = "Another Crack Intro"
 group = "Genesis Project"
 source = "script"
+runs_best_on = "a1200_060"
 end = 112.4
 ending = "loop"
 area = [640, 256]
@@ -6292,6 +6310,7 @@ area = [640, 256]
 title = "Another Disk (2)"
 group = "Cyrus"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.252583]
@@ -6472,6 +6491,7 @@ area = [640, 256]
 title = "Another Fynlant Fiktro"
 group = "Leader Productions"
 source = "script"
+runs_best_on = "a1200_060"
 end = 275.8
 ending = "loop"
 area = [320, 256]
@@ -7451,6 +7471,7 @@ area = [352, 275]
 title = "Another One"
 group = "Deathstar"
 source = "script"
+runs_best_on = "a1200_060"
 area = [328, 256]
 
 [demozoo.215655]
@@ -7906,6 +7927,7 @@ area = [350, 241]
 title = "Answer 2 All - Sword Swaptro"
 group = "High Voltage"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 258]
 
 [demozoo.265255]
@@ -8089,6 +8111,7 @@ area = [320, 284]
 title = "Anti Ozzy/2000AD Demo"
 group = "Palace"
 source = "script"
+runs_best_on = "a1200_060"
 end = 395.0
 ending = "loop"
 area = [640, 260]
@@ -8103,6 +8126,7 @@ area = [320, 240]
 title = "Anti Paragon Demo"
 group = "Penisex"
 source = "script"
+runs_best_on = "a1200_060"
 end = 142.5
 ending = "exit"
 area = [320, 270]
@@ -8315,6 +8339,7 @@ area = [640, 256]
 title = "Anti-ZZZ-Multipart"
 group = "Zzz"
 source = "script"
+runs_best_on = "a1200_060"
 area = [704, 256]
 
 [demozoo.212260]
@@ -8793,6 +8818,7 @@ area = [320, 200]
 title = "Arkanoid Heads"
 group = "Madness"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 273]
 
 [demozoo.242]
@@ -8965,6 +8991,7 @@ area = [256, 254]
 title = "Art of Noise 3 - Ambient Trance"
 group = "Creed"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 240]
 
 [demozoo.194738]
@@ -9133,6 +9160,7 @@ area = [672, 256]
 title = "As Silly As We Wanna Be"
 group = "Spaceballs"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.96388]
@@ -9375,6 +9403,7 @@ area = [336, 281]
 title = "Assembly 1993 Intro"
 group = "Tarkus Team"
 source = "script"
+runs_best_on = "a1200_060"
 end = 145.3
 ending = "loop"
 area = [336, 280]
@@ -9528,6 +9557,7 @@ title = "ASynChronize"
 group = "Pulse"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 65.0
 ending = "loop"
 area = [320, 256]
@@ -9745,6 +9775,7 @@ area = [368, 280]
 title = "Atom Demo 1 -The Very First Atom Demo-"
 group = "North Star"
 source = "script"
+runs_best_on = "a1200_060"
 boot = "floppy"
 area = [320, 200]
 
@@ -10145,6 +10176,7 @@ area = [320, 200]
 title = "Awakening"
 group = "Cybornetics"
 source = "script"
+runs_best_on = "a1200_060"
 area = [704, 268]
 
 [demozoo.278662]

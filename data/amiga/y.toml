@@ -93,6 +93,7 @@ area = [640, 259]
 title = "Yes SIR!"
 group = "Laxative Effects"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.8193]
@@ -272,6 +273,7 @@ area = [640, 256]
 title = "Yet Another Preview"
 group = "Exile"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 227]
 
 [demozoo.209258]
@@ -324,6 +326,7 @@ area = [640, 288]
 title = "Yip Cover"
 group = "Void"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 272]
 
 [demozoo.23503]
@@ -338,6 +341,7 @@ title = "Yksi, Kaksi, Kolme"
 group = "Desire"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 331.3
 ending = "loop"
 area = [320, 266]

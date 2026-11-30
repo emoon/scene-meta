@@ -227,6 +227,7 @@ area = [320, 256]
 title = "Tales of Mystery and Imagination"
 group = "Syntex"
 source = "script"
+runs_best_on = "a1200_060"
 end = 467.6
 ending = "still"
 area = [320, 275]
@@ -311,6 +312,7 @@ area = [320, 256]
 title = "Tanzen"
 group = "Frost"
 source = "script"
+runs_best_on = "a1200_060"
 end = 85.2
 ending = "exit"
 area = [320, 256]
@@ -387,6 +389,7 @@ title = "Taubomat v1.0"
 group = "Defcon"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.242997]
@@ -1195,6 +1198,7 @@ title = "Terror"
 group = "Hardcore Lamerz"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.236584]
@@ -1211,6 +1215,7 @@ title = "Terror"
 group = "hARDKORE lAMERz"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.246616]
@@ -1298,6 +1303,7 @@ title = "Testiclo"
 group = "The Magic Guild / Cadaver"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [336, 280]
 
 [demozoo.243308]
@@ -2014,6 +2020,7 @@ area = [368, 284]
 title = "The Beginning"
 group = "Logic"
 source = "script"
+runs_best_on = "a1200_060"
 end = 326.8
 ending = "exit"
 area = [704, 564]
@@ -2599,6 +2606,7 @@ area = [336, 257]
 title = "The Dark Ages"
 group = "Syntex"
 source = "script"
+runs_best_on = "a1200_060"
 disks = ["Syntex-DarkAges1.adf", "Syntex-DarkAges2.adf"]
 events = [{ at = 840.0, disk = 2 }]
 area = [352, 285]
@@ -2848,6 +2856,7 @@ area = [640, 259]
 title = "The Dwarves Hole BBS"
 group = "Kougar"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.229399]
@@ -3187,6 +3196,7 @@ area = [367, 177]
 title = "The Final Demo"
 group = "Chrilles Cracking Crew"
 source = "script"
+runs_best_on = "a1200_060"
 end = 28.4
 ending = "loop"
 area = [320, 256]
@@ -3457,6 +3467,7 @@ area = [718, 272]
 title = "The Giga Megademo"
 group = "Metalforce"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 255]
 
 [demozoo.318191]
@@ -4282,6 +4293,7 @@ area = [320, 256]
 title = "The Loop"
 group = "Haujobb / Ghostown"
 source = "script"
+runs_best_on = "a1200_060"
 area = [321, 180]
 
 [demozoo.184024]
@@ -4459,6 +4471,7 @@ area = [332, 256]
 title = "The Meeting Intro"
 group = "Amaze"
 source = "script"
+runs_best_on = "a1200_060"
 end = 863.9
 ending = "loop"
 area = [688, 256]
@@ -5074,6 +5087,7 @@ area = [320, 256]
 title = "The Pimppi"
 group = "Lamon"
 source = "script"
+runs_best_on = "a1200_060"
 end = 76.4
 ending = "loop"
 area = [320, 256]
@@ -5250,6 +5264,7 @@ area = [320, 160]
 title = "The R/\\d/\\r Demo"
 group = "Radar Hate Society"
 source = "script"
+runs_best_on = "a1200_060"
 area = [624, 209]
 
 [demozoo.361460]
@@ -5512,6 +5527,7 @@ area = [320, 256]
 title = "The Rock BBS"
 group = "Coq Rouge / Skuggan"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.262617]
@@ -5596,6 +5612,7 @@ area = [320, 223]
 title = "The Secret Gate BBS"
 group = "Progressive Design"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.254534]
@@ -5779,6 +5796,7 @@ title = "The Skunktro"
 group = "Skunk"
 source = "script"
 machine = "a500_ks12"
+runs_best_on = "a1200_060"
 end = 570.0
 ending = "loop"
 area = [320, 530]
@@ -6057,6 +6075,7 @@ area = [320, 233]
 title = "The Tekknodrom Sound"
 group = "Elicma"
 source = "script"
+runs_best_on = "a1200_060"
 end = 350.0
 ending = "loop"
 area = [640, 260]
@@ -6725,6 +6744,7 @@ area = [640, 256]
 title = "The World of Atari"
 group = "IRQ"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 266]
 
 [demozoo.166443]
@@ -7726,6 +7746,7 @@ title = "Time Tunnel"
 group = "Contraz"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [704, 256]
 
 [demozoo.233648]
@@ -7961,6 +7982,7 @@ title = "Tiny Intro at Rendezvous '93"
 group = "Iris"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 394.3
 ending = "loop"
 area = [640, 554]
@@ -9783,6 +9805,7 @@ area = [320, 186]
 title = "Treacl Party Intro"
 group = "Trackers"
 source = "script"
+runs_best_on = "a1200_060"
 end = 20.0
 ending = "loop"
 area = [320, 100]
@@ -9797,6 +9820,7 @@ area = [368, 251]
 title = "Treble"
 group = "Rave Network Overscan"
 source = "script"
+runs_best_on = "a1200_060"
 end = 203.9
 ending = "still"
 area = [320, 256]
@@ -10713,6 +10737,7 @@ area = [640, 286]
 title = "Turboprop"
 group = "X-Factor"
 source = "script"
+runs_best_on = "a1200_060"
 end = 279.3
 ending = "exit"
 area = [320, 256]
@@ -10931,6 +10956,7 @@ area = [320, 256]
 title = "Tweed's BBS"
 group = "Low Concentration Generation"
 source = "script"
+runs_best_on = "a1200_060"
 end = 288.2
 ending = "exit"
 area = [640, 256]

@@ -514,6 +514,7 @@ area = [320, 256]
 title = "Falling Ascii Intro"
 group = "Loons"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.135101]
@@ -850,6 +851,7 @@ title = "Fase Cromenagüer"
 group = "Nexus Team"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 112.4
 ending = "exit"
 area = [640, 512]
@@ -909,6 +911,7 @@ area = [320, 200]
 title = "Fast"
 group = "Arise"
 source = "script"
+runs_best_on = "a1200_060"
 end = 776.0
 ending = "loop"
 area = [336, 264]
@@ -1033,6 +1036,7 @@ area = [320, 216]
 title = "Fast Pack"
 group = "Savage"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.241064]
@@ -1248,6 +1252,7 @@ area = [328, 244]
 title = "Fatal Morgana"
 group = "Tragedy"
 source = "script"
+runs_best_on = "a1200_060"
 area = [696, 288]
 
 [demozoo.2354]
@@ -1885,6 +1890,7 @@ area = [640, 264]
 title = "Filled Vectorscroll"
 group = "Crusaders"
 source = "script"
+runs_best_on = "a1200_060"
 end = 331.7
 ending = "loop"
 area = [704, 256]
@@ -2057,6 +2063,7 @@ area = [368, 255]
 title = "Finlandia Vodka Sunrise Intro"
 group = "Browbeat"
 source = "script"
+runs_best_on = "a1200_060"
 end = 782.2
 ending = "loop"
 area = [352, 276]
@@ -2133,6 +2140,7 @@ note = "corrupt HUNK executable: truncated before final HUNK_END (duplicate of 3
 title = "Fiorina 161"
 group = "Acume"
 source = "script"
+runs_best_on = "a1200_060"
 end = 202.9
 ending = "exit"
 area = [336, 272]
@@ -3463,6 +3471,7 @@ area = [704, 276]
 title = "First Demo"
 group = "SMS"
 source = "script"
+runs_best_on = "a1200_060"
 end = 359.2
 ending = "loop"
 area = [320, 256]
@@ -3656,6 +3665,7 @@ area = [337, 280]
 title = "First in 1991"
 group = "Paragon"
 source = "script"
+runs_best_on = "a1200_060"
 area = [330, 275]
 
 [demozoo.109181]
@@ -4308,6 +4318,7 @@ area = [335, 255]
 title = "First Intro"
 group = "Pleasure"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 260]
 
 [demozoo.254597]
@@ -4338,6 +4349,7 @@ area = [704, 284]
 title = "First Intro"
 group = "Savior"
 source = "script"
+runs_best_on = "a1200_060"
 area = [704, 284]
 
 [demozoo.261765]
@@ -5040,6 +5052,7 @@ area = [340, 256]
 title = "Fischtro"
 group = "Aldi"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.249274]
@@ -5330,6 +5343,7 @@ area = [320, 255]
 title = "Flatliners"
 group = "Deadline"
 source = "script"
+runs_best_on = "a1200_060"
 end = 358.9
 ending = "loop"
 area = [320, 256]
@@ -5553,6 +5567,7 @@ area = [336, 256]
 title = "Floating Joint 57"
 group = "dA JoRMaS"
 source = "script"
+runs_best_on = "a1200_060"
 end = 194.5
 ending = "exit"
 area = [320, 256]
@@ -5569,6 +5584,7 @@ area = [640, 256]
 title = "Floating Joint 59"
 group = "dA JoRMaS"
 source = "script"
+runs_best_on = "a1200_060"
 end = 244.9
 ending = "exit"
 area = [336, 256]
@@ -6051,6 +6067,7 @@ area = [736, 272]
 title = "Fopspeen"
 group = "Lemon."
 source = "script"
+runs_best_on = "a1200_060"
 end = 112.5
 ending = "loop"
 area = [320, 260]
@@ -6143,6 +6160,7 @@ area = [730, 288]
 title = "Forbidden Entry BBS"
 group = "Michael / Lazzer / TJM"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 189]
 
 [demozoo.170423]
@@ -6493,6 +6511,7 @@ area = [320, 246]
 title = "Fractale"
 group = "Pure Metal Coders"
 source = "script"
+runs_best_on = "a1200_060"
 end = 236.7
 ending = "loop"
 area = [368, 516]
@@ -7766,6 +7785,7 @@ area = [320, 217]
 title = "Fuckbench"
 group = "Taipan"
 source = "script"
+runs_best_on = "a1200_060"
 end = 38.1
 ending = "loop"
 area = [328, 240]
@@ -7866,6 +7886,7 @@ title = "Fucktro"
 group = "Saints"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [656, 273]
 
 [demozoo.224014]
@@ -7970,6 +7991,7 @@ title = "Fulligrin"
 group = "Traktor"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 15.7
 ending = "still"
 area = [640, 256]
@@ -8296,6 +8318,7 @@ area = [640, 256]
 title = "Funztro"
 group = "Bonzai"
 source = "script"
+runs_best_on = "a1200_060"
 end = 394.6
 ending = "loop"
 area = [368, 256]

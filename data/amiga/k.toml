@@ -56,6 +56,7 @@ area = [640, 259]
 title = "Kaaos"
 group = "Banal Projects"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 280]
 
 [demozoo.44625]
@@ -284,6 +285,7 @@ area = [640, 256]
 title = "KaosBlok"
 group = "Loonies"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 284]
 
 [demozoo.20279]
@@ -638,6 +640,7 @@ area = [640, 256]
 title = "Kheper"
 group = "Moods Plateau"
 source = "script"
+runs_best_on = "a1200_060"
 end = 305.0
 ending = "loop"
 area = [320, 190]
@@ -1133,6 +1136,7 @@ area = [320, 256]
 title = "Kintro"
 group = "Diffusion"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.31462]
@@ -1826,6 +1830,7 @@ area = [256, 224]
 title = "Kropelki #176 X-Mass Edition"
 group = "Damage"
 source = "script"
+runs_best_on = "a1200_060"
 area = [256, 256]
 
 [demozoo.239521]
@@ -1838,6 +1843,7 @@ area = [256, 256]
 title = "Kropelki 35"
 group = "Damage"
 source = "script"
+runs_best_on = "a1200_060"
 end = 196.6
 ending = "exit"
 area = [256, 256]
@@ -1845,6 +1851,7 @@ area = [256, 256]
 [demozoo.239523]
 title = "Kropulki #35"
 source = "script"
+runs_best_on = "a1200_060"
 end = 196.6
 ending = "exit"
 area = [256, 256]
@@ -1900,6 +1907,7 @@ title = "Kto Ukradl Babci Lakry"
 group = "Water Closet Design"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 730.3
 ending = "loop"
 area = [320, 256]
@@ -1945,6 +1953,7 @@ title = "Kugalskap"
 group = "Ephidrena"
 source = "script"
 machine = "a500_2mb_chip"
+runs_best_on = "a1200_060"
 end = 95.0
 ending = "still"
 area = [640, 271]
@@ -2056,6 +2065,7 @@ area = [320, 256]
 title = "Kvaak.exe"
 group = "Banal Projects"
 source = "script"
+runs_best_on = "a1200_060"
 end = 124.0
 ending = "loop"
 area = [352, 260]

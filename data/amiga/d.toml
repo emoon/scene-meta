@@ -147,6 +147,7 @@ area = [640, 564]
 title = "D.U.P.A."
 group = "Flying Cows Inc."
 source = "script"
+runs_best_on = "a1200_060"
 end = 302.8
 ending = "loop"
 area = [352, 287]
@@ -585,6 +586,7 @@ title = "Dante's Heft"
 group = "Cinergy"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 run = "Dante's Heft"
 end = 197.9
 ending = "still"
@@ -650,6 +652,7 @@ area = [640, 512]
 title = "Dark Night"
 group = "Black Monks"
 source = "script"
+runs_best_on = "a1200_060"
 end = 206.9
 ending = "loop"
 area = [344, 256]
@@ -761,6 +764,7 @@ area = [354, 268]
 title = "DAS"
 group = "Subcult"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.214116]
@@ -905,6 +909,7 @@ area = [320, 192]
 title = "DataVerse"
 group = "Mystic / Tristar and Red Sector Inc."
 source = "script"
+runs_best_on = "a1200_060"
 end = 268.4
 ending = "loop"
 area = [640, 358]
@@ -1147,6 +1152,7 @@ area = [320, 211]
 title = "Dead Or Precise"
 group = "Trackers"
 source = "script"
+runs_best_on = "a1200_060"
 area = [352, 275]
 
 [demozoo.6988]
@@ -1283,6 +1289,7 @@ title = "Deamo"
 group = "Giga Productions"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 205.4
 ending = "loop"
 area = [320, 256]
@@ -1752,6 +1759,7 @@ area = [368, 284]
 title = "Defjam Packer 3.5 - Intro"
 group = "Trackers"
 source = "script"
+runs_best_on = "a1200_060"
 end = 20.0
 ending = "loop"
 area = [320, 100]
@@ -1760,6 +1768,7 @@ area = [320, 100]
 title = "Defjam Packer 3.6 - Intro"
 group = "Trackers"
 source = "script"
+runs_best_on = "a1200_060"
 end = 25.0
 ending = "loop"
 area = [320, 100]
@@ -1878,6 +1887,7 @@ area = [352, 268]
 title = "Deja Vu"
 group = "Opium"
 source = "script"
+runs_best_on = "a1200_060"
 area = [528, 196]
 
 [demozoo.163839]
@@ -2164,6 +2174,7 @@ area = [640, 256]
 title = "Demo"
 group = "Groovy Bits"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 279]
 
 [demozoo.167572]
@@ -2550,6 +2561,7 @@ area = [320, 256]
 title = "Demo"
 group = "The Overlords"
 source = "script"
+runs_best_on = "a1200_060"
 
 [demozoo.375652]
 title = "Demo"
@@ -2940,6 +2952,7 @@ area = [320, 256]
 title = "Demo Disk 51 Intro"
 group = "Ipec Elite"
 source = "script"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.215855]
@@ -3454,6 +3467,7 @@ area = [320, 256]
 title = "Demodula"
 group = "Vega"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.330968]
@@ -3859,6 +3873,7 @@ area = [320, 245]
 title = "Dentro"
 group = "B.A.S.F."
 source = "script"
+runs_best_on = "a1200_060"
 end = 298.7
 ending = "loop"
 area = [365, 229]
@@ -4482,6 +4497,7 @@ title = "Dh73 20th Anniversary On Amiga Scene"
 group = "Axel Retro-Software"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 269.2
 ending = "exit"
 area = [736, 568]
@@ -4839,6 +4855,7 @@ area = [716, 546]
 title = "Digital Justice BBS Intro"
 group = "Motion"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 255]
 
 [demozoo.257662]
@@ -5070,6 +5087,7 @@ area = [640, 256]
 title = "Dintro"
 group = "Jackal"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 264]
 
 [demozoo.245748]
@@ -5742,6 +5760,7 @@ area = [640, 268]
 title = "Docdisk 44 Intro"
 group = "LSD"
 source = "script"
+runs_best_on = "a1200_060"
 end = 79.8
 ending = "loop"
 area = [592, 283]
@@ -5874,6 +5893,7 @@ area = [320, 255]
 title = "Doctor Who 30 Years Birthday"
 group = "Nebula"
 source = "script"
+runs_best_on = "a1200_060"
 end = 270.6
 ending = "loop"
 area = [320, 256]
@@ -6551,6 +6571,7 @@ area = [704, 256]
 title = "Dragon"
 group = "Animators"
 source = "script"
+runs_best_on = "a1200_060"
 end = 315.1
 ending = "loop"
 area = [704, 568]
@@ -7440,6 +7461,7 @@ area = [352, 256]
 title = "Dynamic Illusions Preview"
 group = "Quartz"
 source = "script"
+runs_best_on = "a1200_060"
 end = 382.1
 ending = "loop"
 area = [352, 256]

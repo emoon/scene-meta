@@ -501,6 +501,7 @@ area = [320, 193]
 title = "Ral (borntro)"
 group = "Subcult"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.243392]
@@ -607,6 +608,7 @@ area = [640, 256]
 title = "Random Syntax Party Demo"
 group = "cTrix"
 source = "script"
+runs_best_on = "a1200_060"
 end = 155.4
 ending = "exit"
 area = [320, 272]
@@ -799,6 +801,7 @@ title = "Raster Intro"
 group = "The New Concept"
 source = "script"
 machine = "a500_ks12_512k"
+runs_best_on = "a1200_060"
 area = [320, 240]
 
 [demozoo.194951]
@@ -855,6 +858,7 @@ area = [320, 259]
 title = "Rational Prodigy"
 group = "Analogy"
 source = "script"
+runs_best_on = "a1200_060"
 area = [704, 280]
 
 [demozoo.233936]
@@ -1473,6 +1477,7 @@ events = [{ at = 45.0, key = "lmb" }]
 title = "Real Virtuality"
 group = "MuMu21"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 256]
 
 [demozoo.230498]
@@ -1511,6 +1516,7 @@ area = [320, 256]
 title = "Reality Has No Meaning"
 group = "Balance"
 source = "script"
+runs_best_on = "a1200_060"
 end = 87.3
 ending = "loop"
 area = [320, 256]
@@ -2033,6 +2039,7 @@ area = [352, 272]
 title = "Redundancy Intro"
 group = "Phoenix"
 source = "script"
+runs_best_on = "a1200_060"
 boot = "floppy"
 end = 332.5
 ending = "loop"
@@ -2445,6 +2452,7 @@ title = "Rendezvous 93 Intro"
 group = "Iris"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 end = 394.3
 ending = "loop"
 area = [640, 554]
@@ -2947,6 +2955,7 @@ area = [640, 256]
 title = "Revector Intro"
 group = "Odyssey"
 source = "script"
+runs_best_on = "a1200_060"
 end = 498.6
 ending = "loop"
 area = [640, 256]
@@ -3182,6 +3191,7 @@ area = [640, 256]
 title = "Revista Fanzine 7 Intro"
 group = "Artifizial"
 source = "script"
+runs_best_on = "a1200_060"
 end = 220.0
 ending = "loop"
 area = [640, 256]
@@ -3269,6 +3279,7 @@ area = [352, 284]
 title = "Revolution - Announcement Intro"
 group = "Arise"
 source = "script"
+runs_best_on = "a1200_060"
 area = [320, 259]
 
 [demozoo.40850]
@@ -3725,6 +3736,7 @@ area = [640, 268]
 title = "Rising"
 group = "Cascade"
 source = "script"
+runs_best_on = "a1200_060"
 area = [704, 284]
 
 [demozoo.151404]
@@ -4470,6 +4482,7 @@ title = "Rout"
 group = "Potion"
 source = "script"
 machine = "a500_1mb"
+runs_best_on = "a1200_060"
 area = [640, 256]
 
 [demozoo.241355]
@@ -4631,6 +4644,7 @@ area = [321, 257]
 title = "Rubbur"
 group = "Steffest"
 source = "script"
+runs_best_on = "a1200_060"
 end = 290.8
 ending = "exit"
 area = [320, 256]
@@ -4791,6 +4805,7 @@ area = [320, 256]
 title = "Runtro II - The Next Chapter"
 group = "Genocide"
 source = "script"
+runs_best_on = "a1200_060"
 end = 63.4
 ending = "exit"
 area = [352, 268]
