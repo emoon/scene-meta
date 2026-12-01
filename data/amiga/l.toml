@@ -456,8 +456,9 @@ area = [704, 268]
 [demozoo.256434]
 title = "Lamekill"
 group = "Route 66"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The production reaches its still image on an A500. The display is silent and falls below the player's activity threshold."
 
 [demozoo.225252]
 title = "Lamelords"
@@ -535,8 +536,8 @@ area = [640, 256]
 title = "Lametro"
 group = "Fuck"
 source = "ai"
-result = "unknown"
-note = "A500 with 1 MB chip and A1200 KS3.1 stay on the AmigaDOS console."
+result = "broken"
+note = "The executable loops at the first instruction of its loader. The remaining hunks are never entered."
 
 [demozoo.336168]
 title = "Lametro"
@@ -1285,6 +1286,12 @@ end = 11.9
 ending = "loop"
 area = [304, 256]
 
+[demozoo.348121]
+title = "Law Breakers Boot Intro"
+group = "The Law Breakers"
+source = "script"
+area = [128, 123]
+
 [demozoo.248535]
 title = "Lax-Intro"
 group = "Laxative Effects"
@@ -1448,6 +1455,7 @@ title = "Leatherneck"
 group = "Free Network / High Speed Crack / Digital Technology Incorporated"
 source = "ai"
 machine = "a500_512k"
+area = [640, 256]
 
 [demozoo.236721]
 title = "Leave-Demo"
@@ -1816,10 +1824,8 @@ group = "Fantasys Software"
 source = "ai"
 machine = "a1200_060_ks31"
 boot = "floppy"
-events = [
-  { at = 14, key = "lmb2", pos = [36, 122] },
-  { at = 28, key = "lmb2", pos = [288, 191] },
-]
+events = [{ at = 14, key = "lmb2", pos = [36, 122] }, { at = 28, key = "lmb2", pos = [288, 191] }]
+area = [640, 256]
 
 [demozoo.233731]
 title = "Let the Base Kick"
@@ -2056,11 +2062,11 @@ area = [352, 284]
 title = "Liars"
 group = "Nerve Axis"
 source = "ai"
-machine = "a1200"
-result = "unknown"
+machine = "a1200_030"
+boot = "floppy"
 disks = ["NERVE_AXIS-LiarsA.dms", "NERVE_AXIS-LiarsB.dms"]
-events = [{ at = 65.0, disk = 2 }]
-note = "'INSERT DISK ONE' at 392 s, which no swap can say: the player puts in disks 2 and up only"
+events = [{ at = 65, disk = 2 }, { at = 398, disk = 1 }]
+area = [640, 512]
 
 [demozoo.213833]
 title = "Libero - Almost Microintro 3"
@@ -2312,8 +2318,10 @@ area = [352, 285]
 title = "Lightshaft"
 group = "Elude"
 source = "ai"
-result = "unknown"
-note = "The red LOADING screen remains through 100s on a1200_030 and 60s on a1200_060_ks31."
+machine = "a1200_060_ks31"
+boot = "hd"
+run = "eld-lightshaft.exe"
+area = [640, 256]
 
 [demozoo.32898]
 title = "Lightwave Demo"
@@ -2608,8 +2616,8 @@ area = [320, 268]
 title = "Lissajou"
 group = "The Power Boys"
 source = "ai"
-result = "unknown"
-note = "HD asks for a DOS disk in DF0. Kickstart 1.3 floppy shows task-held. Kickstart 1.2 floppy stays on the AmigaDOS console."
+result = "broken"
+note = "The unpacked demo requests df0:data/bob. A generated floppy with only the executable still lacks the required data file."
 
 [demozoo.250928]
 title = "List of 2005"
@@ -3872,8 +3880,9 @@ area = [640, 262]
 [demozoo.243482]
 title = "Los Endos BBS"
 group = "Faith"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The BBS panel renders, then remains still and silent. The player does not get enough activity to pass it."
 
 [demozoo.109897]
 title = "Los Excrementos"
@@ -4073,6 +4082,7 @@ machine = "a1200_030"
 boot = "hd"
 run = "love.exe"
 assign = { LOVE = "Demo:" }
+area = [670, 284]
 
 [demozoo.27272]
 title = "Love & Anarchy"

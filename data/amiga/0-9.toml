@@ -3,6 +3,8 @@ title = "000"
 group = "Nevermind"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
+area = [640, 256]
 
 [demozoo.68304]
 title = "05135 13 Remix - Ei seiso rmx"
@@ -71,6 +73,7 @@ title = "1 Week"
 group = "Contraz"
 source = "ai"
 machine = "a1200_060"
+area = [624, 128]
 
 [demozoo.224216]
 title = "1 Year Anniversary"
@@ -202,8 +205,9 @@ area = [640, 257]
 [demozoo.275131]
 title = "10print - the Amiga version"
 group = "Amix"
-source = "script"
-result = "unknown"
+source = "ai"
+result = "unsupported"
+note = "The program calls a ROM-specific PutStr address. The shipped A1200 Kickstart 3.1 preset reaches the shell, then fails with a line-F alert when 10print is entered."
 
 [demozoo.326758]
 title = "10th Intro"
@@ -482,6 +486,7 @@ group = "Focus Design"
 source = "ai"
 machine = "a1200_060"
 run = "runme.bat"
+area = [320, 200]
 
 [demozoo.265538]
 title = "1992 Delirium"
@@ -1266,6 +1271,7 @@ title = "2nd Intro"
 group = "Perfect Cracking Team"
 source = "ai"
 machine = "a500_512k"
+area = [642, 256]
 
 [demozoo.223859]
 title = "2nd Intro"
@@ -1499,6 +1505,7 @@ title = "3615 Gen 4 Demo"
 group = "Sun Connection"
 source = "ai"
 events = [{ at = 26.0, key = "lmb" }]
+area = [351, 256]
 
 [demozoo.137682]
 title = "3615 Gen 4 Demo"
@@ -1578,8 +1585,9 @@ area = [352, 265]
 [demozoo.246001]
 title = "3D Demo 1"
 group = "High Quality Crackings"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The wireframe effect runs and settles on a still grid. Current player runs fall below eight activity samples and stay crash-free."
 
 [demozoo.371374]
 title = "3D Demo 3: The Last Drop"
@@ -1780,8 +1788,9 @@ area = [656, 256]
 [demozoo.208566]
 title = "3rd Day Graphics Searcher Manual - Small"
 group = "Action Force"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The manual opens to its mouse-driven instruction screen. It remains below the gate’s activity threshold."
 
 [demozoo.229699]
 title = "3rd Day II Intro"
@@ -1953,6 +1962,12 @@ title = "4 Your Eyes Only"
 group = "Digilogic"
 source = "script"
 area = [672, 268]
+
+[demozoo.399014]
+title = "4-Kautro"
+group = "Zimbabwe Boulie"
+source = "script"
+area = [320, 194]
 
 [demozoo.236678]
 title = "4-V"
@@ -2433,6 +2448,7 @@ title = "4k Intro"
 group = "Dinx Project"
 source = "ai"
 run = "6-dxp4kb.exe"
+area = [320, 256]
 
 [demozoo.163660]
 title = "4k Intro"
@@ -2453,10 +2469,9 @@ area = [319, 258]
 [demozoo.163664]
 title = "4k Intro"
 group = "Corky Inc."
-source = "script"
-end = 36.4
-ending = "exit"
-area = [640, 256]
+source = "ai"
+result = "unknown"
+note = "The displayed memory figure is part of the effect. The short OS-rendered sequence falls below the normal gate threshold."
 
 [demozoo.163666]
 title = "4k Intro"
@@ -3052,8 +3067,10 @@ area = [320, 256]
 [demozoo.169656]
 title = "7 days"
 group = "D.T.A. Software Studio"
-source = "script"
-machine = "a500_1mb_chip"
+source = "ai"
+machine = "a500_2mb_chip"
+boot = "hd"
+run = "7D/7DaysHD.exe"
 end = 44.0
 ending = "exit"
 area = [640, 256]
@@ -3064,6 +3081,7 @@ group = "Przyjaciele Stefana B."
 source = "ai"
 machine = "a1200_fast"
 run = "psb-7d7n.bat"
+area = [320, 255]
 
 [demozoo.182983]
 title = "702 Years for Switzerland"
@@ -3095,6 +3113,7 @@ title = "7th Sense"
 group = "End of Century 1999"
 source = "ai"
 events = [{ at = 18.0, key = "rmb" }]
+area = [366, 263]
 
 [demozoo.257776]
 title = "8 Channel Soundtracker Intro"

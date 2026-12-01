@@ -119,7 +119,9 @@ title = "Faar K & Finsprit"
 group = "Loonies"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 run = "faark-finsprit"
+area = [640, 256]
 
 [demozoo.147489]
 title = "Faar K 10"
@@ -193,6 +195,7 @@ source = "ai"
 machine = "a1200_060"
 events = [{ at = 30.0, key = "lmb", pos = [169, 378] }]
 run = "face-off.030"
+area = [640, 256]
 
 [demozoo.233805]
 title = "Face The Facts"
@@ -1379,7 +1382,9 @@ title = "Fear Factory"
 group = "Arsenic"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "-start"
+area = [640, 256]
 
 [demozoo.295200]
 title = "Fearless or more"
@@ -1471,9 +1476,9 @@ area = [320, 256]
 [demozoo.157948]
 title = "Feel Thirsty"
 group = "PureLamers"
-source = "script"
+source = "ai"
 result = "unknown"
-run = "Karate"
+note = "The AHI/DBM launcher reaches the screen-mode requester and then stays black. The rendering or audio initialization failure remains unresolved."
 
 [demozoo.95396]
 title = "Feeling Blue"
@@ -2291,11 +2296,9 @@ area = [336, 271]
 [demozoo.393004]
 title = "Fireworks!"
 group = "Losso"
-source = "script"
-boot = "hd"
-end = 34.9
-ending = "exit"
-area = [640, 256]
+source = "ai"
+result = "unknown"
+note = "The intended short window effect is visible on the author’s specified A500 setup. Its sampled activity falls below the gate threshold."
 
 [demozoo.2189]
 title = "First"
@@ -2756,6 +2759,7 @@ title = "First Demo"
 group = "Model"
 source = "ai"
 machine = "a500_2mb_chip"
+area = [320, 270]
 
 [demozoo.22198]
 title = "First Demo"
@@ -3644,6 +3648,7 @@ group = "Moskyti Team"
 source = "ai"
 machine = "a1200"
 run = "RunMe"
+area = [320, 255]
 
 [demozoo.216816]
 title = "First Homemade Intro"
@@ -3792,6 +3797,7 @@ title = "First Intro"
 group = "Relax"
 source = "ai"
 machine = "a500_512k"
+area = [368, 268]
 
 [demozoo.211917]
 title = "First Intro"
@@ -3999,6 +4005,7 @@ title = "First Intro"
 group = "Golden Tribute"
 source = "ai"
 machine = "a500_512k"
+area = [400, 244]
 
 [demozoo.223825]
 title = "First Intro"
@@ -4193,6 +4200,7 @@ title = "First Intro"
 group = "No Comment"
 source = "ai"
 machine = "a1200_fast"
+area = [368, 287]
 
 [demozoo.229236]
 title = "First Intro"
@@ -4606,8 +4614,9 @@ area = [320, 256]
 [demozoo.227021]
 title = "First Orgasm"
 group = "Dachau Dezign"
-source = "script"
-boot = "floppy"
+source = "ai"
+machine = "a1200_060_ks31"
+boot = "hd"
 end = 19.9
 ending = "exit"
 area = [640, 256]
@@ -5014,6 +5023,12 @@ title = "First, Not Last Intro"
 group = "The Maffia"
 source = "script"
 area = [672, 276]
+
+[demozoo.398422]
+title = "First.Fire.Works"
+group = "Pellicus"
+source = "script"
+area = [320, 212]
 
 [demozoo.208646]
 title = "Firstie Intro"
@@ -5876,6 +5891,7 @@ title = "Fly with us Through Stars"
 group = "Pepsi Drinkers Inc"
 source = "ai"
 events = [{ at = 12.06, key = "esc" }, { at = 12.24, key = "esc" }]
+area = [320, 256]
 
 [demozoo.259726]
 title = "Flying Bubbles"
@@ -6678,8 +6694,8 @@ area = [640, 256]
 title = "Franz Fonts Disk"
 group = "Digitech / The Knight Hawks / Italian Bad Boys"
 source = "ai"
-result = "unknown"
-note = "IBBintro reboots repeatedly on a500_ks12_512k. A1200 KS3.1 HD stays on a bare AmigaDOS window."
+result = "broken"
+note = "The standalone IBBintro faults during A500 startup and never reaches the fonts intro on A1200 KS3.1."
 
 [demozoo.215024]
 title = "Fraud 3 Intro"
@@ -6793,6 +6809,7 @@ title = "Freddys Intro"
 group = "Crack Band Crew"
 source = "ai"
 machine = "a500_512k"
+area = [640, 263]
 
 [demozoo.240076]
 title = "Freddys Revenge"
@@ -7400,6 +7417,7 @@ source = "ai"
 machine = "a1200_060"
 events = [{ at = 50.0, key = "lmb", pos = [246, 400] }]
 run = "motor68k"
+area = [640, 256]
 
 [demozoo.224236]
 title = "Frost-Stein"
@@ -7525,6 +7543,7 @@ title = "Frustration"
 group = "Vamps"
 source = "ai"
 run = "Vamps-frustration"
+area = [346, 248]
 
 [demozoo.318225]
 title = "Frustro"
@@ -7965,6 +7984,7 @@ title = "Full Moon"
 group = "Virtual Dreams"
 source = "ai"
 machine = "a1200_fast"
+area = [656, 283]
 
 [demozoo.493]
 title = "Full of Enjoyment"
@@ -8352,6 +8372,7 @@ title = "Future"
 group = "Gods"
 source = "ai"
 machine = "a1200"
+area = [320, 263]
 
 [demozoo.179520]
 title = "Future Balls"
@@ -8422,6 +8443,7 @@ title = "Future Intro 9"
 group = "Alpha Flight / Active Cracking Force"
 source = "ai"
 machine = "a500_512k"
+area = [320, 209]
 
 [demozoo.202823]
 title = "Future of Limits"

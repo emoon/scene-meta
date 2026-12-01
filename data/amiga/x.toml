@@ -474,6 +474,7 @@ group = "Zenon"
 source = "ai"
 machine = "a1200_060"
 events = [{ at = 36.0, key = "lamiga_v" }, { at = 44.0, key = "lmb", pos = [124, 182] }, { at = 48.0, key = "lmb", pos = [69, 397] }]
+area = [640, 256]
 
 [demozoo.223393]
 title = "X-Mastro"

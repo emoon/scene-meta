@@ -257,6 +257,7 @@ group = "Zenon"
 source = "ai"
 machine = "a1200_060"
 events = [{ at = 36.0, key = "lamiga_v" }, { at = 44.0, key = "lmb", pos = [68, 397] }]
+area = [640, 256]
 
 [demozoo.150134]
 title = "Kansainvalta"
@@ -461,8 +462,9 @@ area = [320, 200]
 [demozoo.223510]
 title = "Keep Cool"
 group = "German Spreading Crew"
-source = "script"
+source = "ai"
 result = "broken"
+note = "The archive includes the picture and sound assets. Startup aborts when OpenDiskFont cannot find `tempfont.font` size 10, and the A500 shows a task-held requester."
 
 [demozoo.238966]
 title = "Keep Cool"
@@ -651,6 +653,7 @@ group = "Tulou / Traktor"
 source = "ai"
 machine = "a1200_fast"
 events = [{ at = 18.0, key = "lmb" }]
+area = [320, 256]
 
 [demozoo.238076]
 title = "Khul the Module"
@@ -931,7 +934,9 @@ title = "Killer"
 group = "CNCD"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "Killer.exe"
+area = [320, 199]
 
 [demozoo.191776]
 title = "Killer"
@@ -1073,6 +1078,13 @@ end = 329.8
 ending = "loop"
 area = [320, 254]
 
+[demozoo.397790]
+title = "Kindergarden 1996 invitation"
+group = "Contraz"
+source = "script"
+machine = "a1200_030"
+area = [638, 512]
+
 [demozoo.2886]
 title = "Kindergarden Intro"
 group = "Triumph"
@@ -1184,6 +1196,7 @@ title = "Kirbys Lokeland"
 group = "Lemon."
 source = "ai"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.254506]
 title = "Kishone Ogoorki Intro"
@@ -1206,10 +1219,9 @@ title = "Kiss My Jazz Intro"
 group = "Pic Saint Loup / Appendix"
 source = "ai"
 machine = "a1200_fast"
-events = [
-  { at = 20, key = "ramiga_o" },
-  { at = 30, key = "ramiga_o" },
-]
+runs_best_on = "a1200_060"
+events = [{ at = 20, key = "ramiga_o" }, { at = 30, key = "ramiga_o" }]
+area = [640, 256]
 
 [demozoo.378211]
 title = "Kitten Mittens"
@@ -1254,6 +1266,12 @@ runs_best_on = "a1200_060"
 end = 174.1
 ending = "still"
 area = [320, 268]
+
+[demozoo.397928]
+title = "KJ0TIL BIRTHDAY DEMO"
+group = "Triumph"
+source = "script"
+area = [320, 400]
 
 [demozoo.226953]
 title = "Kjæld Kjæld Pornomodel"
@@ -1434,8 +1452,9 @@ area = [320, 200]
 [demozoo.228726]
 title = "Knight Rider Demo 1"
 group = "Knightrider"
-source = "script"
+source = "ai"
 result = "broken"
+note = "Knightrider aborts during startup when OpenDiskFont cannot find `ruby.font` size 8. The standalone download also omits `halfzap.font` and `zap-6.font`."
 
 [demozoo.230492]
 title = "Knin Peaks"
@@ -1692,8 +1711,9 @@ area = [320, 256]
 [demozoo.247892]
 title = "Kotka"
 group = "Ksylitol"
-source = "script"
-result = "unknown"
+source = "ai"
+result = "broken"
+note = "The Avesoft EasyDemo control file references sys:logo, which is missing from the archive. The supplied loader fails and returns to AmigaDOS."
 
 [demozoo.253355]
 title = "Kotzflash Pack Preview"
@@ -1722,8 +1742,9 @@ area = [320, 254]
 [demozoo.139682]
 title = "KoWoDo"
 group = "KoWoDo"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "KoWoDo prints its ASCII picture and exits to the CLI. The brief, silent drawing does not meet the gate's activity threshold."
 
 [demozoo.227103]
 title = "Kraaks"
@@ -2100,8 +2121,10 @@ area = [336, 272]
 [demozoo.75533]
 title = "Kühlschränke"
 group = "Bluebox Cinematique Gmbh"
-source = "script"
-boot = "floppy"
+source = "ai"
+machine = "a1200_030"
+boot = "hd"
+events = [{ at = 24, key = "lmb", pos = [29, 92] }]
 end = 19.7
 ending = "exit"
 area = [640, 256]

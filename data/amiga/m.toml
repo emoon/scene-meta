@@ -249,6 +249,7 @@ area = [320, 272]
 title = "Made In Austria"
 group = "Scoopex"
 source = "ai"
+area = [320, 217]
 
 [demozoo.110590]
 title = "Made In Croatia"
@@ -581,8 +582,8 @@ area = [368, 280]
 title = "Magical Zone 1 Menu"
 group = "Paradise"
 source = "ai"
-result = "unknown"
-note = "A500 HD with 1 MB chip and Kickstart 1.2 floppy both stay on the AmigaDOS console."
+result = "broken"
+note = "The only executable branches to itself at entry, before its unpacker. The original menu never starts from this copy."
 
 [demozoo.253365]
 title = "Magical Zone 20 Intro"
@@ -905,8 +906,8 @@ area = [320, 256]
 [demozoo.221696]
 title = "Malestar General"
 group = "Balance"
-source = "script"
-boot = "floppy"
+source = "ai"
+boot = "hd"
 end = 20.7
 ending = "exit"
 area = [640, 256]
@@ -1101,6 +1102,7 @@ title = "Maniac demo down"
 group = "Crazy Maniacs of Hades"
 source = "ai"
 events = [{ at = 90.0, key = "lmb" }]
+area = [320, 271]
 
 [demozoo.263721]
 title = "Maniac Mansion"
@@ -1206,7 +1208,7 @@ source = "ai"
 machine = "a1200_030"
 result = "crashes-later"
 run = "manure.exe"
-note = "Halts while rendering soundtrack samples on 68030 and 68060."
+note = "Manure halts during soundtrack sample rendering. On the A1200/030, Amiberry reports an unmapped instruction fetch at about 100 s from HD and 94 s from the generated floppy."
 
 [demozoo.229400]
 title = "Mapper Demo"
@@ -1677,6 +1679,7 @@ group = "Cryptoburners"
 source = "ai"
 boot = "floppy"
 run = "CRB-Materialized"
+area = [352, 568]
 
 [demozoo.260784]
 title = "Math-Amation"
@@ -1706,6 +1709,7 @@ source = "ai"
 machine = "a500_1mb"
 disks = ["MATHIC-MegademoA.DMS", "MATHIC-MegademoB.DMS"]
 events = [{ at = 385.0, disk = 2 }, { at = 390.0, key = "lmb" }]
+area = [768, 288]
 
 [demozoo.188221]
 title = "Maths Essay"
@@ -1729,8 +1733,8 @@ area = [320, 256]
 [demozoo.253832]
 title = "Matrix Joined"
 group = "Phantasy"
-source = "script"
-boot = "floppy"
+source = "ai"
+boot = "hd"
 end = 25.6
 ending = "exit"
 area = [640, 256]
@@ -2014,8 +2018,8 @@ area = [320, 246]
 title = "McDisk 4 Spread Intro"
 group = "Tristar and Red Sector Inc."
 source = "ai"
-result = "unknown"
-note = "A500 HD with 1 MB chip and Kickstart 1.2 floppy both stay on the AmigaDOS console."
+result = "broken"
+note = "The executable is stuck at a self-branch at its entry point. The McDisk intro code is unreachable in the mirrored copy."
 
 [demozoo.272371]
 title = "McDisk 5 Intro"
@@ -2442,6 +2446,7 @@ source = "ai"
 machine = "a500_1mb"
 boot = "floppy"
 run = "Prologic"
+area = [640, 256]
 
 [demozoo.262818]
 title = "Meeting Intro"
@@ -2618,8 +2623,11 @@ area = [320, 256]
 title = "Mega Demo"
 group = "Deathstar"
 source = "ai"
-result = "unknown"
-note = "A500 reaches the magazine and animated artwork. Disk B inserted at 295 s was unread after Space."
+machine = "a500_1mb_chip"
+boot = "floppy"
+disks = ["Deathstar-MegademoA.dms", "Deathstar-MegademoB.dms"]
+events = [{ at = 135, key = "lmb" }, { at = 235, key = "lmb" }, { at = 257, key = "esc" }, { at = 274, key = "lmb" }, { at = 284, disk = 2 }, { at = 288, key = "space" }]
+area = [734, 268]
 
 [demozoo.153783]
 title = "Mega Demo"
@@ -2859,8 +2867,8 @@ area = [365, 239]
 title = "Mega-Demo"
 group = "Treacl"
 source = "ai"
-result = "unknown"
-note = "Stock A500 plays disk A. Disk B in DF1 stays unread through 150 s. The disks have separate reset boot blocks."
+result = "crashes-later"
+note = "Disk A boots and the A-to-B swap can load. The timed B-to-C transition hits alert 00000004 before disk C loads."
 
 [demozoo.19014]
 title = "Mega-Demo Preview"
@@ -3014,9 +3022,7 @@ title = "Megademo"
 group = "Budbrain"
 source = "ai"
 result = "broken"
-disks = ["BUDBRAIN-Megademo1a.dms", "BUDBRAIN-Megademo1b.dms"]
-events = [{ at = 317.8, disk = 2 }, { at = 322.8, key = "lmb" }]
-note = "asks for disk 1 again 7 s after disk 2 loaded, which no swap can say: the player puts in disks 2 and up only"
+note = "The player can reinsert disk 1 and resume the movie loader. The tested timing did not confirm disk 2 loading before the return swap."
 
 [demozoo.2183]
 title = "Megademo"
@@ -3024,6 +3030,7 @@ group = "Cryptoburners"
 source = "ai"
 machine = "a500_ks12"
 ending = "interactive"
+area = [644, 251]
 
 [demozoo.5206]
 title = "Megademo"
@@ -3089,9 +3096,9 @@ note = "the sweep only reached disk 1 of 2"
 [demozoo.70419]
 title = "Megademo"
 group = "Balloons"
-source = "script"
+source = "ai"
 result = "broken"
-disks = ["BALLOONS-MegademoA.dms", "BALLOONS-MegademoB.dms"]
+note = "Disk A stalls on a blank screen on the default A500 and double-faults at about 27 s on the 1 MB A500. Both DMS archives pass their integrity test."
 
 [demozoo.145642]
 title = "Megademo"
@@ -3193,6 +3200,7 @@ group = "Legion 7"
 source = "ai"
 machine = "a500_512k"
 events = [{ at = 33.0, key = "rmb" }, { at = 55.0, key = "lmb" }]
+area = [352, 256]
 
 [demozoo.167262]
 title = "Megademo"
@@ -3467,7 +3475,7 @@ group = "Design House"
 source = "ai"
 machine = "a500_ks12_512k"
 result = "crashes-later"
-note = "Double-fault halt during the load after the green-frame scroller."
+note = "The A500 with Kickstart 1.3 and 512 KB double-faults at 96.4 s while loading after the green-frame scroller. The Kickstart 1.2 preset sometimes goes silent at the same transition and can continue with a different seed."
 
 [demozoo.227083]
 title = "Megademo"
@@ -3722,6 +3730,12 @@ group = "The Fast Guys"
 source = "script"
 area = [736, 280]
 
+[demozoo.395368]
+title = "Megademo"
+group = "Oxygen"
+source = "script"
+area = [352, 258]
+
 [demozoo.97452]
 title = "Megademo $B"
 group = "Gunnars Farvebio"
@@ -3739,6 +3753,7 @@ group = "Gunnars Farvebio"
 source = "ai"
 machine = "a1200_fast"
 run = "Megademo$C.bat"
+area = [1412, 558]
 
 [demozoo.37806]
 title = "Megademo $d"
@@ -4092,6 +4107,7 @@ source = "ai"
 kind = "menu"
 disks = ["SCOOPEX-Megademo2A.DMS", "SCOOPEX-Megademo2B.DMS", "SCOOPEX-Megademo2C.DMS"]
 events = [{ at = 30.0, key = "return" }, { at = 120.0, key = "return" }]
+area = [320, 270]
 note = "Scoopex Megademo II part list (preface, opening, ...)"
 
 [demozoo.265078]
@@ -4529,7 +4545,7 @@ title = "Megademo IV 2"
 group = "Artwork"
 source = "ai"
 result = "unknown"
-note = "Both 68060 ROMs reach the ARTWORKS MEGADEMO IV 2 title. Return and Space leave it on the title through 85s."
+note = "The native AGA build reaches the title on the 68060 and stalls there. Mouse and joystick input do not advance it."
 
 [demozoo.116196]
 title = "Megademo IV: Devil's Key"
@@ -5871,7 +5887,7 @@ title = "Message Center 6 Intro"
 group = "Addonic"
 source = "ai"
 result = "unknown"
-note = "Addonic-MessageCenter6Intro stays at CLI on a 512K HD boot and on a500_ks12_512k floppy."
+note = "The standalone Addonic intro silently returns to AmigaDOS. The tested media did not reveal a specific missing file or an alert."
 
 [demozoo.232319]
 title = "Message Center Editor II V1.1E Intro"
@@ -5941,6 +5957,7 @@ source = "ai"
 machine = "a1200_060"
 events = [{ at = 42.0, key = "lmb", pos = [246, 400] }]
 run = "metabrain/start_metabrain"
+area = [640, 256]
 
 [demozoo.313254]
 title = "METAdemo"
@@ -5979,6 +5996,7 @@ title = "Metal Demo"
 group = "Brainstorm"
 source = "ai"
 machine = "a500_ks12_512k"
+area = [384, 268]
 
 [demozoo.270922]
 title = "Metal Demo"
@@ -6117,6 +6135,7 @@ source = "ai"
 kind = "menu"
 disks = ["BRS-Meteli4A.dms", "BRS-Meteli4B.dms"]
 events = [{ at = 80.0, disk = 2 }, { at = 85.0, key = "rmb" }]
+area = [328, 227]
 note = "part list under the Meteli IV logo, scroller"
 
 [demozoo.236342]
@@ -6257,6 +6276,7 @@ group = "mayHem"
 source = "ai"
 machine = "a1200_060_ks31"
 run = "dhl2023.aga"
+area = [312, 240]
 
 [demozoo.107019]
 title = "Mi lett volna ha..."
@@ -6618,8 +6638,9 @@ area = [320, 256]
 [demozoo.222644]
 title = "Millenium"
 group = "Venom"
-source = "script"
-result = "unknown"
+source = "ai"
+result = "unsupported"
+note = "The AMOS demo requires standard Workbench diamond.font bitmaps (diamond/12, diamond/20), which are missing from our a1200.boot Fonts drawer."
 
 [demozoo.28768]
 title = "Millennium"
@@ -6658,8 +6679,10 @@ title = "Mimosa House"
 group = "PSY-S"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 boot = "hd"
 run = "---Mimosa.exe"
+area = [640, 512]
 
 [demozoo.223627]
 title = "Min Andra Demo"
@@ -6802,8 +6825,8 @@ area = [400, 285]
 title = "Mind Funk Preview"
 group = "The Electronic Knights"
 source = "ai"
-result = "unknown"
-note = "A500 with 1 MB chip and A1200 KS3.1 stay on the AmigaDOS console."
+result = "broken"
+note = "The mirrored original enters an infinite branch at its first instruction. The packed preview code follows but is unreachable."
 
 [demozoo.366040]
 title = "Mind Illusions"
@@ -6861,14 +6884,18 @@ title = "Mind Traveller"
 group = "Limited Edition"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "mindtraveller.exe"
+area = [640, 256]
 
 [demozoo.18185]
 title = "Mindabuse"
 group = "Limited Edition"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 run = "LED-Mindabuse"
+area = [640, 256]
 
 [demozoo.288559]
 title = "Mindblaster Dentro"
@@ -7312,10 +7339,9 @@ area = [352, 275]
 [demozoo.259718]
 title = "Mini Micro Intro"
 group = "Supreme"
-source = "script"
-end = 38.8
-ending = "exit"
-area = [640, 274]
+source = "ai"
+result = "unknown"
+note = "The animation runs visibly. Its silent display changes do not meet the normal gate's activity requirement."
 
 [demozoo.223684]
 title = "Mini Partintro"
@@ -7403,6 +7429,7 @@ area = [320, 223]
 title = "Mini-Sine Intro aka English Lessons"
 group = "Share and Enjoy / Scoopex"
 source = "ai"
+area = [640, 256]
 
 [demozoo.242891]
 title = "Mini-Vector Intro"
@@ -7941,6 +7968,8 @@ title = "Mnemonics"
 group = "Haujobb"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
+area = [672, 484]
 
 [demozoo.52038]
 title = "Mo'Saik"
@@ -7985,7 +8014,7 @@ title = "Moca"
 group = "Floppy"
 source = "ai"
 result = "unknown"
-note = "FLP-MOCAP.EXE exits with return code -2 on a1200_060_ks31."
+note = "The mirrored executable exits during startup and looks for cybergraphics.library. Whether this build requires a CyberGraphX screen is unconfirmed."
 
 [demozoo.241747]
 title = "Modeler Converter"
@@ -8452,6 +8481,7 @@ source = "ai"
 machine = "a1200_060"
 events = [{ at = 42.0, key = "lmb", pos = [246, 400] }]
 run = "motorAmiga68k"
+area = [640, 256]
 
 [demozoo.237901]
 title = "Monster Demo"
@@ -8865,8 +8895,9 @@ area = [608, 512]
 [demozoo.139681]
 title = "MOS 2"
 group = "MarK"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "MOS 2 draws silent ASCII artwork in the CLI and exits normally on A1200. Its presentation finishes below the gate's activity threshold."
 
 [demozoo.144697]
 title = "Mosaik"
@@ -9338,10 +9369,7 @@ source = "ai"
 machine = "a500_1mb_chip"
 boot = "hd"
 run = "demo-script!!"
-events = [
-  { at = 40, key = "lmb" },
-  { at = 60, key = "space" },
-]
+area = [384, 284]
 
 [demozoo.251422]
 title = "Multi Part Demo"
@@ -9520,6 +9548,12 @@ source = "script"
 machine = "a1200"
 end = 325.0
 ending = "loop"
+area = [320, 256]
+
+[demozoo.399016]
+title = "Multimedialny Serek Topiony"
+group = "Odjazd Pasibrzucha"
+source = "script"
 area = [320, 256]
 
 [demozoo.269716]
@@ -10064,11 +10098,9 @@ area = [640, 265]
 [demozoo.2165]
 title = "Mutually Excluded"
 group = "Crusaders"
-source = "script"
-boot = "floppy"
-end = 24.6
-ending = "exit"
-area = [640, 256]
+source = "ai"
+result = "unknown"
+note = "The generated floppy reaches an AmigaDOS command error. A reliable boot for the loose executable remains unverified."
 
 [demozoo.337617]
 title = "Muuntuja"
@@ -10194,7 +10226,9 @@ title = "My Kingdom"
 group = "Haujobb / Scoopex"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "MyKing.bat"
+area = [320, 256]
 
 [demozoo.335]
 title = "My Life As A Pizza"
@@ -10433,6 +10467,12 @@ source = "script"
 end = 285.0
 ending = "loop"
 area = [640, 287]
+
+[demozoo.398251]
+title = "Mythweaver"
+group = "Triumph"
+source = "script"
+area = [329, 256]
 
 [demozoo.362809]
 title = "Märr i krimskrams"

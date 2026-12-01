@@ -28,6 +28,7 @@ source = "ai"
 machine = "a1200"
 disks = ["Talent-QED2-A.dms", "Talent-QED2-B.dms"]
 events = [{ at = 50.0, disk = 2 }, { at = 55.0, key = "lmb" }]
+area = [704, 570]
 
 [demozoo.21517]
 title = "QAPMOC"
@@ -55,6 +56,7 @@ title = "Quackbusted"
 group = "Rednex"
 source = "ai"
 machine = "a500_1mb_chip"
+area = [704, 283]
 
 [demozoo.119680]
 title = "Quackbusted 2"
@@ -485,6 +487,7 @@ group = "Embassy"
 source = "ai"
 machine = "a1200_030"
 run = "QuReA.exe"
+area = [320, 260]
 
 [demozoo.29524]
 title = "QuU"

@@ -33,9 +33,8 @@ area = [320, 260]
 title = "Ubehageligt Død Tetris"
 group = "Blueberry"
 source = "ai"
-machine = "a1200_fast"
-result = "unknown"
-note = "Release executable missing from the mirrored competition pack."
+result = "broken"
+note = "The mirrored compo pack has two placeholders for Blueberry's entry and no runnable executable for it."
 
 [demozoo.242713]
 title = "Ubq"
@@ -137,8 +136,9 @@ area = [320, 256]
 [demozoo.307531]
 title = "Ukramiga 32b"
 group = "Nosferatu"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The bootblock renders the intended Ukrainian flag. Its still, silent display does not meet the current activity threshold."
 
 [demozoo.244]
 title = "Ulitro"
@@ -534,6 +534,7 @@ title = "UnderSheet"
 group = "Candle"
 source = "ai"
 events = [{ at = 34.0, key = "lmb", pos = [194, 273] }]
+area = [320, 256]
 
 [demozoo.7671]
 title = "Underworld"
@@ -1079,6 +1080,7 @@ title = "Uridium Demo"
 group = "Soft Sonic Force"
 source = "ai"
 machine = "a500_512k"
+area = [320, 202]
 
 [demozoo.64107]
 title = "Urine"
@@ -1125,10 +1127,8 @@ area = [320, 200]
 title = "Useless"
 group = "Bleifrei"
 source = "ai"
-machine = "a1200_060_ks31"
-boot = "hd"
-run = "starten"
-note = "short silent text intro; holds final AMIGA!! screen as in reference capture"
+result = "unknown"
+note = "The intended silent end screen is visible. The sampled display changes are too brief for the current gate."
 
 [demozoo.237351]
 title = "User Analysis System 1"
@@ -1323,7 +1323,9 @@ title = "Utmost Vacancy"
 group = "Scum"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "Scum/Utmost.exe"
+area = [640, 287]
 
 [demozoo.9056]
 title = "Utopia"

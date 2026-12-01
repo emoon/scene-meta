@@ -547,8 +547,8 @@ def export_proposals(
         if outcome != "promote":
             continue
         title = entry.get("title", "?")
-        if entry.get("source") != "script":
-            log(f"{prod:7d} {title[:32]:<32} {entry.get('source')} entry kept; "
+        if entry.get("source") == "verified":
+            log(f"{prod:7d} {title[:32]:<32} verified entry kept; "
                 f"proposes runs_best_on={compare} ({reason})")
             continue
         out.append((prod, entry, reason))
@@ -604,19 +604,41 @@ def export_best(
         passed_ids.append(prod)
         log(f"{prod:7d} {title[:32]:<32} gate pass on {compare}", flush=True)
 
-    # Re-read live entries before merging so concurrent edits during gating are
+    # Re-read live entries before writing so concurrent edits during gating are
     # preserved and deleted or changed entries are skipped safely.
     live = replay.all_entries(data)
-    approved = []
+    approved_script = []
+    approved_ai = {}
     for prod in passed_ids:
         cur = live.get(prod)
-        if (cur is None or cur.get("source") != "script"
+        if (cur is None or cur.get("source") == "verified"
                 or cur.get("runs_best_on") or cur.get("result")
                 or gatelog.name(cur) != gatelog.name(by_id[prod])):
             continue
-        approved.append(("demozoo", prod, {**cur, "runs_best_on": compare}))
+        updated = {**cur, "runs_best_on": compare}
+        if cur.get("source") == "script":
+            approved_script.append(("demozoo", prod, updated))
+        else:
+            approved_ai[prod] = updated
 
-    report = merge.merge(data, approved) if approved else None
+    report = merge.merge(data, approved_script) if approved_script else None
     written = report.replaced if report else 0
+    if approved_ai:
+        from .. import document
+        for path in sorted(data.glob("*.toml")):
+            if path.name == "machines.toml":
+                continue
+            text = path.read_text(encoding="utf-8")
+            preamble, blocks = document.split(text)
+            changed = False
+            for prod, updated in approved_ai.items():
+                key = ("demozoo", prod)
+                if key in blocks:
+                    blocks[key] = document.render("demozoo", prod, updated)
+                    changed = True
+                    written += 1
+            if changed:
+                path.write_text(document.join(preamble, blocks.values()),
+                                encoding="utf-8")
     log(f"{len(candidates)} proposed; {len(passed_ids)} passed gate; {failed} failed; {written} written")
     return 0

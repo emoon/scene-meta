@@ -967,6 +967,7 @@ title = "Parental Interference"
 group = "Software of Sweden"
 source = "ai"
 disks = ["SOS_ParInterf.adf"]
+area = [320, 256]
 
 [demozoo.250556]
 title = "Paris Copenhagen Oslo"
@@ -1555,8 +1556,8 @@ area = [320, 256]
 title = "Party Demodisk"
 group = "The Arcadia Team"
 source = "ai"
-result = "unknown"
-note = "A1200/060 KS3.1 HD opens S2 Gametro. The production folder lacks the other disk-pack members."
+result = "broken"
+note = "The mirror has three loose members of the four-part pack. The complete Party Demodisk and Later On cannot be selected from this production folder."
 
 [demozoo.218176]
 title = "Party Dentro"
@@ -1920,8 +1921,8 @@ area = [640, 259]
 [demozoo.231188]
 title = "Party Invitation"
 group = "Creators"
-source = "script"
-boot = "floppy"
+source = "ai"
+boot = "hd"
 end = 26.7
 ending = "exit"
 area = [640, 256]
@@ -2505,6 +2506,7 @@ area = [352, 268]
 title = "Paskahor"
 group = "Joga"
 source = "ai"
+area = [320, 200]
 note = "runs COLOR00 raster effect without click; LMB exits into greeting text and crashes"
 
 [demozoo.217286]
@@ -2554,10 +2556,9 @@ group = "3 Little Elks"
 source = "ai"
 machine = "a1200_030"
 boot = "hd"
+events = [{ at = 25, key = "lmb", pos = [290, 295] }]
 run = "3LE-TheTale.exe"
-events = [
-  { at = 15, key = "lmb", pos = [290, 295] },
-]
+area = [624, 512]
 
 [demozoo.168675]
 title = "Passionate"
@@ -2572,6 +2573,13 @@ title = "Passionate Pack 1 Intro"
 group = "Passion"
 source = "script"
 area = [352, 256]
+
+[demozoo.398842]
+title = "Passione Amiga Daymo"
+group = "Razdee"
+source = "script"
+machine = "a500_2mb_chip"
+area = [320, 234]
 
 [demozoo.235094]
 title = "Passoa"
@@ -3282,6 +3290,8 @@ area = [320, 256]
 title = "Phase 1"
 group = "Hypnos"
 source = "ai"
+runs_best_on = "a1200_060"
+area = [640, 270]
 
 [demozoo.37213]
 title = "Phase One"
@@ -3781,8 +3791,9 @@ area = [320, 256]
 [demozoo.230496]
 title = "Pinball Dreams"
 group = "Reality"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "A500 displays the short Pinball Dreams intro. The gate’s normal sampling misses enough of its activity to leave the entry unconfirmed."
 
 [demozoo.245105]
 title = "Pinball Dreams Legal Trainer"
@@ -4146,6 +4157,7 @@ source = "ai"
 machine = "a1200_030"
 boot = "hd"
 run = "vtr-plz.exe"
+area = [320, 256]
 
 [demozoo.239714]
 title = "Planet 1 Intro"
@@ -4170,6 +4182,12 @@ group = "Drifters / Crux"
 source = "script"
 machine = "a1200_fast"
 area = [592, 512]
+
+[demozoo.398604]
+title = "Planet Bootblock"
+group = "gigabates"
+source = "script"
+area = [320, 255]
 
 [demozoo.292294]
 title = "Planet Disco Balls"
@@ -4285,6 +4303,12 @@ title = "Plasma"
 group = "Mexx"
 source = "script"
 area = [320, 200]
+
+[demozoo.356068]
+title = "Plasma Bootintro"
+group = "The Electronic Knights"
+source = "script"
+area = [320, 226]
 
 [demozoo.240725]
 title = "Plasma Copper Demo"
@@ -4589,6 +4613,13 @@ end = 258.0
 ending = "exit"
 area = [365, 280]
 
+[demozoo.5315]
+title = "Playbyte Commercial"
+group = "Shining"
+source = "script"
+machine = "a500_1mb"
+area = [686, 544]
+
 [demozoo.235097]
 title = "Please Don't Eat Me"
 group = "Arise"
@@ -4793,6 +4824,7 @@ group = "Falcons / The Mental Hospital"
 source = "ai"
 machine = "a1200"
 boot = "hd"
+area = [736, 285]
 note = "Falcons&TMH-Pogo.lha; disk 1 does not boot"
 
 [demozoo.294344]
@@ -4855,10 +4887,9 @@ title = "Points SO"
 group = "PURe"
 source = "ai"
 machine = "a1200_060_ks31"
+events = [{ at = 20, key = "ramiga_o" }]
 run = "PointsSO"
-events = [
-  { at = 20, key = "ramiga_o" },
-]
+area = [640, 256]
 
 [demozoo.5911]
 title = "Poison"
@@ -5054,6 +5085,7 @@ area = [320, 255]
 title = "Polygons Dream"
 group = "Twilight"
 source = "ai"
+area = [320, 256]
 
 [demozoo.193944]
 title = "Polymorf"
@@ -5170,7 +5202,9 @@ title = "Popgun"
 group = "Paragon"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "popgun.exe"
+area = [320, 198]
 
 [demozoo.44749]
 title = "Popjunkie"
@@ -5917,6 +5951,7 @@ group = "Arise"
 source = "ai"
 machine = "a1200_060_ks31"
 boot = "hd"
+area = [352, 265]
 
 [demozoo.242816]
 title = "Precious Stones 1 Intro"
@@ -6643,6 +6678,7 @@ source = "ai"
 machine = "a1200_fast"
 events = [{ at = 30.0, key = "lamiga_v" }, { at = 40.0, key = "ramiga_o" }]
 run = "projectbreath-figa/Project_Breath"
+area = [640, 256]
 
 [demozoo.24196]
 title = "Project Edis"
@@ -6665,7 +6701,7 @@ title = "Project N"
 group = "Nuance"
 source = "ai"
 result = "unknown"
-note = "Returns to a blank DOS prompt on a1200, a1200_030 and a1200_060_ks31."
+note = "The executable returns to AmigaDOS without showing the intro on the tested A1200 setups. The launch failure remains undiagnosed."
 
 [demozoo.262422]
 title = "Project T"
@@ -6686,8 +6722,8 @@ area = [320, 256]
 title = "Project W"
 group = "The Planet of Leather Moomins"
 source = "ai"
-result = "unknown"
-note = "Both 68060 HD boots stay at CLI. a1200_060 floppy boot gives #8000000b at ~10s."
+result = "crashes-later"
+note = "The generated floppy plays on the 68030 but ends in alert 0100000F. The stock 68060 floppy boots fail earlier with alert 8000000B."
 
 [demozoo.45604]
 title = "Project42"
@@ -6747,8 +6783,9 @@ area = [361, 255]
 [demozoo.254527]
 title = "Promax Intro 1"
 group = "Atomic Team"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "A 2 MB chip A500 displays the Promax logo on HD. The still, silent frame falls below the gate threshold."
 
 [demozoo.61932]
 title = "Promille"
@@ -6917,6 +6954,13 @@ end = 233.3
 ending = "still"
 area = [736, 256]
 
+[demozoo.398926]
+title = "Prototype"
+group = "Soldiers And Flowers"
+source = "script"
+machine = "a1200"
+area = [640, 512]
+
 [demozoo.1067]
 title = "Prototype 1"
 group = "Haujobb"
@@ -7084,8 +7128,8 @@ area = [320, 255]
 title = "Psychedelic Dreams"
 group = "Titanics"
 source = "ai"
-result = "unknown"
-note = "a500_1mb_chip HD stays at CLI after left click and Space. a500_ks12_512k floppy stays at AmigaDOS."
+result = "broken"
+note = "The mirrored Psychedelic Dreams executable starts in a self-branch and cannot enter the unpacker."
 
 [demozoo.166444]
 title = "Psychedelic Invation"
@@ -7226,6 +7270,7 @@ title = "Psycotic Robot"
 group = "Squirrelz"
 source = "ai"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.206636]
 title = "Psygnosis Demo"

@@ -255,9 +255,9 @@ area = [720, 284]
 [demozoo.7622]
 title = "Galerie"
 group = "Stellar"
-source = "script"
+source = "ai"
 result = "unknown"
-note = "the sweep saw works on a1200_fast; no entry of it passed the gate"
+note = "The archive startup sequence runs Galerie with CPU mode and mixing-rate arguments. The player needs a way to start that sequence with the archive root as its working directory."
 
 [demozoo.31996]
 title = "Galerie Remix"
@@ -711,8 +711,9 @@ area = [320, 200]
 [demozoo.262870]
 title = "GCS Revival"
 group = "The Special Brothers"
-source = "script"
+source = "ai"
 result = "broken"
+note = "TSB-Revival stops at a Software error – task held requester about 20–25 s after power-on on the tested A500 presets. The generated A500 floppy also stops at the same requester."
 
 [demozoo.233400]
 title = "Geil Intro"
@@ -1018,6 +1019,8 @@ title = "Get A Grep"
 group = "Elcrew"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
+area = [256, 256]
 
 [demozoo.178057]
 title = "Get ass"
@@ -1202,6 +1205,7 @@ group = "Honoo"
 source = "ai"
 machine = "a1200_fast"
 run = "GhostInTheShell"
+area = [320, 255]
 
 [demozoo.252055]
 title = "Ghost Logo"
@@ -1350,8 +1354,9 @@ area = [330, 257]
 title = "Gimme Alcohol"
 group = "Bonzai Bros."
 source = "ai"
-result = "broken"
-note = "Two four-byte words in the NAS executable are zeroed versus both original party copies. a1200_030 reports #80000004."
+machine = "a1200"
+run = "Bonzai.GimmeAlcohol.exe"
+area = [369, 284]
 
 [demozoo.2738]
 title = "Gin And Tronic"
@@ -1707,10 +1712,8 @@ title = "Glory Stars II Paramount's Revenge"
 group = "Scoopex"
 source = "ai"
 machine = "a500_1mb_chip"
-events = [
-  { at = 40, key = "1" },
-  { at = 50, key = "return" },
-]
+events = [{ at = 40, key = "1" }, { at = 50, key = "return" }]
+area = [704, 287]
 
 [demozoo.46066]
 title = "Glory To AMOS Pro"
@@ -1727,7 +1730,9 @@ title = "Glow"
 group = "The Black Lotus"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "TBL-GLOW.EXE"
+area = [640, 210]
 
 [demozoo.224546]
 title = "Glow"
@@ -1957,9 +1962,9 @@ area = [640, 256]
 [demozoo.78450]
 title = "GodsInTheGarden"
 group = "PureLamers"
-source = "script"
+source = "ai"
 result = "unknown"
-run = "Karate"
+note = "The native custom-chip launcher reaches screen selection and then goes black. Running the engine alone leaves out the production script."
 
 [demozoo.24876]
 title = "Goes Lahti - The RNO+DCS Meeting Slideshow"
@@ -2890,6 +2895,7 @@ title = "Greetings Demo"
 group = "Relax"
 source = "ai"
 machine = "a500_512k"
+area = [368, 268]
 
 [demozoo.193682]
 title = "Greetings Intro"
@@ -2971,6 +2977,7 @@ title = "Greetingxscroller"
 group = "Apex"
 source = "ai"
 machine = "a500_1mb"
+area = [400, 126]
 
 [demozoo.241066]
 title = "Greetro"
@@ -3496,11 +3503,9 @@ title = "Guignols Dance 2"
 group = "Apocalypse Bay"
 source = "ai"
 machine = "a1200"
-drives = 2
 kind = "separate-disks"
 disks = ["ApB-GuignolDance2-v1.adf", "ApB-GuignolDance2-v2.adf", "ApB-GuignolDance2-v3.adf"]
-events = [{ at = 135.4, disk = 3 }, { at = 140.4, key = "lmb" }]
-note = "v1, v2, v3 each boot alone to the same loader and play (a1200)"
+area = [352, 522]
 
 [demozoo.21838]
 title = "Guillotine"
@@ -3618,6 +3623,7 @@ source = "ai"
 machine = "a1200_030"
 events = [{ at = 20.0, key = "lmb", pos = [242, 402] }]
 run = "gurkan/start_gurkan"
+area = [640, 256]
 
 [demozoo.226631]
 title = "Gurkomvandling"
@@ -3633,6 +3639,7 @@ group = "Tulou"
 source = "ai"
 machine = "a1200"
 run = "TLU-GURU.exe"
+area = [640, 256]
 
 [demozoo.249892]
 title = "Guru"

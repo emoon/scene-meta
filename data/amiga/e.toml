@@ -240,6 +240,7 @@ title = "Eat 4K"
 group = "J-Boy"
 source = "ai"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.80016]
 title = "Eat Candies"
@@ -368,8 +369,8 @@ area = [352, 285]
 title = "Eclipse"
 group = "Madwizards"
 source = "ai"
-result = "unknown"
-note = "Both 68060 ROMs freeze on a vortex at ~105s after PAL selection, with audio DMA active. Reference playback continues."
+result = "crashes-later"
+note = "Eclipse plays through its opening effects, then the vortex stops changing around 110 seconds. Paula DMA stays active after visible progress stops."
 
 [demozoo.258783]
 title = "Ecstasy"
@@ -489,8 +490,9 @@ area = [640, 250]
 [demozoo.139683]
 title = "eerk"
 group = "Wayne"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The tested A500 launch traps. A1200/060 displays the ASCII piece normally, and the brief, silent CLI draw falls below the gate threshold."
 
 [demozoo.323208]
 title = "Eevertillae on taas asiaa"
@@ -1247,7 +1249,9 @@ title = "Embraced"
 group = "Floppy"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "FLP-EMBRACED.EXE"
+area = [640, 512]
 
 [demozoo.135107]
 title = "Embrolic Coding"
@@ -1530,8 +1534,9 @@ area = [315, 240]
 [demozoo.20271]
 title = "Enemy of Referee"
 group = "Ephidrena / Grey Park"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "Enemy of Referee runs when the executable receives a soundtrack number. The current entry syntax needs a bundled launcher or an argument field to reproduce that launch."
 
 [demozoo.264659]
 title = "Energetic Moving"
@@ -1555,6 +1560,7 @@ title = "Energie"
 group = "Warp 9"
 source = "ai"
 machine = "a1200_060"
+area = [320, 255]
 
 [demozoo.18870]
 title = "Energy - Fraction II"
@@ -1856,6 +1862,7 @@ group = "Nah-Kolor"
 source = "ai"
 machine = "a1200_060"
 run = "episode/Episode.exe"
+area = [640, 512]
 
 [demozoo.219658]
 title = "Epson Scanner"
@@ -1908,8 +1915,8 @@ area = [640, 256]
 title = "Equalogo"
 group = "Slipstream"
 source = "ai"
-result = "unknown"
-note = "Colored raster stripes cover AmigaDOS, then a task-held requester appears. With 2 MB chip it appears at 50 s."
+result = "broken"
+note = "The display shows raster stripes before the task-held requester. The A500-family HD and floppy trials reproduce that startup failure."
 
 [demozoo.169222]
 title = "Equalogo 2"
@@ -1957,8 +1964,9 @@ area = [352, 261]
 [demozoo.208218]
 title = "Equinox BBS Intro - Spread Intro"
 group = "Adept"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The OCS build draws the Equinox BBSTro title card. The tested inputs did not produce sustained activity for the gate."
 
 [demozoo.262332]
 title = "Equintro"
@@ -2492,6 +2500,7 @@ title = "Euskal 3 Vote Disk"
 group = "Necropolis"
 source = "ai"
 events = [{ at = 72.0, key = "lmb", pos = [517, 246] }]
+area = [640, 550]
 
 [demozoo.251774]
 title = "Euskal 4 Vote Disk"
@@ -2499,6 +2508,7 @@ group = "Necropolis"
 source = "ai"
 machine = "a1200"
 events = [{ at = 36.0, key = "lmb", pos = [508, 228] }]
+area = [640, 550]
 
 [demozoo.235048]
 title = "Euskal Amiga Party Invitation"
@@ -2531,8 +2541,9 @@ area = [320, 256]
 [demozoo.139680]
 title = "Evelyn"
 group = "Megacz"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "Evelyn is a short, silent CLI ASCII piece. It displays its artwork and exits before the gate's activity threshold."
 
 [demozoo.377583]
 title = "Even More Bugs"
@@ -2594,6 +2605,7 @@ title = "Everyway"
 group = "H0ffman"
 source = "ai"
 disks = ["Hoffman-Everyway-A500.adf"]
+area = [352, 280]
 
 [demozoo.18450]
 title = "Everywhere"
@@ -3022,7 +3034,9 @@ title = "Exit Planet Dust"
 group = "Artwork"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 run = "dust_runme"
+area = [640, 512]
 
 [demozoo.48220]
 title = "Exodus"

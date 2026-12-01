@@ -358,6 +358,7 @@ group = "Embassy"
 source = "ai"
 machine = "a1200_030"
 run = "bit.exe"
+area = [640, 256]
 
 [demozoo.145313]
 title = "Back In Town"
@@ -539,7 +540,9 @@ area = [342, 284]
 [demozoo.322357]
 title = "Backtro"
 group = "Moods Plateau"
-source = "script"
+source = "ai"
+disks = ["mds-backtro.adf"]
+area = [320, 256]
 
 [demozoo.385573]
 title = "Bacon of Hope"
@@ -765,6 +768,7 @@ source = "ai"
 machine = "a500_1mb_chip"
 run = "loader"
 assign = { WILD = "Demo:" }
+area = [320, 255]
 
 [demozoo.252587]
 title = "Ball Scroller"
@@ -993,8 +997,9 @@ area = [320, 246]
 [demozoo.253329]
 title = "Banana BBS Intro"
 group = "Paradise"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The intro displays a Paradise logo and settles on a simulated BBS login. Input trials left the terminal unchanged and the player scored only the opening activity."
 
 [demozoo.185208]
 title = "Banana Jones"
@@ -1072,14 +1077,17 @@ area = [736, 576]
 [demozoo.358489]
 title = "Bane Swap Intro"
 group = "Whelpz"
-source = "script"
+source = "ai"
 result = "broken"
+note = "Whelpz-BaneSwap stops at a task-held requester on the A500, from either HD or the generated floppy. A1200 Kickstart 3.1 also fails during startup."
 
 [demozoo.40176]
 title = "Bangcock"
 group = "Embassy"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
+area = [320, 200]
 
 [demozoo.213832]
 title = "Banlon - Microintro 2"
@@ -1354,6 +1362,7 @@ title = "Batman is a Motherfucker"
 group = "Arise"
 source = "ai"
 events = [{ at = 12.0, key = "lmb" }]
+area = [704, 279]
 
 [demozoo.316180]
 title = "Batman Rises"
@@ -2085,8 +2094,8 @@ area = [353, 272]
 title = "BBSTro"
 group = "Aussie Alliance"
 source = "ai"
-result = "unknown"
-note = "a500_2mb_chip shows Guru 00000003. A1200 KS3.1 raises 80000003. a500_ks12_512k stays at CLI."
+result = "broken"
+note = "The mirrored BBSTro faults or fails to draw its content on the tested machines. The bare 512K run stays black despite a positive automatic activity score."
 
 [demozoo.203703]
 title = "BBStro"
@@ -2099,8 +2108,9 @@ note = "BBStro overwrites the first instruction of its own VBlank wait, causing 
 [demozoo.209990]
 title = "BBSTro"
 group = "Shades"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The mirrored BBSTro opens a silent BBS card on A500 and exits on left click. The card does not pass the activity gate."
 
 [demozoo.215204]
 title = "BBStro"
@@ -2248,6 +2258,7 @@ title = "Beape"
 group = "mayHem"
 source = "ai"
 machine = "a1200_ks31"
+area = [640, 256]
 
 [demozoo.292287]
 title = "Bears"
@@ -3157,9 +3168,9 @@ area = [352, 260]
 [demozoo.254146]
 title = "Big Business 4 Intro"
 group = "Pleasure"
-source = "script"
+source = "ai"
 machine = "a500_1mb"
-boot = "floppy"
+boot = "hd"
 end = 19.1
 ending = "exit"
 area = [640, 256]
@@ -3397,6 +3408,7 @@ group = "Stoney"
 source = "ai"
 machine = "a1200_fast"
 run = "Runme!"
+area = [640, 256]
 
 [demozoo.227195]
 title = "Bill Gates"
@@ -3437,8 +3449,9 @@ area = [640, 256]
 [demozoo.212947]
 title = "BillyBones Compact"
 group = "LSD"
-source = "script"
+source = "ai"
 result = "broken"
+note = "The HD executable raises an address-error Guru on A500 and A1200. The generated floppy double-faults about 11 s after power-on on the 512 KB Kickstart 1.2 A500."
 
 [demozoo.280562]
 title = "Binary Bill"
@@ -3602,12 +3615,9 @@ area = [336, 282]
 [demozoo.193434]
 title = "Birth Intro"
 group = "Loctite"
-source = "script"
-machine = "a500_2mb_chip"
-boot = "floppy"
-end = 19.3
-ending = "exit"
-area = [640, 256]
+source = "ai"
+result = "unknown"
+note = "The sample trace shows a short launch and return to AmigaDOS. The point at which the intended intro should start remains unresolved."
 
 [demozoo.169515]
 title = "Birthday"
@@ -4350,8 +4360,9 @@ area = [352, 256]
 [demozoo.257114]
 title = "Blerkenwiegel"
 group = "Scoopex"
-source = "script"
-result = "unknown"
+source = "ai"
+boot = "hd"
+area = [320, 200]
 
 [demozoo.250190]
 title = "Bleu de Prusse"
@@ -4366,7 +4377,9 @@ title = "Blind Af Druk"
 group = "Søhesten"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 events = [{ at = 25.0, key = "lmb", pos = [95, 385] }]
+area = [1280, 256]
 
 [demozoo.240014]
 title = "Blip Verts 1"
@@ -5089,6 +5102,12 @@ group = "Kefrens"
 source = "script"
 area = [308, 280]
 
+[demozoo.399042]
+title = "Blueberry 50"
+group = "Amiga Birthday Committee"
+source = "script"
+area = [320, 256]
+
 [demozoo.8127]
 title = "Blues"
 group = "Dual Crew Shining"
@@ -5209,7 +5228,7 @@ title = "Blurya"
 group = "Phibrizzo"
 source = "ai"
 result = "unknown"
-note = "Both bundled native executables display a static white rectangle on a1200_060_ks31."
+note = "Both native executables reach the same static white screen on A1200/060 KS3.1. The tested floppy boot also lacks animation."
 
 [demozoo.229633]
 title = "Blåvitt Cannabisgröt"
@@ -5681,6 +5700,7 @@ source = "ai"
 machine = "a1200"
 events = [{ at = 18.0, key = "p" }, { at = 18.2, key = "r" }, { at = 18.4, key = "e" }, { at = 18.6, key = "t" }, { at = 18.8, key = "e" }, { at = 19.0, key = "e" }, { at = 19.2, key = "n" }]
 run = "Depth.BolBoller.exe"
+area = [640, 512]
 
 [demozoo.18879]
 title = "Bol Dür"
@@ -5788,6 +5808,7 @@ group = "Camel Kaos"
 source = "ai"
 machine = "a1200_fast"
 run = "CK-Bombfire.exe"
+area = [640, 256]
 
 [demozoo.313715]
 title = "Bombtriangles"
@@ -5871,7 +5892,7 @@ title = "Bonometro"
 group = "Syndrome"
 source = "ai"
 result = "unknown"
-note = "Reports Font not available on a1200_030 and a1200_060_ks31, including with FONTS=SYS:Fonts."
+note = "Bonometro prints 'Font not available' and exits during startup. The archive bundles no fonts, but the specific missing font name has not been identified, so it is unconfirmed whether a release asset or a Workbench/third-party font is missing."
 
 [demozoo.196083]
 title = "Bontro"
@@ -6187,9 +6208,9 @@ area = [320, 256]
 [demozoo.193689]
 title = "Boot Intro"
 group = "Random Access"
-source = "script"
+source = "ai"
 result = "unknown"
-note = "the sweep saw works-short on a500; no entry of it passed the gate"
+note = "The Random Access animation plays briefly and exits to AmigaDOS. The stock player undersamples the short effect."
 
 [demozoo.221470]
 title = "Boot Intro"
@@ -6305,6 +6326,12 @@ group = "Gigaflops"
 source = "script"
 area = [80, 157]
 
+[demozoo.329668]
+title = "Boot Intro"
+group = "Chaos / Megadeth"
+source = "script"
+area = [320, 256]
+
 [demozoo.330433]
 title = "Boot Intro"
 group = "Alpha Flight"
@@ -6322,6 +6349,18 @@ end = 21.7
 ending = "exit"
 area = [319, 68]
 
+[demozoo.331029]
+title = "Boot intro"
+group = "Black Monks"
+source = "script"
+area = [336, 236]
+
+[demozoo.340997]
+title = "Boot Intro"
+group = "Skid Row"
+source = "script"
+area = [320, 200]
+
 [demozoo.341082]
 title = "Boot Intro"
 group = "101 The Maltese Hackers"
@@ -6330,6 +6369,12 @@ machine = "a500_512k"
 end = 20.2
 ending = "loop"
 area = [320, 265]
+
+[demozoo.342999]
+title = "Boot intro"
+group = "Fairlight"
+source = "script"
+area = [352, 8]
 
 [demozoo.346200]
 title = "Boot Intro"
@@ -6351,11 +6396,24 @@ group = "The Star Frontiers"
 source = "script"
 area = [352, 284]
 
+[demozoo.344428]
+title = "Boot Intro #2"
+group = "Infect"
+source = "script"
+area = [320, 256]
+
 [demozoo.241873]
 title = "Boot Intro '89"
 group = "Dual Crew"
+source = "ai"
+result = "broken"
+note = "The mirrored Boot89 writes its animation tables beyond the allocated hunk. Starting the animation with the left mouse button gives a task-held requester on A500."
+
+[demozoo.344427]
+title = "Boot Intro (Scoopex Cebit 93)"
+group = "Infect"
 source = "script"
-result = "unknown"
+area = [640, 256]
 
 [demozoo.220865]
 title = "Boot Intro - Hot Stuff"
@@ -6408,8 +6466,9 @@ area = [320, 200]
 [demozoo.233741]
 title = "Boot-Intro"
 group = "Analog"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The DMS contains a working short boot animation and no DOS filesystem. AmigaDOS asks for a disk after the animation hands control back."
 
 [demozoo.234971]
 title = "Boot-Intro"
@@ -6452,8 +6511,9 @@ area = [640, 272]
 [demozoo.234712]
 title = "Booter"
 group = "Axxess"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The Axxess title card opens and waits for a left click to exit. The static title does not satisfy the activity gate."
 
 [demozoo.272064]
 title = "Booter"
@@ -6464,8 +6524,8 @@ area = [730, 270]
 [demozoo.185204]
 title = "Bootfail"
 group = "Void"
-source = "script"
-machine = "a1200_030"
+source = "ai"
+machine = "a1200_060_ks31"
 end = 27.5
 ending = "loop"
 area = [320, 256]
@@ -6586,6 +6646,7 @@ title = "Boozedrome III"
 group = "Dekadence"
 source = "ai"
 run = "dkd-boozedrome3.exe"
+area = [320, 256]
 
 [demozoo.292290]
 title = "Boozedrome IV"
@@ -6957,7 +7018,7 @@ title = "Born Fat"
 group = "Contraz"
 source = "ai"
 result = "unknown"
-note = "a1200_030 and a1200_fast show only the AmigaDOS window. No intro graphics were observed."
+note = "Born Fat stalls before graphics on the tested 68020 and 68030 setups. Both 68060 presets report Guru 8000000B."
 
 [demozoo.158695]
 title = "Born in Savo"
@@ -7126,9 +7187,8 @@ area = [640, 256]
 title = "Borntro"
 group = "Ball"
 source = "ai"
-machine = "a500_ks12_512k"
 result = "broken"
-note = "Mark broken. The current entry repeatedly reboots before clean demo output, and the tested alternatives Guru."
+note = "Borntro repeatedly reboots on the 512 KB Kickstart 1.2 A500, with the second reset visible by 25 s. On the Kickstart 1.3 A500, the sweep instead recorded address-error alert $00000003."
 
 [demozoo.226592]
 title = "Borntro"
@@ -7770,7 +7830,10 @@ area = [640, 256]
 [demozoo.342182]
 title = "Branching Off"
 group = "Moods Plateau"
-source = "script"
+source = "ai"
+disks = ["mds-brof.adf"]
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.249231]
 title = "Brand New"
@@ -7800,7 +7863,7 @@ title = "Brand New Intro"
 group = "Idiosyncatris"
 source = "ai"
 result = "unknown"
-note = "a500 and a500_1mb_chip show decompression stripes then CLI. A1200 KS3.1 floppy returns to CLI as well."
+note = "The mirrored intro never gets past the unpacking display on the tested boots. Some A500 memory layouts stop in a task-held requester."
 
 [demozoo.248062]
 title = "Brand New Intro"
@@ -8037,6 +8100,7 @@ group = "Zenon"
 source = "ai"
 machine = "a1200_060"
 run = "main.exe"
+area = [640, 554]
 
 [demozoo.371520]
 title = "Broken Sword"
@@ -8121,6 +8185,7 @@ group = "Brainstorm / Zenon"
 source = "ai"
 machine = "a1200_060"
 events = [{ at = 35.0, key = "lamiga_v" }, { at = 42.0, key = "lmb", pos = [124, 225] }, { at = 46.0, key = "lmb", pos = [69, 390] }]
+area = [640, 256]
 
 [demozoo.260084]
 title = "Bruce and ABG Picture Intro"
@@ -8209,6 +8274,7 @@ source = "ai"
 machine = "a1200"
 run = "DajMiTenMocz"
 assign = { RR = "Demo:" }
+area = [320, 256]
 
 [demozoo.393539]
 title = "BS Cracktro"
@@ -8567,6 +8633,7 @@ area = [192, 192]
 title = "Burger Hill"
 group = "D-Tect / Coma"
 source = "ai"
+area = [336, 256]
 
 [demozoo.151275]
 title = "Burn!"
@@ -8830,6 +8897,13 @@ title = "Bytekiller v1.2 Intro"
 group = "Bamiga Sector One / The Kent Team"
 source = "script"
 area = [336, 220]
+
+[demozoo.398616]
+title = "Bytes of the Art"
+group = "Desire"
+source = "script"
+runs_best_on = "a1200_060"
+area = [320, 256]
 
 [demozoo.351529]
 title = "ByteSCApe"

@@ -294,7 +294,7 @@ title = "Narium"
 group = "GHH"
 source = "ai"
 result = "unknown"
-note = "Selecting PAL Low Res in Narium's ASL requester briefly shows Loading, then stays black through 65s."
+note = "The native launcher reaches screen selection and then stalls at loading or black. The specific failure during initialization is unresolved."
 
 [demozoo.307285]
 title = "Narkotyki"
@@ -917,8 +917,8 @@ area = [640, 256]
 title = "Neuron-137 (Dentro 2)"
 group = "End of Century 1999"
 source = "ai"
-result = "unknown"
-note = "A500 HD and generated floppy print the N-137 release banner, then return to CLI."
+result = "unsupported"
+note = "The standalone overlay exits after its release banner. File 2 plays from the separate Magic Pack 089 mirror."
 
 [demozoo.27972]
 title = "Neuroscan"
@@ -1144,6 +1144,7 @@ title = "New Boards Advertisement"
 group = "Phoenix"
 source = "ai"
 machine = "a1200_fast"
+area = [320, 260]
 
 [demozoo.186598]
 title = "New Bob Demo"
@@ -1445,8 +1446,8 @@ area = [320, 254]
 title = "New Demo"
 group = "Falcon Team"
 source = "ai"
-result = "unknown"
-note = "Falcon-Demo opens a task-held requester on a500_ks12_512k and Software Failure 00000005 on A1200 KS3.1."
+result = "broken"
+note = "The Falcon Team demo fails before playback. A500 shows a task-held requester and A1200 shows Software Failure 80000005."
 
 [demozoo.215684]
 title = "New Demo"
@@ -2300,6 +2301,7 @@ title = "New Intro"
 group = "Secret System Scientist"
 source = "ai"
 machine = "a500_512k"
+area = [383, 280]
 
 [demozoo.214312]
 title = "New Intro"
@@ -2980,6 +2982,7 @@ title = "New Little Crack Intro"
 group = "Genesis Project"
 source = "ai"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.132806]
 title = "New Little Dentro"
@@ -3696,6 +3699,7 @@ title = "New Stuff"
 group = "Antitrax 2010"
 source = "ai"
 machine = "a500_512k"
+area = [352, 264]
 
 [demozoo.158891]
 title = "New Stuff"
@@ -4115,14 +4119,15 @@ area = [704, 288]
 title = "New Stuff"
 group = "The Guide"
 source = "ai"
-result = "unknown"
-note = "DD&TheGuide-NewStuff returns code 20 on a500_512k and A1200 KS3.1."
+result = "broken"
+note = "The mirrored New Stuff executable exits to the CLI with return code 20 without showing the intro."
 
 [demozoo.230043]
 title = "New Stuff"
 group = "The New Generation"
 source = "ai"
 machine = "a500_512k"
+area = [320, 255]
 
 [demozoo.230432]
 title = "New Stuff"
@@ -5387,10 +5392,8 @@ machine = "a500_2mb_chip"
 drives = 2
 boot = "floppy"
 disks = ["Demo Reel 3 (1989)(Newtek)(Disk 1 of 2).adf", "Demo Reel 3 (1989)(Newtek)(Disk 2 of 2).adf"]
-events = [
-  { at = 100, key = "lmb2", pos = [490, 49] },
-  { at = 115, key = "lmb2", pos = [350, 77] },
-]
+events = [{ at = 100, key = "lmb2", pos = [490, 49] }, { at = 115, key = "lmb2", pos = [350, 77] }]
+area = [688, 480]
 
 [demozoo.243407]
 title = "Next Generation"
@@ -5938,6 +5941,12 @@ end = 145.7
 ending = "loop"
 area = [352, 276]
 
+[demozoo.398312]
+title = "Nix Miz Mee #16.010"
+group = "Effect"
+source = "script"
+area = [320, 256]
+
 [demozoo.242334]
 title = "Nix Miz Mee 01"
 group = "Effect"
@@ -5950,8 +5959,9 @@ area = [320, 260]
 title = "Nix Miz Mee 02"
 group = "Effect"
 source = "ai"
-result = "broken"
-note = "corrupt HUNK executable: truncated before HUNK_END (5 bytes short)"
+machine = "a500_1mb"
+run = "NixMizMee2"
+area = [320, 260]
 
 [demozoo.242336]
 title = "Nix Miz Mee 03"
@@ -6245,8 +6255,10 @@ area = [320, 256]
 title = "No Name"
 group = "Stop"
 source = "ai"
-result = "broken"
-note = "incomplete archive: missing Demo:System/infochannel.msg required by wildplayer"
+machine = "a1200_060"
+run = "wild"
+assign = { DreamHack = "Demo:" }
+area = [704, 566]
 
 [demozoo.177795]
 title = "No Name"
@@ -7049,8 +7061,8 @@ area = [360, 288]
 [demozoo.20823]
 title = "Nostalgica"
 group = "Nukleus"
-source = "script"
-machine = "a500_1mb"
+source = "ai"
+machine = "a1200_fast"
 end = 38.6
 ending = "exit"
 area = [640, 256]
@@ -7184,8 +7196,8 @@ area = [736, 258]
 [demozoo.217947]
 title = "Nothing Interesting"
 group = "Intryx"
-source = "script"
-boot = "floppy"
+source = "ai"
+boot = "hd"
 end = 29.0
 ending = "exit"
 area = [640, 256]
@@ -7255,7 +7267,9 @@ title = "November Light"
 group = "Sunshine Productions"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "SSP_NovemberLight.exe"
+area = [640, 256]
 
 [demozoo.473]
 title = "November Rain"
@@ -7310,6 +7324,7 @@ group = "Damage"
 source = "ai"
 machine = "a1200_fast"
 run = "!noxzema.script"
+area = [1004, 576]
 
 [demozoo.234845]
 title = "NTSC Intro"

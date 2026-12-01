@@ -30,6 +30,7 @@ group = "Dreamline Entertainment"
 source = "ai"
 machine = "a1200_fast"
 run = "Habakuk"
+area = [320, 256]
 
 [demozoo.38732]
 title = "Habitual Novelty"
@@ -425,8 +426,9 @@ area = [352, 225]
 [demozoo.167658]
 title = "HAM Magic"
 group = "Deathstar"
-source = "script"
-result = "unknown"
+source = "ai"
+result = "broken"
+note = "DEATHSTAR-HamMagicLoad tries to Open('hammagic') without checking for failure, then reads into $34000 and jumps to $34020. Because the mirrored archive renamed the payload to DEATHSTAR-Hammagic, Open() fails and jumping to uninitialized memory traps with alert:00000004."
 
 [demozoo.151970]
 title = "HAM Scroll"
@@ -519,8 +521,10 @@ area = [320, 256]
 title = "Handshake Slideshow v1.0 Intro"
 group = "Goonies 2041"
 source = "ai"
-result = "unknown"
-note = "HD briefly changes CLI colors on a500. Generated floppy on a500_1mb stays at the blue AmigaDOS screen."
+machine = "a500_ks12_512k"
+boot = "floppy"
+run = "Goonies-HandshakeSlideI"
+area = [736, 262]
 
 [demozoo.225981]
 title = "Hang Em High"
@@ -929,6 +933,7 @@ area = [320, 256]
 title = "Happy New Year 2022"
 group = "Agima"
 source = "ai"
+area = [640, 260]
 
 [demozoo.364463]
 title = "Happy New Year 2025"
@@ -1178,7 +1183,9 @@ title = "Hardcore"
 group = "Syndrome"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "HardCORE.exe"
+area = [640, 256]
 
 [demozoo.178671]
 title = "Hardcore"
@@ -1294,10 +1301,8 @@ title = "Hardwired"
 group = "The Silents / Crionics"
 source = "ai"
 disks = ["Hardwired1.adf", "Hardwired2.adf"]
-events = [
-  { at = 95, disk = 2 },
-  { at = 100, key = "rmb" },
-]
+events = [{ at = 95, disk = 2 }, { at = 100, key = "rmb" }]
+area = [684, 564]
 
 [demozoo.97459]
 title = "Haribo Mapping"
@@ -1319,6 +1324,7 @@ title = "Harlequin Demo"
 group = "TecSoft"
 source = "ai"
 run = "Harlequin"
+area = [352, 199]
 
 [demozoo.213874]
 title = "Harley Davidson"
@@ -1442,6 +1448,7 @@ source = "ai"
 machine = "a1200_060"
 run = "Hate.exe"
 assign = { Hate = "Demo:" }
+area = [640, 512]
 
 [demozoo.7473]
 title = "Hate 2"
@@ -1490,6 +1497,7 @@ area = [320, 256]
 title = "Hauptsache Fixed"
 group = "Fixoholics"
 source = "ai"
+area = [320, 256]
 
 [demozoo.245569]
 title = "Have a Beer"
@@ -1531,6 +1539,13 @@ source = "script"
 end = 547.5
 ending = "loop"
 area = [640, 284]
+
+[demozoo.332029]
+title = "Hayda Bra Kobra"
+group = "Clique"
+source = "script"
+machine = "a1200"
+area = [336, 287]
 
 [demozoo.227141]
 title = "Hazard"
@@ -1931,6 +1946,7 @@ title = "Heartcore"
 group = "Delon Dezign"
 source = "ai"
 machine = "a1200_030"
+area = [1536, 284]
 
 [demozoo.219449]
 title = "Heartro"
@@ -1951,8 +1967,9 @@ area = [336, 200]
 [demozoo.17994]
 title = "Heat"
 group = "Stone Arts"
-source = "script"
-machine = "a1200"
+source = "ai"
+result = "unsupported"
+note = "Confirmed: standalone StoneArts-Heat40k (37,924 bytes, HUNK) is hidden by MAX_VARIANTS=3; passes full 180s gate when cap is raised in memory."
 
 [demozoo.152798]
 title = "Heatbeat's First Intro Ever"
@@ -2173,6 +2190,7 @@ group = "Rave Network Overscan"
 source = "ai"
 machine = "a1200_060"
 events = [{ at = 84.0, key = "lmb", pos = [124, 162] }, { at = 88.0, key = "lmb", pos = [68, 398] }]
+area = [640, 256]
 
 [demozoo.155046]
 title = "Hello Sofa"
@@ -2187,7 +2205,7 @@ title = "Hello World"
 group = "Pure Nooobz"
 source = "ai"
 result = "unknown"
-note = "Launcher reports missing mpega.library and Karate: Unknown command because Karate is outside the mounted directory."
+note = "Hello_World/Hello_World runs mpega asynchronously (needs mpega.library, absent from the tested Workbench setup) and then '/' to ascend to the archive root for Karate, which fails because player.py mounts Hello_World/ as the HD root."
 
 [demozoo.294589]
 title = "Hello World, again..."
@@ -2710,6 +2728,7 @@ title = "Hi-Tech Party Invitation"
 group = "Analogy"
 source = "ai"
 events = [{ at = 34.0, key = "lmb", pos = [450, 255] }]
+area = [640, 258]
 
 [demozoo.234277]
 title = "Hi-Tech Party Invitation 2"
@@ -3105,15 +3124,16 @@ area = [704, 284]
 title = "Hip-Hop Pack 10 Intro"
 group = "Prologic"
 source = "ai"
-result = "unknown"
-note = "A500 HD briefly changes the CLI palette. The Kickstart 1.2 floppy stays on the AmigaDOS console."
+result = "broken"
+note = "The mirrored executable is the main part and calls helper code at $2F000. The loader that fills that address is absent."
 
 [demozoo.254606]
 title = "Hip-Hop Pack 13 Intro"
 group = "Prologic"
 source = "ai"
-result = "unknown"
-note = "Archive CRC passes. Intro.load stays black on HD. Both launchers remain at AmigaDOS on Kickstart 1.2 floppy."
+boot = "floppy"
+run = "Intro.load"
+area = [640, 256]
 
 [demozoo.5913]
 title = "Hiplash"
@@ -3135,9 +3155,10 @@ area = [352, 256]
 [demozoo.223649]
 title = "Hipnosis"
 group = "Dream's Day"
-source = "script"
+source = "ai"
 machine = "a1200_060"
 result = "crashes-later"
+note = "Hipnosis reaches the title and credits, then raises illegal-instruction alert $80000004 at about 115 s. The A1200/060 floppy can reboot into the intro and hit the same failure again."
 
 [demozoo.232428]
 title = "Hipp-Leif"
@@ -3525,8 +3546,9 @@ area = [320, 256]
 [demozoo.262728]
 title = "Hollywood Poker"
 group = "The Visitors"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The short crack panel renders and an LMB exits it cleanly. The standalone download offers too little activity to pass the gate."
 
 [demozoo.195593]
 title = "Holocube"
@@ -5001,6 +5023,12 @@ machine = "a1200"
 runs_best_on = "a1200_060"
 end = 405.7
 ending = "loop"
+area = [640, 256]
+
+[demozoo.373939]
+title = "Hyper Mega Mix II"
+group = "Megaforce"
+source = "script"
 area = [640, 256]
 
 [demozoo.207445]

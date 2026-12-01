@@ -574,15 +574,16 @@ title = "OK, Komputer"
 group = "Industry / Mindnever / iq2000"
 source = "ai"
 machine = "a1200_030"
-events = [
-  { at = 15, key = "lmb", pos = [318, 390] },
-]
+runs_best_on = "a1200_060"
+events = [{ at = 15, key = "lmb", pos = [318, 390] }]
+area = [640, 256]
 
 [demozoo.311017]
 title = "Oklagija"
 group = "Avnoj"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
+events = [{ at = 22, key = "lmb" }]
 area = [640, 30]
 
 [demozoo.227310]
@@ -1434,6 +1435,7 @@ group = "Anarchy"
 source = "ai"
 disks = ["Anarchy-Obscene05A.adf", "Anarchy-Obscene05B.adf"]
 events = [{ at = 12.0, key = "lmb" }]
+area = [320, 230]
 note = "the sweep only reached disk 1 of 2"
 
 [demozoo.210713]
@@ -1582,6 +1584,7 @@ group = "K!nky"
 source = "ai"
 machine = "a1200"
 run = "start_low"
+area = [640, 256]
 
 [demozoo.276972]
 title = "Optimal Workflow"
@@ -2174,6 +2177,7 @@ source = "ai"
 machine = "a1200_060_ks31"
 boot = "hd"
 run = "rundemo"
+area = [320, 240]
 
 [demozoo.233630]
 title = "Out of Swapping"
@@ -2257,8 +2261,8 @@ area = [640, 512]
 title = "Outer Limits 5 Intro"
 group = "Polaris"
 source = "ai"
-result = "unknown"
-note = "A500 HD and Kickstart 1.2 or 1.3 floppy boots stay at the AmigaDOS prompt."
+result = "broken"
+note = "The intro requires the external packed module mod.{^} rising sun {^}.pp before starting. That module is absent from the mirror."
 
 [demozoo.8881]
 title = "Outgrowing"
@@ -2331,9 +2335,9 @@ area = [320, 200]
 [demozoo.394286]
 title = "Outsider"
 group = "Outsiders"
-source = "script"
+source = "ai"
 result = "unknown"
-run = "Karate"
+note = "Use the included outsider launcher to see the logo. The short silent sequence returns cleanly, with too few changing frames to pass the current gate."
 
 [demozoo.268585]
 title = "Outskirts"

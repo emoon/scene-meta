@@ -137,7 +137,9 @@ title = "Cadmium"
 group = "Interactive"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "ia-cadmium.exe"
+area = [320, 256]
 
 [demozoo.246796]
 title = "Cafe Ole Classic - Menu"
@@ -1727,7 +1729,7 @@ title = "Chip Tuner"
 group = "Unity"
 source = "ai"
 result = "unknown"
-note = "A1200/060 KS3.0 and KS3.1 show the Lazarus loader, then solid gray and white. A1200/030 stays gray."
+note = "Chip Tuner reaches a solid white screen on the 68060. The sampled PC and picture stay fixed while DMA remains enabled and causes an apparent gate pass."
 
 [demozoo.254147]
 title = "Chip's 18th Birthday"
@@ -1920,6 +1922,7 @@ title = "Chrchl"
 group = "Vectors / Conspiracy / Pici / Division"
 source = "ai"
 machine = "a500_1mb"
+area = [704, 554]
 
 [demozoo.207509]
 title = "Chris Huelsbeck Sounddemo Advertising"
@@ -2481,6 +2484,7 @@ area = [320, 240]
 title = "Claustrophobia"
 group = "Future Mirror"
 source = "ai"
+area = [344, 284]
 
 [demozoo.307281]
 title = "Clear"
@@ -2506,8 +2510,9 @@ area = [640, 256]
 [demozoo.192619]
 title = "CLI-Scroller"
 group = "Reality"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The CLI scroller displays its greetings and exits normally on A500. Its short silent output falls below the gate threshold."
 
 [demozoo.18189]
 title = "Cliches"
@@ -2665,6 +2670,7 @@ title = "Coca Cola"
 group = "Triangle"
 source = "ai"
 machine = "a500_512k"
+area = [640, 259]
 
 [demozoo.256403]
 title = "Coca Cola Commercial"
@@ -3087,8 +3093,8 @@ area = [352, 248]
 title = "Collection 12 Intro"
 group = "Rigor Mortis"
 source = "ai"
-result = "unknown"
-note = "a500 HD asks for a DOS disk in DF0. Generated floppies return to CLI on a500 and A1200 KS3.1."
+result = "unsupported"
+note = "The standalone rip fails without its disk context. The identical executable runs from Humanoids Compact Disk 56, which is mirrored under Demozoo 246475."
 
 [demozoo.255746]
 title = "Collection 15 Intro"
@@ -3106,8 +3112,8 @@ area = [327, 266]
 title = "Collection 30 Intro"
 group = "Rigor Mortis"
 source = "ai"
-result = "unknown"
-note = "a500 HD asks for a DOS disk in DF0. The generated floppy stays blue on a500 and returns to CLI on A1200 KS3.1."
+result = "unsupported"
+note = "The standalone rip fails without its disk context. The same file plays from Shape-Pack 11, mirrored under Demozoo 206886."
 
 [demozoo.10242]
 title = "Colmix"
@@ -3550,8 +3556,8 @@ area = [320, 282]
 title = "Commodore Show Intro"
 group = "Prophecy"
 source = "ai"
-result = "unknown"
-note = "Kickstart 1.2 HD shows a task-held requester with or without slow RAM. The floppy fallback stays blue."
+result = "broken"
+note = "The tested Kickstart 1.2 HD launches stop on a task-held requester, including the bare 512K setup. The bare 512K floppy route also reproduces the requester."
 
 [demozoo.296986]
 title = "Comp 4 Intro"
@@ -4883,6 +4889,12 @@ group = "The Lordz"
 source = "script"
 area = [640, 257]
 
+[demozoo.359877]
+title = "Cool Fighter Demo"
+group = "Hexagone"
+source = "script"
+area = [640, 277]
+
 [demozoo.104344]
 title = "Cool Fridge"
 group = "Upfront"
@@ -5081,10 +5093,9 @@ area = [672, 256]
 [demozoo.238407]
 title = "Cool Stuff Bootintro"
 group = "Bloodsuckers"
-source = "script"
-end = 28.5
-ending = "exit"
-area = [640, 280]
+source = "ai"
+result = "unknown"
+note = "The title displays and exits within a short window. It remains below the gate's activity threshold at the standard cadence."
 
 [demozoo.229122]
 title = "Cool Techno Demo"
@@ -5171,8 +5182,10 @@ area = [320, 272]
 [demozoo.201374]
 title = "Coolness"
 group = "Hotline"
-source = "script"
-result = "unknown"
+source = "ai"
+boot = "floppy"
+events = [{ at = 27, key = "b" }]
+area = [333, 261]
 
 [demozoo.385330]
 title = "Cooltro II"
@@ -5841,8 +5854,8 @@ area = [672, 256]
 title = "Copy Party in Fredius Home '94"
 group = "Nivel 7"
 source = "ai"
-result = "unknown"
-note = "512K reports LoadSeg error 108. A500 with 2 MB chip gives Guru 8000000B. A1200/030 gives Software Failure 8000000E."
+result = "broken"
+note = "The 512K boot cannot load the file and OCS/030 boots hit guest alerts. The 68060 HD boot shows corrupted raster output and aborts before the gate finishes."
 
 [demozoo.215020]
 title = "Copy Party Invitation"
@@ -5979,6 +5992,7 @@ title = "Corpse Animation-tro"
 group = "Agoa"
 source = "ai"
 machine = "a1200_fast"
+area = [288, 199]
 
 [demozoo.237648]
 title = "Corpse's Party Report"
@@ -6475,8 +6489,10 @@ area = [320, 256]
 [demozoo.393720]
 title = "Cracktro"
 group = "Saturne / Kiki Productions / Dreamweb"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_030"
+disks = ["CRACKTRO2026-final.adf"]
+area = [320, 256]
 
 [demozoo.233369]
 title = "Cracktro - Funtro - BBSTro - Uno"
@@ -7609,6 +7625,7 @@ title = "Cubic Meditation"
 group = "Software Failure"
 source = "ai"
 machine = "a1200_060"
+area = [304, 178]
 
 [demozoo.196058]
 title = "Cubit"

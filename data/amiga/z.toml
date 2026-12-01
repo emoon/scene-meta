@@ -212,7 +212,7 @@ title = "Zdzich"
 group = "Roger / Kylo / Booshman"
 source = "ai"
 result = "unknown"
-note = "The launcher stays black. The Scala script expects its assets in RAM:Zdzich, as the supplied readme instructs."
+note = "The slideshow plays when its directory is copied to RAM:Zdzich before ScalaMMPlayer starts. The packaged launcher and current entry fields do not perform that staging."
 
 [demozoo.247810]
 title = "Ze Intro"
@@ -412,6 +412,7 @@ title = "Zeus Meeting Intro"
 group = "Trackers"
 source = "ai"
 machine = "a500_512k"
+area = [320, 256]
 
 [demozoo.245971]
 title = "Zgon"
@@ -571,8 +572,9 @@ area = [350, 190]
 [demozoo.307966]
 title = "Zitrax +1"
 group = "Crack Band Crew"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The mirror contains the small trainer executable. Its game-dependent behavior could not be demonstrated by booting it on its own."
 
 [demozoo.215870]
 title = "Zitrax Intro"
@@ -704,8 +706,8 @@ area = [640, 512]
 title = "Zoom"
 group = "Phenomena"
 source = "ai"
-result = "unknown"
-note = "A1200 KS3.1 HD and A500 floppy stay at AmigaDOS. The sole executable references df0:3dobj, absent from the mirror."
+result = "broken"
+note = "The AMOS executable references df0:3dobj and the mirror contains only the executable. Both HD and a single-file generated floppy leave the program without that asset."
 
 [demozoo.262692]
 title = "Zoom"
@@ -737,6 +739,12 @@ machine = "a1200"
 end = 390.0
 ending = "loop"
 area = [642, 256]
+
+[demozoo.276736]
+title = "ZoomBoot"
+group = "Prism / Illusion"
+source = "script"
+area = [640, 34]
 
 [demozoo.243005]
 title = "Zoomed Reality BBS Intro"

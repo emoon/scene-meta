@@ -3,7 +3,9 @@ title = "J"
 group = "Ephidrena"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "execute_me"
+area = [640, 256]
 
 [demozoo.27648]
 title = "J.A.M."
@@ -65,6 +67,13 @@ end = 263.1
 ending = "loop"
 area = [736, 264]
 
+[demozoo.324143]
+title = "Jack Takes Care Of You"
+group = "Melon Dezign"
+source = "script"
+machine = "a1200_fast"
+area = [320, 255]
+
 [demozoo.244195]
 title = "Jackin 88"
 group = "Flash Production"
@@ -76,6 +85,8 @@ title = "Jackpot"
 group = "Floppy"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
+area = [640, 234]
 
 [demozoo.31678]
 title = "Jaded Lights"
@@ -263,8 +274,8 @@ area = [352, 256]
 title = "Japani"
 group = "Kanisteri"
 source = "ai"
-result = "broken"
-note = "Incomplete mirror. japani.exe returns code 20 and the four AMOS data banks from the original archive are missing."
+result = "unsupported"
+note = "Japani plays when launched from `a96-kani.lha`, which contains all four AMOS banks. The player cannot distinguish the complete archive from the standalone `japani.exe` using the available metadata fields."
 
 [demozoo.196958]
 title = "Japanische Loecher Intro"
@@ -275,8 +286,9 @@ area = [640, 256]
 [demozoo.227719]
 title = "Jas 666Mhz"
 group = "Knorr Productions / Modula / Agnostick System"
-source = "script"
-result = "unknown"
+source = "ai"
+result = "unsupported"
+note = "The AMOS demo runs with its files staged at RAM:demo. The player currently has no field to perform that copy before launch."
 
 [demozoo.242888]
 title = "Jas' First Real Demo"
@@ -1115,6 +1127,12 @@ group = "Quartz"
 source = "script"
 area = [320, 256]
 
+[demozoo.398051]
+title = "Journey to Insomnia"
+group = "Revolutionary Design Inc."
+source = "script"
+area = [704, 286]
+
 [demozoo.242790]
 title = "Journey To Nowhere"
 group = "End of Century 1999"
@@ -1391,6 +1409,7 @@ source = "ai"
 machine = "a1200_ks31"
 boot = "hd"
 events = [{ at = 25.0, key = "1" }, { at = 25.2, key = "2" }, { at = 25.4, key = "return" }]
+area = [672, 256]
 
 [demozoo.216664]
 title = "Julpiltens Stora Och Lilla Scroll"
@@ -1600,7 +1619,7 @@ title = "Jurassic Love - Jurassic Pack 8 Intro"
 group = "Mankind"
 source = "ai"
 result = "broken"
-note = "Incomplete standalone mirror. The original pack launcher needs stoldata/s and companion assets from Jurassic Pack 8."
+note = "The NAS archive includes `stoldata/s` with the Jurassic Pack 8 launcher. The A1200/060 launch reaches a screen-mode requester, and the tested input did not start the intro."
 
 [demozoo.264383]
 title = "Jurassic Pack 14 Intro"
@@ -1679,6 +1698,7 @@ source = "ai"
 machine = "a500_1mb"
 boot = "floppy"
 run = "19"
+area = [381, 286]
 
 [demozoo.248668]
 title = "Just a Fast Intro"
@@ -1910,6 +1930,7 @@ group = "Brainwave / Zenith"
 source = "ai"
 kind = "menu"
 disks = ["ZENITH_BW-JustForYourEarsA.dms", "ZENITH_BW-JustForYourEarsB.dms"]
+area = [640, 263]
 note = "Zenith/Brain Wave musicdisk, tune scroller"
 
 [demozoo.248612]

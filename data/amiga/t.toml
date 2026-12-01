@@ -101,14 +101,16 @@ area = [320, 263]
 [demozoo.18081]
 title = "Tahiti"
 group = "Interpol"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The archived launcher uses filenames that differ from the ZIP contents. Correcting the paths and passing the original options in a temporary startup starts the demo."
 
 [demozoo.18868]
 title = "Tahiti 3"
 group = "Interpol"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The archived launcher uses filenames that differ from the ZIP contents. A corrected temporary startup plays the video and sound on an A1200/060."
 
 [demozoo.29097]
 title = "Taiteilijan Elamaa"
@@ -498,7 +500,9 @@ title = "Tear Down The Wall"
 group = "Union"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 events = [{ at = 25.0, key = "lmb", pos = [150, 390] }]
+area = [342, 279]
 
 [demozoo.185207]
 title = "Teasetro"
@@ -1619,8 +1623,8 @@ area = [684, 256]
 title = "The -Under New Management- BBS Intro"
 group = "Alliance"
 source = "ai"
-result = "unknown"
-note = "a500_2mb_chip stays at CLI after left click and Space. A1200 KS3.1 HD stays on a bare AmigaDOS window."
+result = "broken"
+note = "The mirrored executable starts with an unconditional self-branch and never reaches the BBSTro code."
 
 [demozoo.390098]
 title = "The 1990 Demo"
@@ -1835,6 +1839,7 @@ source = "ai"
 machine = "a1200"
 disks = ["NGC-TheAnimatunesA.DMS", "NGC-TheAnimatunesB.DMS"]
 events = [{ at = 10.0, key = "lmb" }, { at = 40.0, disk = 2 }]
+area = [640, 260]
 
 [demozoo.224989]
 title = "The Anime Slideshow 2 Intro"
@@ -2175,8 +2180,9 @@ area = [320, 256]
 [demozoo.240352]
 title = "The Boot"
 group = "Delight"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The boot utility opens its interactive command menu. The current gate does not recognise the static menu as active playback."
 
 [demozoo.223369]
 title = "The Bouncy Intro"
@@ -2747,7 +2753,9 @@ title = "The Dimension"
 group = "MGDesign"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "DIMENSION!"
+area = [640, 518]
 
 [demozoo.184614]
 title = "The Disk"
@@ -3136,6 +3144,7 @@ title = "The Fall"
 group = "The Deadliners / Lemon."
 source = "ai"
 disks = ["demo.adf", "Demo_d2.adf"]
+area = [368, 275]
 note = "plays to 465 s from disk 1 alone; disk 2 put in at 121.6 s leaves it black from 137 s"
 
 [demozoo.2879]
@@ -3175,6 +3184,7 @@ group = "Complex"
 source = "ai"
 machine = "a500_512k"
 boot = "floppy"
+area = [320, 202]
 
 [demozoo.164982]
 title = "The Final Cut"
@@ -3658,6 +3668,7 @@ title = "The History"
 group = "Spreadpoint"
 source = "ai"
 events = [{ at = 70.0, key = "f1" }]
+area = [384, 262]
 
 [demozoo.221765]
 title = "The Hobbit's First"
@@ -3700,6 +3711,7 @@ source = "ai"
 machine = "a500_ks12_512k"
 boot = "floppy"
 run = "bla1"
+area = [640, 268]
 
 [demozoo.217195]
 title = "The Hottest Stuff"
@@ -3877,11 +3889,8 @@ group = "Syntex"
 source = "ai"
 boot = "floppy"
 disks = ["Syntex-TheIntruderA.dms", "Syntex-TheIntruderB.dms"]
-events = [
-  { at = 60, key = "lmb" },
-  { at = 480, disk = 2 },
-  { at = 485, key = "lmb" },
-]
+events = [{ at = 60, key = "lmb" }, { at = 485, disk = 2 }]
+area = [352, 284]
 
 [demozoo.245242]
 title = "The Jam"
@@ -3934,6 +3943,7 @@ group = "Eric Graham"
 source = "ai"
 events = [{ at = 44.0, key = "return" }]
 run = "juggler"
+area = [640, 265]
 
 [demozoo.321842]
 title = "The Jungle 9 Intro"
@@ -4108,8 +4118,9 @@ area = [320, 256]
 [demozoo.217950]
 title = "The Last Lemming"
 group = "Intryx"
-source = "script"
-boot = "floppy"
+source = "ai"
+boot = "hd"
+run = "last"
 end = 25.7
 ending = "exit"
 area = [640, 256]
@@ -4133,6 +4144,7 @@ title = "The Last Sun"
 group = "Ackerlight"
 source = "ai"
 run = "JP"
+area = [640, 256]
 
 [demozoo.255335]
 title = "The Last Walk"
@@ -4417,7 +4429,7 @@ title = "The Martini Effect"
 group = "FLEX"
 source = "ai"
 result = "unknown"
-note = "On both KS3.0 and KS3.1 68060 presets, completes loading and stays black through 300s."
+note = "The 68060 setup reaches custom copper and audio activity, but the captured demo picture remains black after loading. Both Kickstart variants give the same display failure."
 
 [demozoo.241357]
 title = "The Marvellous Ture Sventon Demo"
@@ -5159,6 +5171,7 @@ machine = "a1200"
 boot = "hd"
 run = "0"
 assign = { PREY = "Demo:", PREY2 = "Demo:" }
+area = [672, 283]
 
 [demozoo.5681]
 title = "The Prison Intro"
@@ -5348,12 +5361,9 @@ area = [336, 276]
 [demozoo.362]
 title = "The Red Roses"
 group = "Rats"
-source = "script"
-machine = "a500_2mb_chip"
-boot = "floppy"
-end = 24.3
-ending = "still"
-area = [640, 256]
+source = "ai"
+result = "unknown"
+note = "The visible text screen survives replay, but the gate has insufficient activity to certify it."
 
 [demozoo.228738]
 title = "The Reformation Intro"
@@ -5574,6 +5584,7 @@ source = "ai"
 machine = "a1200"
 disks = ["Apex-TheSaturneDayA.adf", "Apex-TheSaturneDayB.adf", "Apex-TheSaturneDayC.adf"]
 events = [{ at = 75.0, disk = 2 }, { at = 80.0, key = "lmb" }, { at = 250.0, disk = 3 }, { at = 295.0, key = "lmb" }]
+area = [352, 288]
 note = "disk 3 has to be in before 'INSERT DISK3 INTO DF0' shows at 285 s, and the click comes after it"
 
 [demozoo.158238]
@@ -6195,8 +6206,7 @@ area = [320, 256]
 title = "The Tower BBS"
 group = "Skid Row"
 source = "ai"
-result = "unknown"
-note = "Kickstart 1.2 floppy shows the title and credits on seed 1. Seed 2 stays at AmigaDOS. Kickstart 1.3 floppy stalls on both."
+boot = "hd"
 
 [demozoo.261851]
 title = "The Trader 2 Intro"
@@ -6368,6 +6378,13 @@ end = 411.9
 ending = "loop"
 area = [640, 263]
 
+[demozoo.270870]
+title = "The Ultimate SoundTracker Demo"
+group = "Karsten Obarski"
+source = "script"
+machine = "a500_ks12"
+area = [320, 256]
+
 [demozoo.238471]
 title = "The Ultimate Soundtracker Disk Intro"
 group = "Blizzard"
@@ -6464,8 +6481,8 @@ area = [352, 247]
 title = "The Very First"
 group = "Academy"
 source = "ai"
-result = "unknown"
-note = "Original floppy requests write access to Academy. a500_ks12 HD run=1st.bat flashes green at the CLI, then stays blue."
+result = "unsupported"
+note = "The disk startup needs write access, which the stock floppy player disables. A writable copy gets past the requester, with the final display still blue."
 
 [demozoo.142597]
 title = "The Virus Exterminator Disk V3.0"
@@ -6613,6 +6630,7 @@ group = "Zenon"
 source = "ai"
 machine = "a1200_060"
 events = [{ at = 30.0, key = "lamiga_v" }, { at = 40.0, key = "ramiga_o" }]
+area = [640, 256]
 
 [demozoo.65537]
 title = "The Way We Want To Walk"
@@ -7496,7 +7514,9 @@ title = "Thug Life"
 group = "Essence"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "THUG_LIF.EXE"
+area = [640, 263]
 
 [demozoo.364423]
 title = "Thulindata 3"
@@ -7863,12 +7883,14 @@ title = "Timezone BBS Ad"
 group = "Tronix"
 source = "ai"
 machine = "a500_512k"
+area = [624, 256]
 
 [demozoo.264416]
 title = "Timezone BBS Ad 2"
 group = "Tronix"
 source = "ai"
 machine = "a500_512k"
+area = [624, 256]
 
 [demozoo.264415]
 title = "Timezone BBS Ad 3"
@@ -7881,6 +7903,7 @@ title = "Timezone BBS Ad 4"
 group = "Tronix"
 source = "ai"
 machine = "a1200"
+area = [320, 256]
 
 [demozoo.200532]
 title = "Timmys Rotating Megamaso Trip"
@@ -7928,8 +7951,10 @@ title = "Tint"
 group = "The Black Lotus"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 boot = "hd"
 run = "tbl-tint.exe"
+area = [640, 520]
 
 [demozoo.28143]
 title = "Tintin Inside"
@@ -8037,6 +8062,12 @@ title = "Tiny Tunes 9"
 group = "Effect"
 source = "script"
 area = [640, 257]
+
+[demozoo.398426]
+title = "TinyTuneExecutable"
+group = "The Twitch Elite"
+source = "script"
+area = [320, 200]
 
 [demozoo.286728]
 title = "Tippy Tappy"
@@ -8486,6 +8517,7 @@ machine = "a1200_030"
 boot = "hd"
 run = "toothbrush.exe"
 assign = { toothbrush3 = "Demo:" }
+area = [320, 255]
 
 [demozoo.18522]
 title = "Toothpaste"
@@ -9654,6 +9686,7 @@ title = "Trash"
 group = "Digital"
 source = "ai"
 machine = "a500_1mb"
+area = [352, 288]
 
 [demozoo.249003]
 title = "Trash Pack 01 Menu"
@@ -9871,11 +9904,19 @@ group = "The Rising Force"
 source = "script"
 area = [320, 200]
 
+[demozoo.354863]
+title = "Triad Boot"
+group = "Triad"
+source = "script"
+machine = "a500_ks12"
+area = [640, 256]
+
 [demozoo.243736]
 title = "Triad Copy Party Demo"
 group = "Fairlight"
 source = "ai"
 machine = "a500_512k"
+area = [400, 230]
 
 [demozoo.263244]
 title = "Triad Is Back"
@@ -10008,9 +10049,9 @@ area = [320, 256]
 [demozoo.228133]
 title = "Trick or Treat"
 group = "Prophecy"
-source = "script"
-result = "unknown"
-run = "TrickorTreat.exe"
+source = "ai"
+result = "unsupported"
+note = "The launcher expects the archive at DH1:demos/halloween. That directory layout plays cleanly in a scratch boot and cannot be staged using the current metadata fields."
 
 [demozoo.288216]
 title = "Trick or Treat 2"
@@ -10120,7 +10161,8 @@ area = [640, 270]
 [demozoo.223125]
 title = "Trip Trough Your 64 II"
 group = "The Feigling Crew"
-source = "script"
+source = "ai"
+machine = "a1200"
 boot = "floppy"
 end = 21.1
 ending = "exit"
@@ -10243,11 +10285,8 @@ group = "The Giants"
 source = "ai"
 machine = "a500_ks12_512k"
 boot = "floppy"
-events = [
-  { at = 15, key = "f4" },
-  { at = 25, key = "space" },
-  { at = 52, key = "lmb" },
-]
+events = [{ at = 15, key = "f4" }, { at = 25, key = "space" }]
+area = [672, 288]
 
 [demozoo.151283]
 title = "Tronic"
@@ -10480,6 +10519,13 @@ title = "TSM Sample - Intro"
 group = "The Sunriders"
 source = "script"
 area = [640, 276]
+
+[demozoo.356100]
+title = "TST Boot Intro"
+group = "The Supply Team"
+source = "script"
+machine = "a1200_fast"
+area = [560, 145]
 
 [demozoo.215310]
 title = "TST Intro 1"
@@ -11070,6 +11116,7 @@ source = "ai"
 machine = "a1200_030"
 boot = "hd"
 run = "Tp.exe"
+area = [656, 256]
 
 [demozoo.262959]
 title = "Twin Peaks Vol. 4 Intro"

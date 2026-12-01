@@ -248,8 +248,12 @@ area = [688, 288]
 [demozoo.4909]
 title = "Vauxhall"
 group = "Unique"
-source = "script"
-result = "unknown"
+source = "ai"
+machine = "a1200_060_ks31"
+boot = "hd"
+events = [{ at = 35, key = "lmb2", pos = [91, 180] }]
+run = "vauxhall"
+area = [640, 256]
 
 [demozoo.232774]
 title = "VecBalls"
@@ -884,6 +888,7 @@ area = [640, 259]
 title = "Vectordance"
 group = "Cult"
 source = "ai"
+area = [352, 190]
 
 [demozoo.168272]
 title = "Vectordance 2"
@@ -1578,6 +1583,7 @@ title = "Vi Elsker Darkhawk"
 group = "Depth"
 source = "ai"
 machine = "a1200_fast"
+area = [640, 256]
 
 [demozoo.235473]
 title = "Vi Naar Det Nok"
@@ -1757,14 +1763,18 @@ area = [642, 200]
 [demozoo.342443]
 title = "Vintage Glow"
 group = "X-Men"
-source = "script"
+source = "ai"
+machine = "a500_1mb"
+disks = ["xmen.adf"]
+area = [320, 180]
+aspect = "16:9"
 
 [demozoo.2873]
 title = "Vintage hardcore fuck"
 group = "Team Karbis"
-source = "script"
-result = "unknown"
-run = "8f"
+source = "ai"
+result = "unsupported"
+note = "This Scala project needs a Scala runtime and its mounted media. The file named 8f is a font bitmap."
 
 [demozoo.241100]
 title = "Vintertid"
@@ -1911,6 +1921,7 @@ source = "ai"
 machine = "a1200_030"
 disks = ["Paradise-VirtualMeltdownA.dms", "Paradise-VirtualMeltdownB.dms"]
 events = [{ at = 520.0, disk = 2 }]
+area = [798, 576]
 
 [demozoo.318803]
 title = "Virtual Pain"
@@ -1926,7 +1937,7 @@ title = "Virtual Pancakes"
 group = "Artificial People"
 source = "ai"
 result = "unknown"
-note = "Both 68060 ROMs report Unable to open V39 libraries after the banner. The ASL open path is implicated."
+note = "The intro exits during V39 library initialization. Workbench supplies ASL 39.4, but the exact failing library call is still unconfirmed."
 
 [demozoo.88603]
 title = "Virtual World"
@@ -1938,8 +1949,16 @@ area = [320, 260]
 [demozoo.197374]
 title = "Virus Boot"
 group = "Random Access"
+source = "ai"
+result = "unsupported"
+note = "The effect runs from the embedded boot block. The player launches the mirrored file as an AmigaDOS executable and cannot select the boot block within it."
+
+[demozoo.338764]
+title = "Virus Check V2 Boot"
+group = "Marl"
 source = "script"
-result = "unknown"
+run = "GoreDesignBoot.exe"
+area = [256, 256]
 
 [demozoo.219942]
 title = "Virus Destruction Kit v1.0"
@@ -2258,6 +2277,7 @@ title = "Voices From The Dark"
 group = "Promise"
 source = "ai"
 machine = "a1200_fast"
+area = [384, 256]
 
 [demozoo.202454]
 title = "Void Versus Cubes"
@@ -2317,8 +2337,8 @@ area = [320, 256]
 title = "Volta10000"
 group = "Mankind"
 source = "ai"
-result = "unknown"
-note = "volta1oooo.exe returns code 20 on a1200_ks31 and drops to a blank DOS prompt on a1200_060_ks31."
+result = "unsupported"
+note = "The mirrored Volta10000 build looks for WarpOS powerpc.library at startup. The tested Amiberry build and machine presets are 68k-only."
 
 [demozoo.122376]
 title = "Vomit Visions"
@@ -2498,6 +2518,7 @@ title = "Vrroemm?!"
 group = "Desire"
 source = "ai"
 machine = "a1200"
+area = [748, 554]
 
 [demozoo.2155]
 title = "Vuku"

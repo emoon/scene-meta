@@ -35,10 +35,9 @@ area = [368, 264]
 [demozoo.342664]
 title = "R-Type Demo"
 group = "Starlight"
-source = "script"
-end = 29.4
-ending = "still"
-area = [640, 271]
+source = "ai"
+result = "unknown"
+note = "The stock A500 renders the silent text. The tested hardware changes either retain the liveness shortfall or crash."
 
 [demozoo.238582]
 title = "R-Type II Prerelease"
@@ -146,6 +145,7 @@ title = "Rabbitmania"
 group = "Secret System Scientist"
 source = "ai"
 machine = "a500_512k"
+area = [640, 260]
 
 [demozoo.7626]
 title = "Rabies"
@@ -271,6 +271,7 @@ area = [320, 267]
 title = "Radio Gargaj"
 group = "Scoopex"
 source = "ai"
+area = [320, 200]
 
 [demozoo.8669]
 title = "Radio In Your Eyes"
@@ -571,6 +572,7 @@ title = "Rampage"
 group = "The Electronic Knights"
 source = "ai"
 disks = ["TEK-Rampage.DMS"]
+area = [367, 276]
 
 [demozoo.294825]
 title = "Rampage Announcement"
@@ -1218,8 +1220,9 @@ area = [392, 196]
 [demozoo.213881]
 title = "Razor Party Demo"
 group = "Scientific Cracking Team"
-source = "script"
+source = "ai"
 result = "broken"
+note = "SCT-Demo88 raises address-error Guru $00000003 on the A500 from HD and Line-F alert $8000000B on the A1200. The generated A500 floppy stops at a task-held requester."
 
 [demozoo.94019]
 title = "Razorback"
@@ -1472,6 +1475,7 @@ title = "Real Time Raytracing Demo"
 group = "Blitz / Digital Design"
 source = "ai"
 events = [{ at = 45.0, key = "lmb" }]
+area = [320, 275]
 
 [demozoo.373654]
 title = "Real Virtuality"
@@ -2346,6 +2350,12 @@ end = 106.5
 ending = "loop"
 area = [640, 192]
 
+[demozoo.399153]
+title = "Releasetro"
+group = "Alcatraz"
+source = "script"
+area = [320, 260]
+
 [demozoo.20963]
 title = "Relic"
 group = "Nerve Axis"
@@ -2386,8 +2396,8 @@ area = [352, 260]
 title = "Remarkable Intro"
 group = "The Outrunners"
 source = "ai"
-result = "unknown"
-note = "Guru on a500_512k/a500_1mb_chip/a500/a500_ks12_512k; Program failed #8000000B on a1200/a1200_fast"
+result = "broken"
+note = "The original disk fails after the boot/loading sequence. A500 reaches a Guru and A1200 KS3.1 stops with a line-F failure in the loader."
 
 [demozoo.223668]
 title = "Remedy"
@@ -2556,8 +2566,9 @@ area = [320, 211]
 [demozoo.137493]
 title = "resetkani Ascii"
 group = "MarK"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The native resetkani launcher exits before drawing its artwork on the tested A1200 presets. The failing initialization step is unresolved."
 
 [demozoo.31460]
 title = "RESETkání 2012 Invitation"
@@ -2583,8 +2594,8 @@ area = [640, 256]
 title = "Resident 2 Intro"
 group = "Angelica"
 source = "ai"
-result = "unknown"
-note = "a500_1mb_chip shows a task-held requester. A1200/030 stays gray. A1200/060 KS3.1 returns to CLI."
+result = "broken"
+note = "The mirrored Resident 2 executable fails before playback. It triggers task-held on A500 and CPU faults on the tested A1200 configurations."
 
 [demozoo.36805]
 title = "Resist"
@@ -2748,8 +2759,8 @@ area = [640, 512]
 title = "Retro"
 group = "LSD"
 source = "ai"
-result = "unknown"
-note = "LSD-Retro shows Guru 00000004 on a500_512k. Both linked versions stay black on A1200 KS3.1."
+result = "unsupported"
+note = "The demo opens itself by the hardcoded name retro.lsd. The mirror calls it LSD-Retro, and the current player has no filename remapping field."
 
 [demozoo.40852]
 title = "Retro 64k"
@@ -3430,6 +3441,7 @@ machine = "a500_2mb_chip"
 boot = "floppy"
 events = [{ at = 22.0, key = "1" }, { at = 22.3, key = "return" }]
 run = "film"
+area = [640, 256]
 
 [demozoo.210960]
 title = "RGB Bump"
@@ -3860,7 +3872,9 @@ title = "Robbo"
 group = "Spaceballs"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 run = "Robbo.exe"
+area = [640, 256]
 
 [demozoo.336543]
 title = "Robert the Mercenary 2"
@@ -4196,6 +4210,7 @@ machine = "a1200_fast"
 disks = ["rootro-disk_1.dms", "rootro-disk_2.dms"]
 end = 254.0
 ending = "exit"
+area = [320, 256]
 
 [demozoo.6954]
 title = "Roots"
@@ -4411,6 +4426,14 @@ source = "script"
 end = 156.5
 ending = "still"
 area = [320, 256]
+
+[demozoo.21375]
+title = "RotStone"
+group = "Shelter"
+source = "script"
+machine = "a1200_ks31"
+run = "RotStone"
+area = [640, 256]
 
 [demozoo.189694]
 title = "Rotten Pack 4 Intro"
@@ -4698,8 +4721,9 @@ area = [352, 259]
 [demozoo.227326]
 title = "Rulez"
 group = "Brygada RR"
-source = "script"
+source = "ai"
 result = "broken"
+note = "Rulez displays both joke cards, then reboots and replays them on the A1200. The supplied script refers to a reboot, and the generated floppy also showed a Software Failure during a later cycle."
 
 [demozoo.27136]
 title = "Rumble Rubble"
@@ -4875,8 +4899,9 @@ area = [640, 512]
 title = "Rycerze okraglego stolca"
 group = "Odbyt"
 source = "ai"
-machine = "a1200"
+machine = "a1200_fast"
 run = "odb-ry~1/rycerze.exe"
+area = [320, 255]
 
 [demozoo.325757]
 title = "Rydzyk Skurwysynu"

@@ -244,9 +244,11 @@ class RunsBestOnTest(unittest.TestCase):
         e1 = {"title": "Alpha", "source": "script", "machine": "a1200_030"}
         e2 = {"title": "Beta", "source": "script", "machine": "a1200_030"}
         e3 = {"title": "Gamma", "source": "verified", "machine": "a1200_030"}
+        e4 = {"title": "Delta", "source": "ai", "machine": "a1200_030"}
         (data_dir / "a.toml").write_text(document.render("demozoo", 1, e1) + "\n")
         (data_dir / "b.toml").write_text(document.render("demozoo", 2, e2) + "\n")
         (data_dir / "g.toml").write_text(document.render("demozoo", 3, e3) + "\n")
+        (data_dir / "d.toml").write_text(document.render("demozoo", 4, e4) + "\n")
 
         db_path = root / "scene.db"
         db = store.Store(db_path)
@@ -257,18 +259,19 @@ class RunsBestOnTest(unittest.TestCase):
         fast = {"frames": 9000, "active_s": 120.0, "p10": 35.0, "p25": 40.0,
                 "p50": 45.0, "p90": 50.0, "pct_under_15": 0.0, "pct_under_25": 0.0,
                 "had_alert": False}
-        for pid, e in ((1, e1), (2, e2), (3, e3)):
+        for pid, e in ((1, e1), (2, e2), (3, e3), (4, e4)):
             db.put_framerate(pid, "a1200_030", e, slow)
             db.put_framerate(pid, "a1200_060", e, fast)
 
-        # Preview mode: writes nothing, skips verified entry.
+        # Preview mode: writes nothing, skips verified entry, includes ai entry.
         logs = []
         framerate.export_best(data=data_dir, db_path=db_path, write=False,
                               log=lambda m, **_: logs.append(m))
-        self.assertIn("2 proposed; 0 written", logs[-1])
+        self.assertIn("3 proposed; 0 written", logs[-1])
         self.assertNotIn("runs_best_on", (data_dir / "a.toml").read_text())
+        self.assertNotIn("runs_best_on", (data_dir / "d.toml").read_text())
 
-        # Write mode: entry 1 passes gate, entry 2 fails gate.
+        # Write mode: entries 1 and 4 pass gate, entry 2 fails gate.
         class _J:
             def __init__(self, passed, reason=""):
                 self.passed = passed
@@ -276,15 +279,17 @@ class RunsBestOnTest(unittest.TestCase):
 
         def fake_gate(prod, override, default):
             self.assertEqual(override["machine"], "a1200_060")
-            return (_J(True) if prod == 1 else _J(False, "crashed")), "sha"
+            return (_J(True) if prod in (1, 4) else _J(False, "crashed")), "sha"
 
         with mock.patch.object(gate, "_one", side_effect=fake_gate), \
              mock.patch.object(framerate.player.media, "require_mirror"):
             logs.clear()
             framerate.export_best(data=data_dir, db_path=db_path, jobs=1,
                                   write=True, log=lambda m, **_: logs.append(m))
-        self.assertIn("1 passed gate; 1 failed; 1 written", logs[-1])
+        self.assertIn("2 passed gate; 1 failed; 2 written", logs[-1])
         self.assertIn('runs_best_on = "a1200_060"', (data_dir / "a.toml").read_text())
+        self.assertIn('runs_best_on = "a1200_060"', (data_dir / "d.toml").read_text())
+        self.assertIn('source = "ai"', (data_dir / "d.toml").read_text())
         self.assertNotIn("runs_best_on", (data_dir / "b.toml").read_text())
         self.assertNotIn("runs_best_on", (data_dir / "g.toml").read_text())
         self.assertEqual(validate.check_platform(data_dir), [])

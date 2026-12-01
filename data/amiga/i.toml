@@ -432,8 +432,9 @@ area = [328, 256]
 title = "Idi Ami(n)ga"
 group = "Boozoholics"
 source = "ai"
-machine = "a1200_fast"
+machine = "a1200_060"
 run = "IdiAmiga.exe"
+area = [256, 256]
 
 [demozoo.19405]
 title = "Idoru"
@@ -537,6 +538,14 @@ end = 131.9
 ending = "exit"
 area = [640, 516]
 
+[demozoo.44756]
+title = "Il Mutero"
+group = "Someone / B"
+source = "script"
+machine = "a1200_fast"
+runs_best_on = "a1200_060"
+area = [496, 224]
+
 [demozoo.240465]
 title = "Il Scuros 1st"
 group = "Defjam"
@@ -549,6 +558,7 @@ group = "Mystic"
 source = "ai"
 machine = "a1200"
 disks = ["Mystic-Ilex.adf"]
+area = [640, 544]
 
 [demozoo.104956]
 title = "Ill"
@@ -749,6 +759,7 @@ machine = "a1200"
 boot = "hd"
 run = "impact020.exe"
 assign = { Impact = "Demo:" }
+area = [320, 256]
 
 [demozoo.139426]
 title = "Impassioned"
@@ -1221,7 +1232,7 @@ title = "In Memory Of..."
 group = "PuReL4m3rs"
 source = "ai"
 result = "unknown"
-note = "InMemoryOf... accepts PAL Low Res, then stays black through 90s on a1200_060_ks31."
+note = "The bundled launcher reaches the screen-mode requester. After accepting a mode, the display stays black."
 
 [demozoo.49760]
 title = "In Monaco"
@@ -1497,9 +1508,11 @@ area = [704, 256]
 title = "Indigo"
 group = "Oxygene"
 source = "ai"
-result = "broken"
-disks = ["indigo1.dms", "indigo2.dms"]
-note = "indigo1.dms is truncated (xdms: unexpected end of file); Software Failure after disk 2"
+machine = "a1200"
+runs_best_on = "a1200_060"
+disks = ["Oxygene-IndigoAGAD1.adf", "Oxygene-IndigoAGAD2.adf"]
+events = [{ at = 53.66, disk = 2 }]
+area = [704, 282]
 
 [demozoo.294131]
 title = "Indirection"
@@ -2160,8 +2173,8 @@ area = [320, 256]
 title = "Insipid Injection"
 group = "Anathema"
 source = "ai"
-result = "unknown"
-note = "Original floppy stays black on a500_1mb_chip. A1200 KS3.1 flashes STANDARD CPU ONLY."
+result = "unsupported"
+note = "The original disk plays on a 68000 ECS machine with Kickstart 2.04 and 2 MB chip RAM. The player has no preset for that configuration."
 
 [demozoo.35145]
 title = "Insomnia"
@@ -2299,6 +2312,7 @@ title = "Instant Thing"
 group = "Visdom"
 source = "ai"
 machine = "a500_1mb_chip"
+area = [320, 250]
 
 [demozoo.148840]
 title = "Instinct"
@@ -3508,10 +3522,9 @@ area = [670, 256]
 [demozoo.307967]
 title = "Intro"
 group = "Crack Band Crew"
-source = "script"
-end = 39.4
-ending = "exit"
-area = [692, 276]
+source = "ai"
+result = "unknown"
+note = "The short silent intro plays visibly on the tested hardware. The best five-second runs have seven of the eight samples required for a full-length verdict."
 
 [demozoo.312838]
 title = "Intro"
@@ -3789,6 +3802,7 @@ title = "Intro 5"
 group = "Perfect Cracking Team"
 source = "ai"
 machine = "a500_512k"
+area = [320, 241]
 
 [demozoo.240316]
 title = "Intro 5 Preview"
@@ -4710,7 +4724,8 @@ area = [686, 272]
 [demozoo.211875]
 title = "Iron Maiden"
 group = "Defeat"
-source = "script"
+source = "ai"
+events = [{ at = 25, key = "lmb" }]
 end = 25.1
 ending = "still"
 area = [640, 256]
@@ -4786,6 +4801,7 @@ source = "ai"
 machine = "a1200"
 disks = ["SCOOPEX-Iso_A.dms", "SCOOPEX-Iso_B.dms"]
 events = [{ at = 60.0, disk = 2 }]
+area = [704, 280]
 
 [demozoo.295540]
 title = "IsoMessages"
@@ -4865,8 +4881,8 @@ area = [644, 256]
 title = "It Takes a Nation of Millions to Hold Us Back Part 2"
 group = "New Style Inc"
 source = "ai"
-result = "unknown"
-note = "Direct demo2 shows loader stripes then CLI. execute_me under Workbench starts ram:2, then shows Software Failure 80000008."
+result = "broken"
+note = "The bundled starter jumps into a fixed memory address and faults when booted from this package. The direct demo2 launch also fails to reach the demo."
 
 [demozoo.214785]
 title = "It Used To Be My Playground"

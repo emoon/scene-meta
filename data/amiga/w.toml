@@ -208,11 +208,8 @@ machine = "a500_2mb_chip"
 drives = 2
 boot = "floppy"
 disks = ["Walker_B.adf", "Walker_A.adf"]
-events = [
-  { at = 125, key = "return" },
-  { at = 215, key = "return" },
-  { at = 260, key = "return" },
-]
+events = [{ at = 215, key = "return" }]
+area = [640, 512]
 
 [demozoo.193400]
 title = "Walker Demo 2 Trailer"
@@ -756,7 +753,9 @@ title = "Wave 40%"
 group = "Bizarre Arts / Artwork"
 source = "ai"
 machine = "a1200"
+runs_best_on = "a1200_060"
 boot = "floppy"
+area = [256, 255]
 
 [demozoo.235042]
 title = "Wave 50%"
@@ -1197,10 +1196,9 @@ area = [640, 256]
 [demozoo.151388]
 title = "We Hate Flameduck"
 group = "Cute"
-source = "script"
-boot = "floppy"
+source = "ai"
 result = "unknown"
-note = "the sweep saw works on a1200_060; no entry of it passed the gate"
+note = "The floppy boot shows the whole short intro on A1200/060. The gate's five-second sampling is seed-sensitive for this release."
 
 [demozoo.208707]
 title = "We Hate Kiros"
@@ -1369,6 +1367,7 @@ group = "Abnormeda"
 source = "ai"
 machine = "a1200"
 run = "Abnormeda"
+area = [320, 256]
 
 [demozoo.46290]
 title = "We Shave Ass"
@@ -1797,6 +1796,7 @@ title = "Welcome to our First Amiga Intro"
 group = "Doctor Mabuse Orgasm Crackings"
 source = "ai"
 machine = "a500_512k"
+area = [352, 216]
 
 [demozoo.23771]
 title = "Welcome To Our World"
@@ -2852,8 +2852,9 @@ area = [320, 256]
 [demozoo.246976]
 title = "WinTunnel"
 group = "Inikep"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The A500 gets a task-held requester. AGA presets get past that failure but show no sustained playback."
 
 [demozoo.32376]
 title = "Wipe"
@@ -3539,8 +3540,9 @@ area = [343, 280]
 [demozoo.238340]
 title = "Worm War"
 group = "Black Jack"
-source = "script"
-result = "unknown"
+source = "ai"
+boot = "floppy"
+area = [640, 268]
 
 [demozoo.343]
 title = "Wormhole"
@@ -3565,6 +3567,8 @@ title = "Worms From My Head"
 group = "Nah-Kolor"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
+area = [624, 200]
 
 [demozoo.5347]
 title = "Wormtro"
@@ -3727,6 +3731,13 @@ machine = "a1200_fast"
 end = 158.0
 ending = "exit"
 area = [320, 255]
+
+[demozoo.399274]
+title = "Wyno Rules"
+group = "Genetic"
+source = "script"
+machine = "a500_1mb"
+area = [320, 256]
 
 [demozoo.1020]
 title = "Würzfleisch"

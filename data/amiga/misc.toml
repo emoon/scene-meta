@@ -74,7 +74,9 @@ area = [624, 256]
 title = "@party Party demo"
 group = "Syntax Party Crew"
 source = "ai"
+machine = "a500_512k"
 disks = ["AT500.adf"]
+area = [365, 280]
 
 [demozoo.25676]
 title = "[choke]"

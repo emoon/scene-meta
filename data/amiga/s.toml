@@ -600,9 +600,8 @@ group = "Asimmoff"
 source = "ai"
 machine = "a1200_ks31"
 boot = "hd"
-events = [
-  { at = 40, key = "lmb" },
-]
+events = [{ at = 40, key = "lmb" }]
+area = [640, 256]
 note = "renders silent corridor still; left click at 40s exits cleanly to AmigaDOS"
 
 [demozoo.265565]
@@ -701,7 +700,7 @@ title = "SAP2k4slide"
 group = "ArtWay"
 source = "ai"
 result = "unknown"
-note = "Bundled sap2k4slide launcher holds on the ARTWAY loading bar on both 68060 ROMs, through 85s on KS3.0."
+note = "The stock 68060 preset remains below the activity threshold after launching the slideshow. A temporary interpreter run progressed farther with JIT disabled."
 
 [demozoo.252374]
 title = "Sarcophaser Music"
@@ -1079,6 +1078,7 @@ title = "Scandinavian Cruise Invitation"
 group = "Accession"
 source = "ai"
 machine = "a500_512k"
+area = [336, 231]
 
 [demozoo.115245]
 title = "Scanline"
@@ -1439,12 +1439,13 @@ title = "Scotch-Blitter"
 group = "Purple's Studios"
 source = "ai"
 machine = "a1200_ks31"
+area = [320, 256]
 
 [demozoo.214443]
 title = "Scottie is Lame"
 group = "Midway"
-source = "script"
-boot = "floppy"
+source = "ai"
+boot = "hd"
 end = 27.5
 ending = "exit"
 area = [640, 256]
@@ -1582,6 +1583,7 @@ title = "Scroll Demo"
 group = "Perfect Cracking Team"
 source = "ai"
 machine = "a500_512k"
+area = [321, 255]
 
 [demozoo.228106]
 title = "Scroll Demo"
@@ -1887,6 +1889,7 @@ area = [640, 262]
 title = "Searchtro"
 group = "Uco"
 source = "script"
+runs_best_on = "a1200_060"
 events = [{ at = 30.0, key = "lmb" }]
 area = [640, 260]
 
@@ -2064,6 +2067,12 @@ group = "Swiss Amiga Duo"
 source = "script"
 area = [640, 288]
 
+[demozoo.338556]
+title = "Second Intro"
+group = "Les Nuls / Life Force"
+source = "script"
+area = [320, 256]
+
 [demozoo.295538]
 title = "Second Intro by GI"
 group = "Les Nuls / West Coast Boys"
@@ -2134,8 +2143,10 @@ title = "Secret Members"
 group = "Mainzelmännchen Produktion"
 source = "ai"
 machine = "a1200"
+runs_best_on = "a1200_060"
 boot = "hd"
 run = "mmp3.exe"
+area = [320, 255]
 
 [demozoo.262784]
 title = "Secret Of Monkey Island Demo"
@@ -2650,6 +2661,7 @@ group = "Mellow Chips"
 source = "ai"
 machine = "a1200_030"
 run = "Severed.exe"
+area = [640, 256]
 
 [demozoo.218920]
 title = "Seveseal is Back With New Warez"
@@ -2704,20 +2716,9 @@ title = "Sextovka"
 group = "MarK"
 source = "ai"
 machine = "a1200_060_ks31"
-events = [
-  { at = 20, key = "return" },
-  { at = 25, key = "return" },
-  { at = 30, key = "return" },
-  { at = 35, key = "return" },
-  { at = 40, key = "return" },
-  { at = 45, key = "return" },
-  { at = 50, key = "return" },
-  { at = 55, key = "return" },
-  { at = 60, key = "return" },
-  { at = 65, key = "return" },
-  { at = 70, key = "return" },
-  { at = 75, key = "return" },
-]
+boot = "floppy"
+events = [{ at = 20, key = "return" }, { at = 25, key = "return" }, { at = 30, key = "return" }, { at = 35, key = "return" }, { at = 40, key = "return" }, { at = 45, key = "return" }, { at = 50, key = "return" }, { at = 55, key = "return" }, { at = 60, key = "return" }, { at = 65, key = "return" }, { at = 70, key = "return" }, { at = 75, key = "return" }]
+area = [640, 256]
 
 [demozoo.224357]
 title = "Sexvens"
@@ -2761,6 +2762,7 @@ group = "Incal Posse"
 source = "ai"
 kind = "separate-disks"
 disks = ["Incal-BreakdownA.adf", "Incal-BreakdownB.adf"]
+area = [688, 560]
 note = "disk B (INC2) boots alone and plays (a500)"
 
 [demozoo.259836]
@@ -3017,7 +3019,9 @@ area = [320, 200]
 [demozoo.376072]
 title = "Shattered"
 group = "Marquee Design"
-source = "script"
+source = "ai"
+disks = ["marqueedesign_shattered_amiga.adf"]
+area = [640, 288]
 
 [demozoo.4222]
 title = "Shave Off Your Moustache"
@@ -3034,6 +3038,13 @@ source = "script"
 end = 120.0
 ending = "loop"
 area = [640, 512]
+
+[demozoo.331699]
+title = "She's never been loved"
+group = "Melon"
+source = "script"
+machine = "a1200_060"
+area = [320, 255]
 
 [demozoo.270847]
 title = "Sheared Bobs Bootblock"
@@ -3057,6 +3068,7 @@ group = "Nah-Kolor / Phase Truce"
 source = "ai"
 machine = "a1200_060"
 events = [{ at = 52.0, key = "lmb", pos = [124, 224] }, { at = 56.0, key = "lmb", pos = [68, 398] }]
+area = [630, 256]
 
 [demozoo.44914]
 title = "Sheep Dictionary"
@@ -3871,6 +3883,7 @@ group = "World Federation of Mad Hackers"
 source = "ai"
 machine = "a1200_fast"
 run = "sg2"
+area = [704, 564]
 
 [demozoo.158258]
 title = "Silicon Implosion"
@@ -4016,8 +4029,8 @@ area = [640, 512]
 [demozoo.353]
 title = "Simcity BBS Intro"
 source = "ai"
-result = "unknown"
-note = "a500_2mb_chip stays at CLI after left click and Space. A1200 KS3.1 HD stays on a bare AmigaDOS window."
+result = "broken"
+note = "The mirrored executable branches to itself at its entry point. It remains in the AmigaDOS screen on both HD and floppy."
 
 [demozoo.277874]
 title = "Simmerl - Slayers Intro"
@@ -4056,8 +4069,9 @@ area = [320, 265]
 [demozoo.393535]
 title = "Simple Bootblock"
 group = "Chili"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The bootblock renders its striped title and holds it indefinitely. The standard sampling cadence sees only the final picture and rejects the still display."
 
 [demozoo.261068]
 title = "Simple Brains"
@@ -4368,8 +4382,9 @@ area = [352, 287]
 [demozoo.216695]
 title = "Sine Intro"
 group = "Miracle / Rebels"
-source = "script"
+source = "ai"
 result = "broken"
+note = "The intro triggers an address-error Guru on the A500. With 512 KB and Kickstart 1.2 it repeatedly reboots, and the generated A500 floppy also fails with $00000003."
 
 [demozoo.241452]
 title = "Sine Intro"
@@ -4785,6 +4800,7 @@ title = "Singularities"
 group = "Unique"
 source = "ai"
 machine = "a1200_060"
+area = [320, 320]
 
 [demozoo.151171]
 title = "Singularity Is Just The Beginning"
@@ -4792,6 +4808,7 @@ group = "Singular Crew"
 source = "ai"
 machine = "a1200_030"
 events = [{ at = 15.0, key = "lmb", pos = [302, 92] }]
+area = [640, 256]
 
 [demozoo.214031]
 title = "Sinko Intro"
@@ -5280,6 +5297,7 @@ group = "Gnu Design"
 source = "ai"
 disks = ["GNU_DESIGN_SkizzoDemoI-A.adf", "GNU_DESIGN_SkizzoDemoI-B.adf"]
 events = [{ at = 30.0, key = "lmb" }, { at = 338.7, disk = 2, until = 368.7 }]
+area = [640, 256]
 
 [demozoo.244878]
 title = "Skizzo Demo 2"
@@ -5694,8 +5712,9 @@ area = [352, 280]
 [demozoo.269711]
 title = "Sledge Hammer 10 Bootintro"
 group = "Absolute!"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The raw boot code plays when wrapped in a valid boot block. The mirrored 1,012-byte member cannot be selected as a floppy by the current player."
 
 [demozoo.231947]
 title = "Sledge Hammer 11E Intro"
@@ -6257,6 +6276,12 @@ group = "Magic"
 source = "script"
 area = [640, 256]
 
+[demozoo.347343]
+title = "Small Workbench Intro"
+group = "Steel Pulse"
+source = "script"
+area = [640, 256]
+
 [demozoo.174023]
 title = "Smalltalk"
 group = "Balance"
@@ -6277,8 +6302,9 @@ area = [344, 266]
 [demozoo.18864]
 title = "Smart"
 group = "Elven 11"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_030"
+events = [{ at = 20, key = "lmb" }]
 run = "smart.exe"
 area = [640, 186]
 
@@ -6351,14 +6377,17 @@ group = "Dinx Project"
 source = "ai"
 machine = "a1200"
 run = "dxp4kAGA"
+area = [320, 256]
 
 [demozoo.252283]
 title = "Smells Like Peanuts"
 group = "Noxious"
 source = "ai"
+runs_best_on = "a1200_060"
 boot = "hd"
 run = "Peanuts.HD"
 assign = { Peanuts = "Demo:" }
+area = [368, 285]
 
 [demozoo.257078]
 title = "Smile Or Die"
@@ -6430,7 +6459,7 @@ title = "Smoker"
 group = "Anarchy"
 source = "ai"
 result = "broken"
-note = "The HD boot reaches the CLI and then shows a confirmed Guru, with no demo screen captured."
+note = "The A500 HD trace records alert $00000025 at about 31 s. The same Guru appears by 40 s when booting the generated floppy."
 
 [demozoo.205851]
 title = "Smoker"
@@ -6962,6 +6991,7 @@ machine = "a1200_fast"
 drives = 2
 disks = ["Nova-SohoA.dms", "Nova-SohoB.dms", "Nova-SohoC.dms"]
 events = [{ at = 225.0, disk = 3, drive = 2 }]
+area = [688, 540]
 
 [demozoo.336653]
 title = "Soil"
@@ -8298,6 +8328,12 @@ group = "Feinbein Software"
 source = "script"
 area = [350, 271]
 
+[demozoo.333152]
+title = "Soundtracker VI Intro"
+group = "Doctor Mabuse Orgasm Crackings"
+source = "script"
+area = [384, 254]
+
 [demozoo.248710]
 title = "Soundtrip Exstasy"
 group = "Psionic"
@@ -8339,6 +8375,12 @@ title = "South Sealand '94 Invitation"
 group = "Focus Design"
 source = "script"
 area = [642, 276]
+
+[demozoo.330774]
+title = "Southern Charts Boot Intro"
+group = "Liberty"
+source = "script"
+area = [321, 246]
 
 [demozoo.198502]
 title = "Southern Comfort Mintro"
@@ -8841,6 +8883,7 @@ title = "Sparrow's New Demo"
 group = "Relax"
 source = "ai"
 machine = "a500_512k"
+area = [736, 268]
 
 [demozoo.151466]
 title = "Spasm"
@@ -8887,6 +8930,7 @@ group = "Appendix"
 source = "ai"
 machine = "a1200_030"
 run = "spawn.exe"
+area = [320, 199]
 
 [demozoo.255206]
 title = "Spayce Pack Preview"
@@ -9258,8 +9302,9 @@ area = [320, 256]
 [demozoo.259103]
 title = "Spinning Heads"
 group = "Spectre"
-source = "script"
-boot = "floppy"
+source = "ai"
+boot = "hd"
+run = "6"
 end = 26.3
 ending = "exit"
 area = [640, 256]
@@ -10297,7 +10342,7 @@ title = "Star Truk Cow do you really think you are"
 group = "PureLamers"
 source = "ai"
 result = "unknown"
-note = "Both StarTruk launchers go black after screen selection. The main launcher stays black through 70s in PAL Low Res."
+note = "The script starts Karate and reaches screen selection. The display stays black after the mode is accepted."
 
 [demozoo.377258]
 title = "Star War Intro"
@@ -10418,6 +10463,12 @@ source = "script"
 end = 831.8
 ending = "loop"
 area = [352, 280]
+
+[demozoo.368546]
+title = "Starglider"
+group = "Swiss Cracking Team"
+source = "script"
+area = [352, 8]
 
 [demozoo.251949]
 title = "Starintro"
@@ -11291,13 +11342,16 @@ title = "Strange Days"
 group = "Venture"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "demo.exe"
+area = [640, 256]
 
 [demozoo.221439]
 title = "Strange Demo"
 group = "Crackbrains Int. / Golden Tribute"
 source = "ai"
 machine = "a500_512k"
+area = [400, 230]
 
 [demozoo.219577]
 title = "Strange Features"
@@ -11638,8 +11692,9 @@ area = [365, 280]
 [demozoo.386129]
 title = "Stunt Car Racer"
 group = "Freestyles"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The small crack intro depacks and displays its title panel on A500 HD. The captured display is static and has too little activity to pass the gate."
 
 [demozoo.40862]
 title = "Stupid"
@@ -11850,7 +11905,9 @@ title = "Subzero"
 group = "Syndrome"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
 run = "subzero_4mb.exe"
+area = [320, 259]
 
 [demozoo.219453]
 title = "Suck"
@@ -12257,6 +12314,7 @@ source = "ai"
 machine = "a1200_030"
 boot = "hd"
 run = "demo.exe"
+area = [320, 200]
 
 [demozoo.174201]
 title = "Sun and Fun '92 Demo"
@@ -12492,10 +12550,10 @@ area = [640, 256]
 [demozoo.74733]
 title = "SunStone"
 group = "Half Brains Team"
-source = "script"
+source = "ai"
 result = "crashes-later"
 disks = ["HBT-SunstoneA.adf", "HBT-SunstoneB.adf"]
-note = "the sweep only reached disk 1 of 2"
+note = "Disk A raises address-error Guru $00000003 around 270 s after the wrapped-vectors card. The scheduled disk-B swap in the fresh replays only loaded it after the reset."
 
 [demozoo.213841]
 title = "Sunstone Announctro"
@@ -12509,6 +12567,8 @@ title = "Suoli"
 group = "Kinky"
 source = "ai"
 machine = "a1200_fast"
+runs_best_on = "a1200_060"
+area = [640, 256]
 
 [demozoo.259563]
 title = "Suomen Lista 2 Intro"
@@ -12624,6 +12684,7 @@ group = "Digger"
 source = "ai"
 machine = "a1200"
 run = "4kb-020.exe"
+area = [320, 256]
 
 [demozoo.156349]
 title = "Super Pimpero"
@@ -12821,7 +12882,9 @@ title = "Supermonster"
 group = "Spaceballs"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 run = "Spb-SuperMonster.exe"
+area = [320, 256]
 
 [demozoo.256714]
 title = "Supermultiscroller"
@@ -13059,6 +13122,12 @@ title = "Suspect's 1st"
 group = "Extensors"
 source = "script"
 area = [365, 231]
+
+[demozoo.177822]
+title = "Suspectro"
+group = "Suspect"
+source = "script"
+area = [320, 256]
 
 [demozoo.242616]
 title = "Suspicion"
@@ -13413,6 +13482,7 @@ title = "Swaptro V2"
 group = "Haujobb"
 source = "ai"
 events = [{ at = 30.0, key = "lmb", pos = [130, 390] }]
+area = [320, 283]
 
 [demozoo.33206]
 title = "Sway"
@@ -13733,6 +13803,7 @@ machine = "a1200"
 boot = "hd"
 run = "SB.Exe"
 assign = { REBELS = "DEMO:" }
+area = [704, 278]
 
 [demozoo.231736]
 title = "Switchblade's Balls"
@@ -14040,6 +14111,7 @@ title = "Systro"
 group = "Apathy"
 source = "ai"
 machine = "a1200"
+area = [640, 256]
 
 [demozoo.250921]
 title = "Szarik"

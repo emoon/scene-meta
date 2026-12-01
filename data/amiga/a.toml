@@ -1426,6 +1426,12 @@ group = "Robocop"
 source = "script"
 area = [352, 229]
 
+[demozoo.343167]
+title = "A New Intro"
+group = "Megaforce"
+source = "script"
+area = [704, 272]
+
 [demozoo.228502]
 title = "A New Intro 2"
 group = "Crash"
@@ -2058,7 +2064,8 @@ area = [365, 280]
 [demozoo.207872]
 title = "A.W.O.L. BBS Intro"
 group = "Pyrodex"
-source = "script"
+source = "ai"
+events = [{ at = 25, key = "lmb" }]
 end = 22.7
 ending = "still"
 area = [640, 256]
@@ -2988,6 +2995,7 @@ title = "Aeti"
 group = "Wunderbaum"
 source = "ai"
 machine = "a1200_fast"
+area = [366, 282]
 
 [demozoo.229775]
 title = "Affects People"
@@ -3001,9 +3009,8 @@ area = [640, 256]
 title = "Aflyseren"
 group = "Loonies"
 source = "ai"
-machine = "a1200_030"
-boot = "hd"
-note = "short silent intro; reaches and holds closing Livitas credits"
+result = "unknown"
+note = "The HD replay can reach the intended credits, but the quiet screen gives too little activity for a verified gate pass."
 
 [demozoo.233199]
 title = "After 11 Month's"
@@ -3427,8 +3434,9 @@ area = [320, 256]
 [demozoo.230482]
 title = "Alcatraz"
 group = "Reality"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The short Reality intro draws and animates its title on A500. The stock gate does not count enough of the effect."
 
 [demozoo.253174]
 title = "Alcatraz Mega Pentcost Party Demo"
@@ -3444,6 +3452,7 @@ group = "Rage"
 source = "ai"
 drives = 2
 disks = ["Rage-Alchemy-A.dms", "Rage-Alchemy-B.dms"]
+area = [640, 256]
 
 [demozoo.180609]
 title = "Alchemy In 1992"
@@ -3540,7 +3549,9 @@ title = "Alien 2 Amiga"
 group = "Scoopex"
 source = "ai"
 machine = "a1200_030"
+runs_best_on = "a1200_060"
 run = "Alien2.bat"
+area = [1280, 518]
 
 [demozoo.155673]
 title = "Alien 4 Demo"
@@ -3903,6 +3914,7 @@ title = "Almost a 4o kb"
 group = "Tulou"
 source = "ai"
 machine = "a1200_fast"
+area = [608, 256]
 
 [demozoo.156020]
 title = "Almost Nothing"
@@ -4110,6 +4122,7 @@ group = "Vanity"
 source = "ai"
 machine = "a1200_fast"
 boot = "hd"
+area = [832, 275]
 
 [demozoo.305785]
 title = "Amazing Amiga Tunes 07 - intro"
@@ -4369,6 +4382,7 @@ title = "Amiga Demo 1"
 group = "1001 Crew"
 source = "ai"
 machine = "a500_512k"
+area = [320, 239]
 
 [demozoo.262723]
 title = "Amiga Demo Disk 2 Intro"
@@ -4561,9 +4575,9 @@ area = [1348, 560]
 [demozoo.58981]
 title = "Amiga Ruled"
 group = "Division Zero"
-source = "script"
+source = "ai"
 result = "unknown"
-run = "Karate"
+note = "The bundled Div0-AmigaRuled launcher starts the loader. The 68060 stalls there, including with JIT disabled."
 
 [demozoo.27859]
 title = "Amiga Rules"
@@ -4640,6 +4654,7 @@ title = "Amiga Swaptro"
 group = "Tristar and Red Sector Inc."
 source = "ai"
 events = [{ at = 28.0, key = "lmb" }]
+area = [320, 283]
 
 [demozoo.158302]
 title = "Amiga Symphony Orchestra Demo"
@@ -4714,6 +4729,7 @@ title = "Amigamagic"
 group = "Commodore Business Machines (UK) Ltd."
 source = "ai"
 events = [{ at = 32.0, key = "lmb" }, { at = 42.0, key = "lmb2", pos = [300, 320] }]
+area = [642, 264]
 
 [demozoo.342057]
 title = "AmigaMeeting-Demo"
@@ -5207,9 +5223,8 @@ title = "Anchormix '93"
 group = "John Crawford"
 source = "ai"
 machine = "a500_2mb_chip"
-events = [
-  { at = 30, key = "f2" },
-]
+events = [{ at = 30, key = "f2" }]
+area = [640, 512]
 
 [demozoo.153470]
 title = "Ancient"
@@ -5790,8 +5805,9 @@ area = [320, 256]
 [demozoo.257105]
 title = "Another Compact - menu"
 group = "Scoopex"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "The Scoopex menu is visible. Its advertised game files are absent, and the menu itself supplies too little activity for the gate."
 
 [demozoo.237987]
 title = "Another Compact Disc - Other music"
@@ -8468,6 +8484,12 @@ end = 22.0
 ending = "exit"
 area = [640, 256]
 
+[demozoo.399276]
+title = "Anty Timolec Demo I"
+group = "Soldiers And Flowers"
+source = "script"
+area = [640, 256]
+
 [demozoo.226948]
 title = "Anubis Remix Anim"
 group = "Teque / Kiia Kallio"
@@ -8541,8 +8563,8 @@ area = [320, 202]
 title = "Aphex"
 group = "End of Century 1999"
 source = "ai"
-result = "unknown"
-note = "A500 HD and generated floppy print the Aphex release banner and return to CLI. A1200_fast does the same."
+result = "unsupported"
+note = "The standalone overlay exits after its release banner. The identical executable plays from Magic Pack 089, which is mirrored under Demozoo 230365."
 
 [demozoo.216]
 title = "Aphrodisiae"
@@ -8898,16 +8920,8 @@ area = [256, 256]
 title = "Around The Clock"
 group = "Avatars"
 source = "ai"
-events = [
-  { at = 30, key = "f2" },
-  { at = 40, key = "f3" },
-  { at = 50, key = "f1" },
-  { at = 55, key = "down" },
-  { at = 60, key = "space" },
-  { at = 65, key = "return" },
-  { at = 70, key = "esc" },
-  { at = 75, key = "f4" },
-]
+events = [{ at = 30, key = "f2" }, { at = 40, key = "f3" }, { at = 50, key = "f1" }, { at = 55, key = "down" }, { at = 60, key = "space" }, { at = 65, key = "return" }, { at = 70, key = "esc" }, { at = 75, key = "f4" }]
+area = [335, 260]
 
 [demozoo.157429]
 title = "Around the World"
@@ -9455,8 +9469,9 @@ area = [320, 256]
 [demozoo.258781]
 title = "Assembly Votedisk"
 group = "Sonic"
-source = "script"
+source = "ai"
 result = "unknown"
+note = "Stock A500 fails to allocate enough memory for the executable. Larger-memory presets still did not produce a passing launch from this mirror."
 
 [demozoo.6755]
 title = "Assemblytro"
@@ -9657,6 +9672,7 @@ title = "Atari Demo"
 group = "Abandon"
 source = "ai"
 machine = "a500_1mb"
+area = [318, 250]
 
 [demozoo.213495]
 title = "Atari K"
@@ -10105,7 +10121,7 @@ group = "Madwizards"
 source = "ai"
 machine = "a1200_030"
 result = "crashes-later"
-note = "Opcode-fetch halt while the closing MaWi card remains on screen."
+note = "The CPU halts at 393.3 s with the closing MaWi card still displayed. The ending trace recorded no reset."
 
 [demozoo.240166]
 title = "Autumn Breeze"
