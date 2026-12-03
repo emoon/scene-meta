@@ -53,6 +53,7 @@ static int seq = 0;
 static bool started = false;      /* initial dispatch done */
 static bool finished = false;     /* batch exhausted, quit requested */
 static bool halted_emitted = false;
+static bool exc_emitted = false;
 
 static long frame_counter = 0;    /* vsync count since power-on */
 
@@ -1826,6 +1827,7 @@ static void swap_vsync(void)
 void dbgproto_note_cpu_reset(void)
 {
 	reset_counter++;
+	exc_emitted = false;
 }
 
 /* dead=N: true (batch ended) once the display, audio DMA and disk DMA
@@ -1901,4 +1903,46 @@ void dbgproto_halt(int id)
 	fflush(stdout);
 	dbgproto_exit_code = 2;
 	quit_batch();
+}
+
+static bool is_rom_addr(uaecptr addr)
+{
+	return addr >= 0xF80000u && addr <= 0xFFFFFFu;
+}
+
+void dbgproto_exception(int nr, uaecptr pc, uaecptr vecpc, int sv)
+{
+	if (!dbgproto_active || exc_emitted)
+		return;
+	/* Fatal CPU exceptions: Bus Error (2), Address Error (3), Illegal (4),
+	 * Zero Divide (5), Line-A (10), Line-F (11). Privilege Violation (8) is
+	 * excluded because 68010+ Kickstart emulates MOVE SR,<ea> in ROM. */
+	if (nr != 2 && nr != 3 && nr != 4 && nr != 5 && nr != 10 && nr != 11)
+		return;
+	/* Ignore Kickstart's own boot-time CPU/FPU probes inside ROM space. */
+	if (pc >= 0xE00000u && pc <= 0xFFFFFFu)
+		return;
+	/* Only report exceptions handled by Kickstart ROM vectors, not demos
+	 * that installed their own RAM handlers in VBR + 4*nr. */
+	if (!is_rom_addr(vecpc))
+		return;
+	/* In user mode, Kickstart dispatches through ExecBase->ThisTask->tc_TrapCode.
+	 * If the task installed a custom RAM tc_TrapCode, it is handling the trap
+	 * itself rather than hitting Kickstart's fatal crash/task-held handler. */
+	if (!sv) {
+		uaecptr eb = get_long(4);
+		if (!(eb & 1) && valid_address(eb, 0x120) && (uae_u32)get_long(eb + 38) == ~eb) {
+			uaecptr task = get_long(eb + 0x114);
+			if (task >= 0x100u && !(task & 1) && valid_address(task, 0x38)) {
+				uaecptr trap = get_long(task + 0x32);
+				if (trap != 0 && !is_rom_addr(trap))
+					return;
+			}
+		}
+	}
+	exc_emitted = true;
+	fprintf(stdout,
+		"{\"event\":\"exception\",\"vec\":%d,\"pc\":\"%x\",\"vecpc\":\"%x\",\"sv\":%d,\"frame\":%ld}\n",
+		nr, pc, vecpc, sv ? 1 : 0, frame_counter);
+	fflush(stdout);
 }

@@ -557,3 +557,27 @@ class GuruScreenshotRegressionTest(unittest.TestCase):
         got = verdict.classify(lg, len(lg.samples))
         self.assertEqual((got.verdict, got.crash, got.crash_frame, got.alive),
                          ("crash", "alert:0b03800c", 750, 0))
+
+    def test_rom_vectored_cpu_exception_flags_crash_despite_audio_irq(self):
+        # User-mode vec3/vec4 on KS 1.3 suspends the task behind a custom
+        # copper list (no LastAlert, no visible requester) while Level-3/CIA
+        # music IRQ keeps audio DMA on. The dbgproto exception event must still
+        # classify the run as crash / works-then-crash.
+        lg = log("a" * 34)
+        lg.events.append({
+            "event": "exception", "vec": 4, "pc": "c07898",
+            "vecpc": "fc0f50", "sv": 0, "frame": 669,
+        })
+        got = verdict.classify(lg, len(lg.samples))
+        self.assertEqual((got.verdict, got.crash, got.crash_frame, got.alive),
+                         ("crash", "exc:vec4@c07898", 669, 2))
+
+        # Late exception after >= WORKS_ALIVE samples is works-then-crash.
+        lg_late = log("a" * 34)
+        lg_late.events.append({
+            "event": "exception", "vec": 3, "pc": "c3b05c",
+            "vecpc": "fc0f40", "sv": 0, "frame": 3000,
+        })
+        got_late = verdict.classify(lg_late, len(lg_late.samples))
+        self.assertEqual((got_late.verdict, got_late.crash, got_late.crash_frame),
+                         ("works-then-crash", "exc:vec3@c3b05c", 3000))

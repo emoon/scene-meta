@@ -200,6 +200,11 @@ def crash_signal(log):
     for e in log.events:
         if e.get("event") == "halt":
             return "halt", e.get("frame")
+        if e.get("event") == "exception":
+            vec = e.get("vec")
+            pc = e.get("pc")
+            sig = f"exc:vec{vec}@{pc}" if pc else f"exc:vec{vec}"
+            return sig, e.get("frame")
     flags = alive_flags(log.samples, log.system_copper)
     rebooted = False
     first = {}   # (alert, boot) -> sample index it first showed up at

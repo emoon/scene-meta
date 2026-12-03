@@ -2928,6 +2928,8 @@ kludge_me_do:
 		}
 		return;
 	}
+	if (dbgproto_active)
+		dbgproto_exception(nr, currpc, newpc, sv);
 	m68k_setpc(newpc);
 #ifdef DEBUGGER
 	branch_stack_push(currpc, currpc);
@@ -3443,6 +3445,8 @@ kludge_me_do:
 		return;
 	}
 	add_approximate_exception_cycles(nr);
+	if (dbgproto_active)
+		dbgproto_exception(nr, currpc, newpc, sv);
 	m68k_setpc (newpc);
 	cache_default_data &= ~CACHE_DISABLE_ALLOCATE;
 #ifdef JIT

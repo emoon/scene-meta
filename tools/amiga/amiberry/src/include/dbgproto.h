@@ -32,6 +32,7 @@ void dbgproto_instr(uaecptr pc);              /* per instruction when gated */
 void dbgproto_vsync(void);                    /* once per emulated frame */
 void dbgproto_audio_dma(void);                /* audio DMA channel enabled */
 void dbgproto_halt(int id);                   /* from cpu_halt() */
+void dbgproto_exception(int nr, uaecptr pc, uaecptr vecpc, int sv); /* from Exception_normal() */
 void dbgproto_note_audio_reg(int nr, int reg, unsigned v);
 void dbgproto_note_audio_loop(int nr);
 void dbgproto_note_audio_sample(int nr, int sample, int vol);
