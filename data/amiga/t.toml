@@ -254,7 +254,8 @@ area = [320, 256]
 [demozoo.214345]
 title = "Talking Tough"
 group = "J-Beam"
-source = "script"
+source = "ai"
+events = [{ at = 35.0, key = "lmb" }]
 end = 31.7
 ending = "still"
 area = [640, 256]
@@ -2663,7 +2664,8 @@ area = [352, 272]
 [demozoo.217058]
 title = "The Deadly Virus"
 group = "Tension"
-source = "script"
+source = "ai"
+events = [{ at = 35.0, key = "lmb" }]
 end = 28.1
 ending = "still"
 area = [640, 256]
@@ -5536,7 +5538,8 @@ area = [320, 256]
 [demozoo.212046]
 title = "The Rock BBS"
 group = "Coq Rouge / Skuggan"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [320, 256]
 
@@ -6516,7 +6519,8 @@ area = [336, 271]
 [demozoo.224976]
 title = "The Wall"
 group = "Captain Paranoia"
-source = "script"
+source = "ai"
+events = [{ at = 35.0, key = "lmb" }]
 end = 22.9
 ending = "still"
 area = [640, 256]
@@ -11345,5 +11349,6 @@ area = [350, 239]
 [demozoo.366809]
 title = "Tænnekøtt"
 group = "Duplo"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [332, 256]

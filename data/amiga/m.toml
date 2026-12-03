@@ -3697,9 +3697,9 @@ area = [736, 260]
 [demozoo.320225]
 title = "Megademo"
 group = "Shadow"
-source = "script"
+source = "ai"
 disks = ["Shadow-MegademoA.adf", "Shadow-MegademoB.adf"]
-events = [{ at = 177.1, disk = 2 }]
+events = [{ at = 177.1, disk = 2 }, { at = 185.0, key = "lmb" }]
 area = [352, 286]
 
 [demozoo.321243]
@@ -6134,7 +6134,7 @@ group = "Byterapers"
 source = "ai"
 kind = "menu"
 disks = ["BRS-Meteli4A.dms", "BRS-Meteli4B.dms"]
-events = [{ at = 80.0, disk = 2 }, { at = 85.0, key = "rmb" }]
+events = [{ at = 80.0, disk = 2 }, { at = 85.0, key = "lmb", pos = [366, 314] }]
 area = [328, 227]
 note = "part list under the Meteli IV logo, scroller"
 

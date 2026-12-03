@@ -3393,7 +3393,8 @@ area = [336, 280]
 [demozoo.68539]
 title = "Shoot"
 group = "Unique"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 end = 110.4
 ending = "exit"
@@ -3684,7 +3685,8 @@ area = [352, 265]
 [demozoo.227197]
 title = "Sidbee"
 group = "Sidcrew"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [320, 256]
 

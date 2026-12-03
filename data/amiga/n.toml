@@ -4658,8 +4658,9 @@ area = [704, 256]
 [demozoo.221531]
 title = "New Stuff 1988"
 group = "Ninja Force"
-source = "script"
-area = [640, 266]
+source = "ai"
+result = "broken"
+note = "Missing companion file: DisplayAlert reports \"Cant find file..$50000!!\" on both Kickstart 1.3 and Demokick because the archive only ships the launcher executable."
 
 [demozoo.213753]
 title = "New Stuff 1989"

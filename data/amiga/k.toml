@@ -1276,7 +1276,8 @@ area = [320, 400]
 [demozoo.226953]
 title = "Kjæld Kjæld Pornomodel"
 group = "Psychic Venom"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [320, 256]
 
 [demozoo.43160]

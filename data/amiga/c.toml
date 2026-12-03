@@ -4660,7 +4660,8 @@ area = [480, 262]
 [demozoo.224370]
 title = "Contribution"
 group = "Don Martini / Mr. Wacko"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [320, 270]
 
@@ -7011,7 +7012,8 @@ area = [320, 242]
 [demozoo.238645]
 title = "Crazy Suxx"
 group = "Bonzai"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [640, 288]
 
 [demozoo.169217]

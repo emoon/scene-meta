@@ -1403,7 +1403,8 @@ area = [640, 256]
 [demozoo.241160]
 title = "Hashtro 2"
 group = "Disaster Design"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [640, 256]
 
 [demozoo.170656]

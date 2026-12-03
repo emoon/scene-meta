@@ -47,7 +47,8 @@ area = [640, 256]
 [demozoo.249830]
 title = "Pacific BBS"
 group = "Maniacs"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [640, 256]
 
 [demozoo.210431]
@@ -4765,7 +4766,8 @@ area = [320, 256]
 [demozoo.203618]
 title = "PLZ-Intro"
 group = "Abyss"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [320, 256]
 
 [demozoo.227322]
@@ -7752,7 +7754,8 @@ area = [320, 256]
 [demozoo.249272]
 title = "Purptro#5"
 group = "Looker House"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [640, 256]
 

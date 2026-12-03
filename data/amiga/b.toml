@@ -2943,7 +2943,8 @@ area = [328, 256]
 [demozoo.257930]
 title = "Beyond Akira BBS"
 group = "Skid Row"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [640, 256]
 
 [demozoo.119644]
@@ -6575,7 +6576,8 @@ area = [328, 280]
 [demozoo.328660]
 title = "Bootro"
 group = "The Electronic Knights"
-source = "script"
+source = "ai"
+machine = "a1200"
 end = 33.3
 ending = "exit"
 area = [320, 258]

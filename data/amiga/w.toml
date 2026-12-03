@@ -728,7 +728,8 @@ area = [365, 286]
 [demozoo.242657]
 title = "Wattsitouchstone"
 group = "Eltech"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [624, 256]
 
@@ -2048,7 +2049,8 @@ area = [320, 480]
 [demozoo.41038]
 title = "What We Like of Women"
 group = "Figa Production"
-source = "script"
+source = "ai"
+machine = "a1200"
 end = 668.4
 ending = "loop"
 area = [640, 288]
@@ -2066,7 +2068,8 @@ area = [640, 256]
 [demozoo.213852]
 title = "What!?"
 group = "Subject"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [320, 256]
 
 [demozoo.137913]
@@ -2235,7 +2238,8 @@ area = [352, 272]
 [demozoo.195733]
 title = "Whip My Vulva"
 group = "Alien Adenoids"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 end = 15.6
 ending = "exit"
@@ -2884,7 +2888,8 @@ area = [704, 568]
 [demozoo.211303]
 title = "Wir Sind Die Roboten"
 group = "Bice Twice"
-source = "script"
+source = "ai"
+machine = "a1200"
 end = 93.5
 ending = "exit"
 area = [640, 256]
