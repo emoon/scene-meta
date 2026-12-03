@@ -16,6 +16,8 @@ a program prints why it cannot run.
 import dataclasses
 import os
 
+from . import rastershot
+
 DMA_MASTER, DMA_AUDIO = 0x200, 0x00F
 DMA_COPPER = 0x280       # DMAEN + COPEN
 DMA_BITPLANES = 0x300   # DMAEN + BPLEN
@@ -59,13 +61,28 @@ def _in_rom(pc):
     return ROM_START <= pc <= ROM_END
 
 
+def _at_idle(pc, park_pc=0):
+    """True when the CPU is parked at Kickstart's ROM idle loop or Demokick's
+    clean DOS script-completion park address."""
+    return _in_rom(pc) or (bool(park_pc) and pc == park_pc)
+
+
+def _is_system_copper(cop1lc, system_copper):
+    if not system_copper:
+        return False
+    if isinstance(system_copper, int):
+        return cop1lc == system_copper
+    return cop1lc in system_copper
+
+
 def _custom_copper(s, system_copper):
     """True when the production replaced Kickstart's copper list (COP1LC):
     CLI, Workbench, EasyRequest, and ASL screens all keep COP1LC at
     GfxBase->copinit (``system_copper``), whereas custom-copper intros write
     $dff080 directly (and may call WaitTOF(), leaving PC in ROM at VBLANK)."""
     return (bool(system_copper)
-            and s.cop1lc not in (0, system_copper)
+            and s.cop1lc != 0
+            and not _is_system_copper(s.cop1lc, system_copper)
             and not s.box
             and (s.dmacon & DMA_COPPER) == DMA_COPPER)
 
@@ -86,8 +103,8 @@ def alive_flags(samples, system_copper=0):
         # _in_rom(s.pc) because SetPatch/68060.library relocates Exec's idle
         # loop into Zorro III Fast RAM on wb_boot rungs.
         os_silent.append(bool(
-            alive and not audio and not s.color_raster and system_copper
-            and s.cop1lc == system_copper))
+            alive and not audio and not s.color_raster
+            and _is_system_copper(s.cop1lc, system_copper)))
         prev = s.shot or prev
     orig = list(flags)
     for i, is_os in enumerate(os_silent):
@@ -232,22 +249,38 @@ def classify(log, expected_samples):
                        for f, s in zip(flags, log.samples) if f)):
             v = "works-short"
     if v == "no-activity" and crash is None and log.system_copper:
-        # Ultra-short silent custom-copper intro that exited cleanly back to ROM/CLI.
-        if (alive_before >= 1
-                and any(f and _custom_copper(s, log.system_copper)
-                        for f, s in zip(flags, log.samples))
-                and _in_rom(log.samples[-1].pc)
-                and log.samples[-1].cop1lc == log.system_copper):
+        # Ultra-short custom-copper or audio intro that exited cleanly back to
+        # ROM/CLI (or Demokick's clean script-exit park PC).
+        clean_park = log.park_pc if log.park_ok else 0
+        if (_at_idle(log.samples[-1].pc, clean_park)
+                and _is_system_copper(log.samples[-1].cop1lc, log.system_copper)
+                and ((alive_before >= 1
+                      and any(f and _custom_copper(s, log.system_copper)
+                              for f, s in zip(flags, log.samples)))
+                     or (clean_park
+                         and any(_custom_copper(s, log.system_copper)
+                                 and bitplane_dma(s.dmacon, s.bpl_active)
+                                 and s.shot and s.shot != log.samples[-1].shot
+                                 for s in log.samples[:-1]))
+                     or (clean_park
+                         and alive_before >= 2
+                         and any(audio_on(s.dmacon) for s in log.samples)))):
             v = "works-short"
         # Sustained silent static custom-copper display through the end of
         # this boot. Early OS boot lists differ from the bare baseline too;
         # they cannot prove that a later OS failure screen is an intro.
+        # Fast HD boots (Demokick) can reach a static custom-copper screen
+        # before the first sample, leaving a single screenshot hash; credit
+        # that only when the final frame has visible non-blank contrast and
+        # the CPU has not parked at Demokick's script-exit address.
         elif (len(log.samples) >= WORKS_ALIVE
+              and not (log.park_pc and log.samples[-1].pc == log.park_pc)
               and all(_custom_copper(s, log.system_copper)
                       and bitplane_dma(s.dmacon, s.bpl_active)
                       and s.resets == log.samples[-1].resets
                       for s in log.samples[-WORKS_ALIVE:])
-              and len({s.shot for s in log.samples if s.shot}) >= 2):
+              and (len({s.shot for s in log.samples if s.shot}) >= 2
+                   or (bool(log.last_shot) and rastershot.visible(log.last_shot)))):
             v = "works-short"
     wants = any(e.get("event") == "autoswap-exhausted" for e in log.events)
     return Verdict(v, alive_before, crash, crash_frame, ended, wants)

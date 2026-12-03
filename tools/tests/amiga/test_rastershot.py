@@ -6,7 +6,7 @@ import unittest
 
 from scenemeta.amiga import emulator, rastershot, verdict
 from .test_verdict import log, shown
-from .test_alertshot import black
+from .test_alertshot import black, make_rgb
 
 DATA = pathlib.Path(__file__).parent / "data"
 
@@ -31,7 +31,31 @@ class ColorRasterTest(unittest.TestCase):
         self.assertFalse(rastershot.multicolor((DATA / "blank_white.png").read_bytes()))
         self.assertFalse(rastershot.multicolor(b""))
         self.assertFalse(rastershot.multicolor(black(752, 574)))
+        self.assertFalse(rastershot.visible((DATA / "blank_white.png").read_bytes()))
+        self.assertFalse(rastershot.visible(b""))
+        self.assertFalse(rastershot.visible(black(752, 574)))
+        # Uniform gray fade frame has no contrast.
+        gray = make_rgb(320, 200, lambda y: bytes([180, 180, 180]) * 320)
+        self.assertFalse(rastershot.visible(gray))
         self.assertFalse(emulator._color_raster(DATA / "absent.png", {"dmacon": 0x250}))
+
+    def test_monochrome_direct_bpldat_grid_is_visible_when_display_dma_is_off(self):
+        # Blerkenwiegel (257114): CPU writes rotating words to BPL1DAT/BPL2DAT
+        # with DMACON=$0250 (display DMA off), producing a black-and-white grid.
+        def stripe_row(y):
+            if 40 <= y < 120:
+                return (b"\xff\xff\xff" * 16 + b"\x00\x00\x00" * 16) * 10
+            return b"\x00\x00\x00" * 320
+
+        grid = make_rgb(320, 200, stripe_row)
+        self.assertFalse(rastershot.multicolor(grid))
+        self.assertTrue(rastershot.visible(grid))
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = pathlib.Path(tmp) / "grid.png"
+            shot.write_bytes(grid)
+            self.assertTrue(emulator._color_raster(shot, {"dmacon": 0x250}))
+            self.assertFalse(emulator._color_raster(shot, {"dmacon": 0x350}))
+            self.assertFalse(emulator._color_raster(shot, {"dmacon": 0x250, "bpl_active": True}))
 
     def test_reader_preserves_raster_evidence_and_existing_os_copper(self):
         with tempfile.TemporaryDirectory() as tmp:

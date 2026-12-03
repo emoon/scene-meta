@@ -94,7 +94,9 @@ class RunLog:
     # sample's picture shows drawn (None: nothing).
     display: dict = None
     boxes: list = dataclasses.field(default_factory=list)
-    system_copper: int = 0  # Kickstart's own COP1LC on this machine/kind
+    system_copper: object = 0  # Kickstart's COP1LC (int or frozenset of ROM/console lists)
+    park_pc: int = 0           # Demokick DOS script-exit park address ($500), or 0
+    park_ok: bool = False      # True when boot counters confirm a clean park (rc < 5)
 
 
 MAX_DRIVES = 4
@@ -648,7 +650,7 @@ def _box(png, shot, cache):
 
 
 def _color_raster(png, status):
-    """Color-register graphics need no sprite or bitplane DMA.
+    """Color-register and direct-BPLxDAT graphics need no sprite or bitplane DMA.
 
     Mid-frame bitplanes disqualify the snapshot too. Measure pixels only
     for this unusual DMA state; ordinary OS screens use bitplane DMA.
@@ -656,7 +658,7 @@ def _color_raster(png, status):
     display_dma = 0x100 | 0x20  # BPLEN | SPREN
     return (not status.get("bpl_active")
             and not status.get("dmacon", 0) & display_dma
-            and png.exists() and rastershot.multicolor(png.read_bytes()))
+            and png.exists() and rastershot.visible(png.read_bytes()))
 
 
 def _peek_long(res):

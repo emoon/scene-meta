@@ -5,6 +5,7 @@ from scenemeta.amiga import alertshot
 
 from scenemeta.amiga.emulator import NO_ALERT, RunLog, Sample
 from scenemeta.amiga import verdict
+from .test_alertshot import black, make_rgb
 
 AUDIO = 0x20F    # master + all audio channels
 SILENT = 0x200
@@ -314,6 +315,86 @@ class ClassifyTest(unittest.TestCase):
         for s in lg.samples[1:]:
             s.cop1lc = 0x420
         self.assertEqual(classify_verdict(lg), "no-activity")
+
+    def test_presample_static_custom_copper_requires_nonblank_last_shot(self):
+        # Fast HD boot (Demokick): static custom-copper intro settles before
+        # frame 250, so every sample shares one shot hash.
+        lg = shown("." * 12)
+        lg.system_copper = frozenset((0xF00, 0xA9E8))
+        for s in lg.samples:
+            s.cop1lc = 0x14D80
+            s.dmacon = 0x3D0
+            s.pc = 0x14D8E
+        # Blank black or blank white static screen must stay no-activity.
+        lg.last_shot = black(320, 200)
+        self.assertEqual(classify_verdict(lg), "no-activity")
+        lg.last_shot = make_rgb(320, 200, lambda y: b"\xff\xff\xff" * 320)
+        self.assertEqual(classify_verdict(lg), "no-activity")
+        # Non-blank static custom-copper display is credited as works-short.
+        lg.last_shot = make_rgb(
+            320, 200,
+            lambda y: (b"\xff\xff\xff" * 160 + b"\x00\x00\x00" * 160) if 40 <= y < 120 else b"\x00\x00\x00" * 320)
+        self.assertEqual(classify_verdict(lg), "works-short")
+        # OS copper with non-blank screen is still rejected.
+        for s in lg.samples:
+            s.cop1lc = 0xA9E8
+        self.assertEqual(classify_verdict(lg), "no-activity")
+
+    def test_clean_parked_short_intros_and_negative_counterexamples(self):
+        # Completed custom-copper intro that parked cleanly at Demokick $500
+        # after showing its screen on sample 0 (before frame 250).
+        lg = shown("." * 14)
+        lg.system_copper = frozenset((0xF00, 0xA9E8))
+        lg.park_pc = 0x500
+        lg.park_ok = True
+        lg.samples[0].cop1lc = 0x14DA8
+        lg.samples[0].dmacon = 0x3D0
+        lg.samples[0].shot = "intro0"
+        for s in lg.samples[1:]:
+            s.cop1lc = 0xF00
+            s.pc = 0x500
+            s.shot = "parked"
+        self.assertEqual(classify_verdict(lg), "works-short")
+
+        # Non-zero exit / failed park (park_ok=False) is rejected.
+        lg.park_ok = False
+        self.assertEqual(classify_verdict(lg), "no-activity")
+
+        # Parked without restoring system copper (248093 LCS / 250792
+        # AutoRequest) is rejected even if last_shot is non-blank — both for
+        # clean parks (park_ok=True) and failed parks (park_ok=False).
+        lg.last_shot = make_rgb(
+            320, 200,
+            lambda y: (b"\xff\xff\xff" * 160 + b"\x00\x00\x00" * 160) if 40 <= y < 120 else b"\x00\x00\x00" * 320)
+        for s in lg.samples[1:]:
+            s.cop1lc = 0x65886
+        for ok in (True, False):
+            lg.park_ok = ok
+            self.assertEqual(classify_verdict(lg), "no-activity")
+
+        # Completed short audio intro (246821 Hexagone) that played 2 audio
+        # samples and parked cleanly at $500 with system copper restored.
+        lg_aud = log("aa" + "." * 12)
+        lg_aud.system_copper = frozenset((0xF00, 0xA9E8))
+        lg_aud.park_pc = 0x500
+        lg_aud.park_ok = True
+        for s in lg_aud.samples:
+            s.cop1lc = 0xA9E8
+        for s in lg_aud.samples[2:]:
+            s.pc = 0x500
+        self.assertEqual(classify_verdict(lg_aud), "works-short")
+
+        # Silent OS-only console park (336656 BYO40K / 151544) stays no-activity
+        # even with 6-7 changing console samples and clean park_ok.
+        lg_os = shown(".cccccc" + "." * 10)
+        lg_os.system_copper = frozenset((0xF00, 0xA9E8))
+        lg_os.park_pc = 0x500
+        lg_os.park_ok = True
+        for s in lg_os.samples:
+            s.cop1lc = 0xA9E8
+        for s in lg_os.samples[7:]:
+            s.pc = 0x500
+        self.assertEqual(classify_verdict(lg_os), "no-activity")
 
     def test_isolated_cli_echo_blips_under_key_nudge_are_ignored(self):
         # Under key_every=500, each echoed key at the 1> CLI prompt changes
