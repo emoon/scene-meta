@@ -6209,6 +6209,7 @@ area = [320, 256]
 title = "The Tower BBS"
 group = "Skid Row"
 source = "ai"
+machine = "a1200"
 boot = "hd"
 
 [demozoo.261851]
