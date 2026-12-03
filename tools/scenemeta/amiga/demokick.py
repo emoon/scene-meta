@@ -473,7 +473,7 @@ def play_one(prod_id, entry, default, rom_path, *, frames=None,
                 ready, run_frames, acts, drives, assign, opts, eb, syscop)
             v = verdict.classify(log, run_frames // opts.interval)
             crash = v.crash
-            if crash is None and guru is not None:
+            if guru is not None and (crash is None or crash.startswith("exc:")):
                 crash = _format_guru(guru)
             if (attempt == 0 and kind == "floppy" and not has_inserts
                     and _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res)):

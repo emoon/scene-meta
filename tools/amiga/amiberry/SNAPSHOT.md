@@ -51,7 +51,13 @@ its `USE_*` feature off, so removing it breaks the build.
   `setjoybuttonstate` — that indexes host joystick devices, of which a
   headless run has none, so it injected nothing. A CPU halt emits
   `{"event":"halt",...}` and
-  the process exits 2.
+  the process exits 2. A fatal RAM-PC CPU exception (`vec2/3/4/5/10/11`)
+  dispatched through a Kickstart ROM vector (`$F80000..$FFFFFF`) without a
+  custom RAM `tc_TrapCode` emits a one-shot-per-boot
+  `{"event":"exception","vec":N,"pc":"...","vecpc":"...","sv":0|1,"frame":F}`
+  (reset on `cpureset()`) so hidden Kickstart 1.3 "Software error - task held"
+  crashes behind custom copper lists are detected even when music IRQs keep
+  audio DMA active.
 
   **CPU cache registers**: `regs` also answers `"cacr"` and `"caar"` (hex),
   the 68020+ cache control/address registers, so a run can show whether Kickstart
@@ -266,7 +272,8 @@ its `USE_*` feature off, so removing it breaks the build.
     interpreter whenever `dbgproto_instr_gate` is armed (initial `--dbg`
     bootstrap, `trace`, `bp`, `watch`) and `update_instr_gate()` signals
     `SPCFLAG_MODE_CHANGE` so execution switches cleanly into `m68k_run_jit`
-    once the gate clears. Plus the `cpu_halt` event and the `cpureset()`
+    once the gate clears. Plus the `cpu_halt` event, the `dbgproto_exception`
+    hooks in `Exception_ce000`/`Exception_normal`, and the `cpureset()`
     reboot count (above).
   - `src/custom.cpp` + `src/events.cpp` — under warp mode with
     `cpu_speed=max` and JIT (`cachesize > 0`), `is_syncline = -13` gives each

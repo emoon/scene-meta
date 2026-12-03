@@ -1217,12 +1217,22 @@ static void trace_instr(uaecptr pc)
 	}
 }
 
+/* Return ExecBase from location 4 if it is even, valid for `size` bytes, and
+   its ChkBase (~ExecBase) agrees; 0 otherwise. */
+static uaecptr valid_exec_base(uae_u32 size)
+{
+	uaecptr eb = get_long(4);
+	if ((eb & 1) || !valid_address(eb, size) || (uae_u32)get_long(eb + 38) != ~eb)
+		return 0;
+	return eb;
+}
+
 /* exec's LastAlert: the number of the Guru shown, 0 for none. Read only
    while location 4 still points at an ExecBase (its ChkBase agrees). */
 static uint32_t trace_alert(void)
 {
-	uaecptr eb = get_long(4);
-	if ((eb & 1) || !valid_address(eb, 0x20a) || (uae_u32)get_long(eb + 38) != ~eb)
+	uaecptr eb = valid_exec_base(0x20a);
+	if (!eb)
 		return 0;
 	uint32_t n = get_long(eb + 0x202);
 	return n == 0xffffffffu ? 0 : n;
@@ -1905,7 +1915,7 @@ void dbgproto_halt(int id)
 	quit_batch();
 }
 
-static bool is_rom_addr(uaecptr addr)
+static bool is_kickstart_addr(uaecptr addr)
 {
 	return addr >= 0xF80000u && addr <= 0xFFFFFFu;
 }
@@ -1920,22 +1930,22 @@ void dbgproto_exception(int nr, uaecptr pc, uaecptr vecpc, int sv)
 	if (nr != 2 && nr != 3 && nr != 4 && nr != 5 && nr != 10 && nr != 11)
 		return;
 	/* Ignore Kickstart's own boot-time CPU/FPU probes inside ROM space. */
-	if (pc >= 0xE00000u && pc <= 0xFFFFFFu)
+	if (pc_in_rom(pc))
 		return;
 	/* Only report exceptions handled by Kickstart ROM vectors, not demos
 	 * that installed their own RAM handlers in VBR + 4*nr. */
-	if (!is_rom_addr(vecpc))
+	if (!is_kickstart_addr(vecpc))
 		return;
 	/* In user mode, Kickstart dispatches through ExecBase->ThisTask->tc_TrapCode.
 	 * If the task installed a custom RAM tc_TrapCode, it is handling the trap
 	 * itself rather than hitting Kickstart's fatal crash/task-held handler. */
 	if (!sv) {
-		uaecptr eb = get_long(4);
-		if (!(eb & 1) && valid_address(eb, 0x120) && (uae_u32)get_long(eb + 38) == ~eb) {
+		uaecptr eb = valid_exec_base(0x120);
+		if (eb) {
 			uaecptr task = get_long(eb + 0x114);
 			if (task >= 0x100u && !(task & 1) && valid_address(task, 0x38)) {
 				uaecptr trap = get_long(task + 0x32);
-				if (trap != 0 && !is_rom_addr(trap))
+				if (trap != 0 && !is_kickstart_addr(trap))
 					return;
 			}
 		}
