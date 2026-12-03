@@ -9792,7 +9792,8 @@ area = [320, 241]
 [demozoo.139169]
 title = "Mushroom"
 group = "Casyopea"
-source = "script"
+source = "ai"
+machine = "a1200"
 area = [320, 256]
 
 [demozoo.216541]

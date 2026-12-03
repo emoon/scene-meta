@@ -1662,7 +1662,8 @@ area = [336, 251]
 [demozoo.177802]
 title = "Party Intro"
 group = "The Silicon Art"
-source = "script"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [320, 256]
 
