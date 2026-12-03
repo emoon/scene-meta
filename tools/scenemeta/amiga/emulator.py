@@ -97,6 +97,7 @@ class RunLog:
     system_copper: object = 0  # Kickstart's COP1LC (int or frozenset of ROM/console lists)
     park_pc: int = 0           # Demokick DOS script-exit park address ($500), or 0
     park_ok: bool = False      # True when boot counters confirm a clean park (rc < 5)
+    fast_boot: bool = False    # True on fast HD boots that can settle before sample 0
 
 
 MAX_DRIVES = 4

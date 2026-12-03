@@ -321,6 +321,7 @@ class ClassifyTest(unittest.TestCase):
         # frame 250, so every sample shares one shot hash.
         lg = shown("." * 12)
         lg.system_copper = frozenset((0xF00, 0xA9E8))
+        lg.fast_boot = True
         for s in lg.samples:
             s.cop1lc = 0x14D80
             s.dmacon = 0x3D0
@@ -330,12 +331,17 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(classify_verdict(lg), "no-activity")
         lg.last_shot = make_rgb(320, 200, lambda y: b"\xff\xff\xff" * 320)
         self.assertEqual(classify_verdict(lg), "no-activity")
-        # Non-blank static custom-copper display is credited as works-short.
+        # Non-blank static custom-copper display on fast HD boot is works-short.
         lg.last_shot = make_rgb(
             320, 200,
             lambda y: (b"\xff\xff\xff" * 160 + b"\x00\x00\x00" * 160) if 40 <= y < 120 else b"\x00\x00\x00" * 320)
         self.assertEqual(classify_verdict(lg), "works-short")
-        # OS copper with non-blank screen is still rejected.
+        # Floppy / non-fast-boot single-hash screen (e.g. 5327 copyright card,
+        # 378144 Fizzleboot) stays no-activity.
+        lg.fast_boot = False
+        self.assertEqual(classify_verdict(lg), "no-activity")
+        # OS copper with non-blank screen is still rejected even on fast_boot.
+        lg.fast_boot = True
         for s in lg.samples:
             s.cop1lc = 0xA9E8
         self.assertEqual(classify_verdict(lg), "no-activity")

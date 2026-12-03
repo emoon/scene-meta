@@ -16,7 +16,7 @@ from .machines import FPS
 
 # Raised with every change to what a run of an entry shows: what the gate
 # saw by another version is seen again (see core.gatelog.stale).
-VERSION = "2"
+VERSION = "3"
 # Keep going this long after the last insert or key, to see the disk load.
 TAIL_FRAMES = emulator.AUTOSWAP_TAIL_FRAMES
 # An entry with no events is watched this long.

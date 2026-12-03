@@ -34,10 +34,8 @@ from ..core.expected import parse as parse_expected
 from ..core.export import default_machine
 from . import config, emulator, hdf, machines, media, player, verdict, workbench
 
-DEFAULT_ROM = pathlib.Path(os.environ.get(
-    "DEMOKICK_ROM",
-    "/home/emoon/code/projects/demokick/build/demokick.rom"))
-DEFAULT_DB = config.ROOT / "demokick.db"
+DEFAULT_ROM = config.DEMOKICK_ROM
+DEFAULT_DB = config.DEMOKICK_DB
 
 _Z3_RE = re.compile(r"^z3mem_size=(\d+)[ \t]*$", re.MULTILINE)
 _JIT_PREFIXES = ("cachesize=", "comp_", "compfpu=", "fpu_strict=")
@@ -393,27 +391,37 @@ class TestResult:
     detail: dict
 
 
-def _run_once(r, rom_path, run_frames, acts, drives, assign, seed, ffs,
-              no_jit, interval, eb, syscop):
+@dataclasses.dataclass(frozen=True)
+class _RunOpts:
+    rom_path: str
+    frames: int = None
+    seed: int = emulator.DEFAULT_SEED
+    patient: bool = False
+    ffs: bool = True
+    no_jit: bool = False
+    interval: int = 250
+
+
+def _run_once(ready, run_frames, acts, drives, assign, opts, eb, syscop):
     """Execute one Demokick Amiberry batch run and parse all telemetry."""
     timeout = 60 + run_frames // 50
     alert_peek = f"peek {eb + emulator.LAST_ALERT:x} 4"
     with tempfile.TemporaryDirectory(prefix="demokick-") as t:
         tmp = pathlib.Path(t)
         text, disks = _uae_config(
-            r.machine, r.variant, tmp, rom_path, drives=drives,
-            seed=seed, assign=assign, ffs=ffs, no_jit=no_jit)
+            ready.machine, ready.variant, tmp, opts.rom_path, drives=drives,
+            seed=opts.seed, assign=assign, ffs=opts.ffs, no_jit=opts.no_jit)
         cfg = tmp / "machine.uae"
         cfg.write_text(text)
         shots = tmp / "shots"
         shots.mkdir()
-        opts = emulator.Options(
+        emu_opts = emulator.Options(
             drives=drives, play=tuple(acts), detect=False,
-            seed=seed, assign=assign)
+            seed=opts.seed, assign=assign)
         swaps = disks[min(drives, len(disks)):]
-        cmds = ["warp on", emulator._autoswap(opts)]
-        cmds += emulator._play(run_frames, interval, alert_peek, shots,
-                               disks, opts)
+        cmds = ["warp on", emulator._autoswap(emu_opts)]
+        cmds += emulator._play(run_frames, opts.interval, alert_peek, shots,
+                               disks, emu_opts)
         cmds.append("peek 6a4 20")
         cmds.append("peek 72c 4")
         cmds.append("peek 684 2")
@@ -434,6 +442,7 @@ def _run_once(r, rom_path, run_frames, acts, drives, assign, seed, ffs,
         db_res = _parse_db_results(ran[0])
         log.park_pc = PARK_PC
         log.park_ok = _is_clean_park(db_res, dos_lastrc)
+        log.fast_boot = (ready.variant.kind == "hd")
         return log, guru, sseq_retry, dos_lastrc, db_res
 
 
@@ -444,49 +453,38 @@ def play_one(prod_id, entry, default, rom_path, *, frames=None,
     t0 = time.monotonic()
     title = entry.get("title", "")
     machine_name = entry.get("machine", default)
+    kind = "unknown"
+    opts = _RunOpts(str(rom_path), frames, seed, patient, ffs, no_jit, interval)
     try:
-        r = ready_demokick(prod_id, entry, default)
-    except (CannotPlay, BadEntry) as e:
-        return TestResult(
-            prod_id, title, machine_name, "unknown", False, "error",
-            None, str(e), 0, time.monotonic() - t0, {"error": str(e)})
-
-    acts = player.actions(r.entry, keys=True, patient=patient)
-    has_inserts = any(what == "insert" for _, what, _ in acts)
-    if has_inserts:
-        run_frames = player.frames_of(r.entry, patient=patient)
-    else:
-        run_frames = frames or player.frames_of(r.entry, patient=patient)
-    assign = tuple((r.entry.get("assign") or {}).items())
-    drives = r.entry.get("drives", 1)
-
-    try:
-        eb, syscop = _bare(r.machine, r.variant.kind, rom_path, no_jit=no_jit)
-    except (CannotPlay, BadEntry) as e:
-        return TestResult(
-            prod_id, title, r.machine.name, r.variant.kind, False, "error",
-            None, str(e), 0, time.monotonic() - t0, {"error": str(e)})
-
-    extended = False
-    for attempt in range(2):
-        try:
+        ready = ready_demokick(prod_id, entry, default)
+        machine_name, kind = ready.machine.name, ready.variant.kind
+        acts = player.actions(ready.entry, keys=True, patient=opts.patient)
+        has_inserts = any(what == "insert" for _, what, _ in acts)
+        if has_inserts:
+            run_frames = player.frames_of(ready.entry, patient=opts.patient)
+        else:
+            run_frames = opts.frames or player.frames_of(ready.entry, patient=opts.patient)
+        assign = tuple((ready.entry.get("assign") or {}).items())
+        drives = ready.entry.get("drives", 1)
+        eb, syscop = _bare(ready.machine, kind, opts.rom_path, no_jit=opts.no_jit)
+        extended = False
+        for attempt in range(2):
             log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
-                r, rom_path, run_frames, acts, drives, assign, seed, ffs,
-                no_jit, interval, eb, syscop)
-        except (CannotPlay, BadEntry) as e:
-            return TestResult(
-                prod_id, title, r.machine.name, r.variant.kind, False, "error",
-                None, str(e), 0, time.monotonic() - t0, {"error": str(e)})
-        v = verdict.classify(log, run_frames // interval)
-        crash = v.crash
-        if crash is None and guru is not None:
-            crash = _format_guru(guru)
-        if (attempt == 0 and r.variant.kind == "floppy" and not has_inserts
-                and _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res)):
-            extended = True
-            run_frames = EXTENDED_LOAD_FRAMES
-            continue
-        break
+                ready, run_frames, acts, drives, assign, opts, eb, syscop)
+            v = verdict.classify(log, run_frames // opts.interval)
+            crash = v.crash
+            if crash is None and guru is not None:
+                crash = _format_guru(guru)
+            if (attempt == 0 and kind == "floppy" and not has_inserts
+                    and _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res)):
+                extended = True
+                run_frames = EXTENDED_LOAD_FRAMES
+                continue
+            break
+    except (CannotPlay, BadEntry) as e:
+        return TestResult(
+            prod_id, title, machine_name, kind, False, "error",
+            None, str(e), 0, time.monotonic() - t0, {"error": str(e)})
 
     inserts = [(f, *arg) for f, what, arg in acts if what == "insert"]
     took = player.loaded(log.samples, [(f, unit) for f, _, unit in inserts])
@@ -534,10 +532,10 @@ def play_one(prod_id, entry, default, rom_path, *, frames=None,
         "events": log.events,
         "has_assign": bool(assign),
         "has_events": bool(acts),
-        "run": r.entry.get("run"),
+        "run": ready.entry.get("run"),
     }
     return TestResult(
-        prod_id, title, r.machine.name, r.variant.kind, passed, v.verdict,
+        prod_id, title, machine_name, kind, passed, v.verdict,
         crash, reason, v.alive, time.monotonic() - t0, detail)
 
 
@@ -622,9 +620,10 @@ def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
 
 
 def _worker(args):
-    prod_id, entry, default, rom_path, frames, seed, patient, ffs, no_jit = args
-    return play_one(prod_id, entry, default, rom_path, frames=frames,
-                    seed=seed, patient=patient, ffs=ffs, no_jit=no_jit)
+    prod_id, entry, default, opts = args
+    return play_one(prod_id, entry, default, opts.rom_path, frames=opts.frames,
+                    seed=opts.seed, patient=opts.patient, ffs=opts.ffs,
+                    no_jit=opts.no_jit, interval=opts.interval)
 
 
 def report(db_path=DEFAULT_DB, log=print):
@@ -704,8 +703,9 @@ def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
     log(f"Testing {len(items)} demos with {rom_path.name} (md5={md5[:8]})"
         f" using {jobs} jobs (ffs={ffs}, jit={not no_jit})...", flush=True)
 
-    work = [(p, e, default, str(rom_path), frames, emulator.DEFAULT_SEED,
-             patient, ffs, no_jit) for p, e in items]
+    run_opts = _RunOpts(str(rom_path), frames, emulator.DEFAULT_SEED,
+                        patient, ffs, no_jit)
+    work = [(p, e, default, run_opts) for p, e in items]
     t0 = time.monotonic()
     done_n = pass_n = fail_n = err_n = 0
     with multiprocessing.Pool(processes=jobs) as pool:

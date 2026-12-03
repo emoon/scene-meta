@@ -280,7 +280,8 @@ def classify(log, expected_samples):
                       and s.resets == log.samples[-1].resets
                       for s in log.samples[-WORKS_ALIVE:])
               and (len({s.shot for s in log.samples if s.shot}) >= 2
-                   or (bool(log.last_shot) and rastershot.visible(log.last_shot)))):
+                   or (log.fast_boot and bool(log.last_shot)
+                       and rastershot.visible(log.last_shot)))):
             v = "works-short"
     wants = any(e.get("event") == "autoswap-exhausted" for e in log.events)
     return Verdict(v, alive_before, crash, crash_frame, ended, wants)

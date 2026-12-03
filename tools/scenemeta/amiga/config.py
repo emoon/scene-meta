@@ -18,6 +18,12 @@ AMIBERRY = BUILD / "amiberry" / "amiberry"
 LIBS_DIR = pathlib.Path(os.environ.get("SCENEMETA_LIBS", ROOT / "libs"))
 # Standard A1200 Workbench boot partition for 68060 HD boots (optional).
 A1200_BOOT = pathlib.Path(os.environ.get("SCENEMETA_A1200_BOOT", ROOT / "a1200.boot"))
+# Clean-room Demokick ROM and results database (optional).
+DEMOKICK_ROM = pathlib.Path(os.environ.get(
+    "SCENEMETA_DEMOKICK_ROM",
+    os.environ.get("DEMOKICK_ROM",
+                   BUILD.parent.parent / "demokick" / "build" / "demokick.rom")))
+DEMOKICK_DB = pathlib.Path(os.environ.get("SCENEMETA_DEMOKICK_DB", ROOT / "demokick.db"))
 
 
 def prod_dir(prod_id):
