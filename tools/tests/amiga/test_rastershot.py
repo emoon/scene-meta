@@ -20,6 +20,9 @@ class ColorRasterTest(unittest.TestCase):
         self.assertTrue(emulator._color_raster(image, {"dmacon": 0x2D0}))
         # Paskahor is a thin color-only line, retaining the OS copper.
         self.assertTrue(emulator._color_raster(DATA / "paskahor_line.png", {"dmacon": 0x22D0}))
+        # BPLEN/SPREN without master DMAEN (0x200) does not disqualify color_raster.
+        for status in ({"dmacon": 0x100}, {"dmacon": 0x120}):
+            self.assertTrue(emulator._color_raster(image, status))
         # OS bitplanes, sprites, or latched mid-frame bitplanes
         # prevent pixel diversity from being taken as CPU color writes.
         for status in ({"dmacon": 0x350},

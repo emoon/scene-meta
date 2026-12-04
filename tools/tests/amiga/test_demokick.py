@@ -3,6 +3,7 @@ loading extensions."""
 
 import json
 import pathlib
+import sqlite3
 import struct
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from unittest import mock
 
 from scenemeta.amiga import demokick, machines, media, player, verdict
 from scenemeta.amiga.emulator import RunLog, Sample
+from scenemeta.core.errors import CannotPlay
 
 
 def _ndjson(cmd, hexstr):
@@ -163,10 +165,6 @@ class AdaptUaeAndJitTest(unittest.TestCase):
         log = RunLog([], [], 0, False, "")
         seen = {}
 
-        def fake_bare(machine, kind, rom_path, no_jit=False):
-            seen["bare_no_jit"] = no_jit
-            return 0x1000, 0x2000
-
         def fake_run_once(r, rf, acts, opts):
             seen["run_no_jit"] = opts.no_jit
             return log, None, 0, 0, None
@@ -264,6 +262,46 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             self.assertNotIn(long_asset, renamed_olds)
             self.assertTrue((root / long_asset).exists())
 
+    def test_stage_hd_stages_sysdirs_assigns_shortened_exe_and_stack(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            src = tmp / "src"
+            src.mkdir()
+            long_exe = "VeryLongDemoExecutableNameOver30Bytes.exe"
+            (src / long_exe).write_bytes(b"\x00\x00\x03\xf3" + b"\x00" * 32)
+            anc_fonts = tmp / "fonts"
+            anc_fonts.mkdir()
+            (anc_fonts / "demo.font").write_bytes(b"font")
+            v = media.Variant("hd", [], root=str(src),
+                              command=f'"{long_exe.lower()}"\n',
+                              sysdirs=(str(anc_fonts),))
+            m = machines.BY_NAME["a1200_fast"]
+            ready = player.Ready({"title": "T"}, m, v)
+            staged = tmp / "staged" / "hd"
+            staged.parent.mkdir()
+            hdf_path = demokick._stage_hd(staged, ready, assign=(("DATA", "Demo:"),))
+            self.assertTrue(hdf_path.is_file())
+            self.assertEqual(hdf_path.read_bytes()[:4], b"RDSK")
+            self.assertTrue((staged / "fonts" / "demo.font").is_file())
+            ss = (staged / "s" / "startup-sequence").read_text(encoding="latin-1")
+            self.assertIn('Assign >NIL: DATA: "Demo:"\n', ss)
+            self.assertIn("Stack 131072\n", ss)
+            self.assertNotIn(long_exe.lower(), ss)
+
+    def test_stage_hd_translates_hdf_value_error_to_cannot_play(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            src = tmp / "src"
+            src.mkdir()
+            (src / "demo.exe").write_bytes(b"exe")
+            (src / ("x" * 35 + ".dat")).write_bytes(b"asset")
+            v = media.Variant("hd", [], root=str(src), command='"demo.exe"\n')
+            ready = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
+            staged = tmp / "staged" / "hd"
+            staged.parent.mkdir()
+            with self.assertRaisesRegex(CannotPlay, "hdf build failed"):
+                demokick._stage_hd(staged, ready, assign=())
+
 
 class DbAndWorkerTest(unittest.TestCase):
     def test_db_uses_wal_and_context_manager(self):
@@ -272,6 +310,8 @@ class DbAndWorkerTest(unittest.TestCase):
             with demokick.DB(p) as db:
                 mode = db.con.execute("pragma journal_mode").fetchone()[0]
                 self.assertEqual(mode.lower(), "wal")
+            with self.assertRaises(sqlite3.ProgrammingError):
+                db.con.execute("select 1")
 
     def test_worker_isolates_unexpected_exceptions(self):
         opts = demokick._RunOpts("/rom.rom")

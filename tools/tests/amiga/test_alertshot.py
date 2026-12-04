@@ -84,6 +84,21 @@ class AlertScreenTest(unittest.TestCase):
         for bad in (b"\x89PNG\r\n\x1a\n", b"\x89PNG\r\n\x1a\n\0\0\0\x05IHDR"):
             with self.assertRaises(ValueError):
                 list(pngmod.rows(bad))
+        # max_rows limits decoded scanlines.
+        full = black(16, 10)
+        dec = pngmod.rows(full, max_rows=3)
+        self.assertEqual(next(dec), 10)
+        self.assertEqual(len(list(dec)), 3)
+        # Corrupt zlib IDAT payload raises ValueError.
+        ihdr = struct.pack(">I", 13) + b"IHDR" + struct.pack(">IIBBBBB", 4, 4, 8, 2, 0, 0, 0) + b"\0\0\0\0"
+        bad_idat = struct.pack(">I", 4) + b"IDAT" + b"xxxx" + b"\0\0\0\0"
+        with self.assertRaises(ValueError):
+            list(pngmod.rows(b"\x89PNG\r\n\x1a\n" + ihdr + bad_idat))
+        # Truncated decompressed buffer raises ValueError.
+        short_z = zlib.compress(b"\x00" * 5)
+        short_idat = struct.pack(">I", len(short_z)) + b"IDAT" + short_z + b"\0\0\0\0"
+        with self.assertRaises(ValueError):
+            list(pngmod.rows(b"\x89PNG\r\n\x1a\n" + ihdr + short_idat))
 
     def test_solid_red_intuition_title_bar_is_not_a_guru(self):
         # Colour Me AGA exits to a black Intuition screen with a solid red title bar.

@@ -32,7 +32,6 @@ from .machines import FPS
 SCHEMA = 1
 MAX_SHOTS = 12
 ROM_END = 0x1000000  # the 24-bit address space ends here
-AUDIO_DMA = 0xF     # Paula's four channels in DMACON
 META = "meta.json"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
