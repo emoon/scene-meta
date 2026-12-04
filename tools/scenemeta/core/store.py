@@ -99,7 +99,18 @@ class Store:
             self.db.close()
             raise LegacyDatabase(path)
         self.db.execute("pragma journal_mode=wal")
-        self.db.executescript(SCHEMA + extra_schema)
+        self._init_schema(extra_schema)
+        self._migrate_columns()
+
+    def _init_schema(self, extra_schema):
+        version = self.db.execute("pragma user_version").fetchone()[0]
+        if version < VERSION:
+            self.db.executescript(SCHEMA + extra_schema)
+            self.db.execute(f"pragma user_version = {VERSION}")
+        elif extra_schema:
+            self.db.executescript(extra_schema)
+
+    def _migrate_columns(self):
         # A database from before swaps said their drive and their until,
         # and the gate's records their entry.
         for table, column, kind in (("swap", "drive", "integer"),
@@ -107,10 +118,9 @@ class Store:
                                     ("gate", "entry", "text"),
                                     ("area", "sha256", "text"),
                                     ("area", "player", "text")):
-            if column not in [c[1] for c in self.db.execute(
-                    f"pragma table_info({table})")]:
+            cols = {c[1] for c in self.db.execute(f"pragma table_info({table})")}
+            if column not in cols:
                 self.db.execute(f"alter table {table} add column {column} {kind}")
-        self.db.execute(f"pragma user_version = {VERSION}")
 
     def close(self):
         self.db.close()
@@ -120,23 +130,26 @@ class Store:
         """Store what a sweep found for one production: ``variants`` are
         result.Variant, in the order the media gave. Whatever was stored
         for the production before is replaced."""
-        self.put_production(prod, problems)
-        ids = self.put_variants(prod.id, variants)
-        for vid, v in zip(ids, variants):
-            run_ids = [self.put_run(vid, r) for r in v.runs]
-            self.finish_variant(vid, run_ids[v.best], v.chosen.machine,
-                                v.chosen.verdict)
+        with self.db:
+            self._put_production(prod, problems)
+            ids = self._put_variants(prod.id, variants)
+            for vid, v in zip(ids, variants):
+                run_ids = [self._put_run(vid, r) for r in v.runs]
+                self._finish_variant(vid, run_ids[v.best], v.chosen.machine,
+                                     v.chosen.verdict)
 
-    def put_production(self, prod, problems=()):
+    def _put_production(self, prod, problems=()):
         self.db.execute(
             "insert or replace into production values (?,?,?,?,?,?,?)",
             (prod.id, prod.title, prod.groups, ",".join(prod.platforms),
              ",".join(prod.types), prod.release_date,
              "; ".join(problems) or None))
-        self.db.commit()
 
-    def put_variants(self, prod_id, variants):
-        """Replace a production's variants (and their runs). Returns ids."""
+    def put_production(self, prod, problems=()):
+        with self.db:
+            self._put_production(prod, problems)
+
+    def _put_variants(self, prod_id, variants):
         old = [r[0] for r in self.db.execute(
             "select id from variant where prod_id=?", (prod_id,))]
         for vid in old:
@@ -150,16 +163,25 @@ class Store:
                 (prod_id, i, v.kind, json.dumps(v.disks), len(v.disks),
                  v.note or None, json.dumps(v.detail)))
             ids.append(cur.lastrowid)
-        self.db.commit()
         return ids
 
+    def put_variants(self, prod_id, variants):
+        """Replace a production's variants (and their runs). Returns ids."""
+        with self.db:
+            return self._put_variants(prod_id, variants)
+
     def done_productions(self):
-        return {r[0] for r in self.db.execute(
+        with_variants = {r[0] for r in self.db.execute(
             "select prod_id from variant group by prod_id "
             "having count(*) = count(done_at)")}
+        without_variants = {r[0] for r in self.db.execute(
+            "select p.id from production p "
+            "left join variant v on v.prod_id = p.id "
+            "where v.id is null "
+            "and coalesce(p.media_problems, '') not like 'internal-error:%'")}
+        return with_variants | without_variants
 
-    def put_run(self, variant_id, r):
-        """Store one result.Run. Returns its id."""
+    def _put_run(self, variant_id, r):
         cur = self.db.execute(
             "insert into run (variant_id, machine, budget, verdict, alive, crash,"
             " crash_at, ended_at, wants_disk, drives, disks_reached, detail,"
@@ -176,14 +198,21 @@ class Store:
               s.waiting_since, s.key, s.key_at, s.screenshot or None, s.drive,
               s.until)
              for i, s in enumerate(r.swaps)])
-        self.db.commit()
         return rid
 
-    def finish_variant(self, variant_id, run_id, machine, verdict):
+    def put_run(self, variant_id, r):
+        """Store one result.Run. Returns its id."""
+        with self.db:
+            return self._put_run(variant_id, r)
+
+    def _finish_variant(self, variant_id, run_id, machine, verdict):
         self.db.execute("update variant set best_run_id=?, best_machine=?,"
                         " best_verdict=?, done_at=? where id=?",
                         (run_id, machine, verdict, _now(), variant_id))
-        self.db.commit()
+
+    def finish_variant(self, variant_id, run_id, machine, verdict):
+        with self.db:
+            self._finish_variant(variant_id, run_id, machine, verdict)
 
     def _delete_runs(self, variant_id):
         self.db.execute("delete from swap where run_id in "

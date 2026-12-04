@@ -9,7 +9,7 @@ TOOLS = pathlib.Path(__file__).resolve().parents[2]
 # Everything that is built (a platform's emulator), git-ignored.
 BUILD = TOOLS.parent / "build"
 
-NAS = pathlib.Path(os.environ.get("SCENEMETA_NAS", "/mnt/nas/demoscene/demoscene"))
+NAS = pathlib.Path(os.environ.get("SCENEMETA_NAS") or "/mnt/nas/demoscene/demoscene")
 INDEX_DB = NAS / "meta" / "index.sqlite"
 
 # root: what a platform keeps outside the code (its emulator, its notes).
@@ -24,7 +24,7 @@ def home(platform):
     root = TOOLS / platform
 
     def path(env, default):
-        return pathlib.Path(os.environ.get(env, default))
+        return pathlib.Path(os.environ.get(env) or default)
 
     return Home(root, path("SCENEMETA_ROMS", root / "roms"),
                 path("SCENEMETA_WORK", root / "work"),

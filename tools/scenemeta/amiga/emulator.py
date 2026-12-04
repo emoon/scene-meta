@@ -11,8 +11,10 @@ import json
 import os
 import pathlib
 import shutil
+import signal
 import subprocess
 import tempfile
+import threading
 
 from ..core import errors
 from . import alertshot, config, machines, rastershot, workbench
@@ -205,6 +207,7 @@ def _uae_config(machine, variant, tmp, drives=1, seed=DEFAULT_SEED,
 LAST_ALERT = 0x202   # ExecBase->LastAlert
 NO_ALERT = 0xFFFFFFFF
 _bare_cache = {}
+_bare_lock = threading.Lock()
 
 
 def execbase(machine, kind="floppy"):
@@ -218,6 +221,20 @@ def system_copper(machine, kind="floppy"):
     return _bare(machine, kind)[1]
 
 
+def _bare_media(kind, wb, tmp):
+    if kind != "hd":
+        unused = "".join(f"floppy{i}type=-1\n" for i in range(1, MAX_DRIVES))
+        return f"nr_floppies=1\n{unused}"
+    (tmp / "hd").mkdir()
+    unused = "".join(f"floppy{i}type=-1\n" for i in range(MAX_DRIVES))
+    if wb:
+        (tmp / "sys").mkdir()
+        return (f"nr_floppies=0\n{unused}"
+                f"filesystem2=ro,DH0:System:{tmp / 'sys'},0\n"
+                f"filesystem2=rw,DH1:Demo:{tmp / 'hd'},-1\n")
+    return f"nr_floppies=0\n{unused}filesystem2=rw,DH0:Demo:{tmp / 'hd'},0\n"
+
+
 def _bare(machine, kind):
     """``(ExecBase, COP1LC)`` of this machine with no demo. Fixed for a given
     ROM and memory layout, so measured once by booting it. The boot media
@@ -225,31 +242,23 @@ def _bare(machine, kind):
     drive is mounted."""
     wb = kind == "hd" and _use_wb_boot(machine)
     key = (machine.name, kind == "hd", wb)
-    if key not in _bare_cache:
-        with tempfile.TemporaryDirectory(prefix="scenemeta-eb-") as t:
-            tmp = pathlib.Path(t)
-            media = "nr_floppies=1\n"
-            if kind == "hd":
-                (tmp / "hd").mkdir()
-                if wb:
-                    (tmp / "sys").mkdir()
-                    media = (f"nr_floppies=0\n"
-                             f"filesystem2=ro,DH0:System:{tmp / 'sys'},0\n"
-                             f"filesystem2=rw,DH1:Demo:{tmp / 'hd'},-1\n")
-                else:
-                    media = f"nr_floppies=0\nfilesystem2=rw,DH0:Demo:{tmp / 'hd'},0\n"
-            cfg = tmp / "machine.uae"
-            cfg.write_text(machines.uae_text(machine)
-                           + f"kickstart_rom_file={machines.rom_path(machine)}\n"
-                           + media)
-            out = _invoke([str(config.AMIBERRY), "-f", str(cfg),
-                           "--dbg", "warp on", "--dbg", "run frames=300",
-                           "--dbg", "peek 4 4", "--dbg", "status"], tmp, 120)[0]
-            said = {r.get("cmd"): r["result"] for r in _records(out)
-                    if "result" in r}
-            _bare_cache[key] = (_said(said, "peek 4 4", "hex", 8, machine),
-                                _said(said, "status", "cop1lc", None, machine))
-    return _bare_cache[key]
+    with _bare_lock:
+        if key not in _bare_cache:
+            with tempfile.TemporaryDirectory(prefix="scenemeta-eb-") as t:
+                tmp = pathlib.Path(t)
+                cfg = tmp / "machine.uae"
+                cfg.write_text(machines.uae_text(machine)
+                               + f"kickstart_rom_file={machines.rom_path(machine)}\n"
+                               + f"rndseed={DEFAULT_SEED}\n"
+                               + _bare_media(kind, wb, tmp))
+                out = _invoke([str(config.AMIBERRY), "-f", str(cfg),
+                               "--dbg", "warp on", "--dbg", "run frames=300",
+                               "--dbg", "peek 4 4", "--dbg", "status"], tmp, 120)[0]
+                said = {r.get("cmd"): r["result"] for r in _records(out)
+                        if "result" in r}
+                _bare_cache[key] = (_said(said, "peek 4 4", "hex", 8, machine),
+                                    _said(said, "status", "cop1lc", None, machine))
+        return _bare_cache[key]
 
 
 def _said(said, cmd, field, digits, machine):
@@ -511,20 +520,38 @@ def _press(key, pos=None):
             f"input {what} up"], KEY_HOLD_FRAMES
 
 
+def _kill_pg(pid):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+
+
 def _invoke(argv, tmp, timeout):
     env = dict(os.environ)
     for k in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
         env[k] = str(tmp / "xdg")
+    run_dir = tmp / "run"
+    run_dir.mkdir(mode=0o700, exist_ok=True)
+    env["XDG_RUNTIME_DIR"] = str(run_dir)
     # The real SDL video driver aborts when many instances start at once;
     # dummy video still renders screenshots. Audio stays real: a dummy audio
     # driver changes emulation timing.
     env.setdefault("SDL_VIDEODRIVER", "dummy")
+    proc = subprocess.Popen(
+        argv, env=env, cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, start_new_session=True)
     try:
-        proc = subprocess.run(argv, env=env, cwd=tmp, capture_output=True,
-                              text=True, timeout=timeout)
-        return proc.stdout, proc.stderr, proc.returncode, False
-    except subprocess.TimeoutExpired as e:
-        return _text(e.stdout), _text(e.stderr), -9, True
+        stdout, stderr = proc.communicate(timeout=timeout)
+        return stdout, stderr, proc.returncode, False
+    except subprocess.TimeoutExpired:
+        _kill_pg(proc.pid)
+        stdout, stderr = proc.communicate()
+        return _text(stdout), _text(stderr), -9, True
+    except BaseException:
+        _kill_pg(proc.pid)
+        proc.wait()
+        raise
 
 
 def _records(stdout):

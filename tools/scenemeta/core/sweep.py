@@ -2,6 +2,7 @@
 each production's results stored as it finishes."""
 
 import concurrent.futures as cf
+import contextlib
 import os
 import traceback
 
@@ -28,6 +29,19 @@ def summary(variants):
         for v, b in ((v, v.chosen) for v in variants))
 
 
+@contextlib.contextmanager
+def _sweep_jobs_env(jobs):
+    prev = os.environ.get("SCENEMETA_SWEEP_JOBS")
+    os.environ["SCENEMETA_SWEEP_JOBS"] = str(jobs)
+    try:
+        yield
+    finally:
+        if prev is None:
+            os.environ.pop("SCENEMETA_SWEEP_JOBS", None)
+        else:
+            os.environ["SCENEMETA_SWEEP_JOBS"] = prev
+
+
 def run_all(prods, store, job, jobs=None, log=print, again=False):
     """Sweep ``prods`` that the store does not hold finished yet, or with
     ``again`` every one of them.
@@ -44,7 +58,7 @@ def run_all(prods, store, job, jobs=None, log=print, again=False):
     todo = [p for p in prods if p.id not in done]
     log(f"{len(todo)} productions to run ({len(prods) - len(todo)} done), "
         f"{jobs} jobs")
-    with cf.ProcessPoolExecutor(jobs) as pool:
+    with _sweep_jobs_env(jobs), cf.ProcessPoolExecutor(jobs) as pool:
         futs = [pool.submit(_guarded, job, p) for p in todo]
         for n, fut in enumerate(cf.as_completed(futs), 1):
             try:

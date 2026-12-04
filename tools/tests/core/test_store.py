@@ -109,6 +109,18 @@ class StoreTest(unittest.TestCase):
                           for t in ("variant", "run", "swap")], [0, 0, 0])
         self.assertEqual(q("select media_problems from production").fetchall(),
                          [("no-disk-images",)])
+        # A production stored with 0 variants and a real media problem (not an
+        # internal-error) is considered done on resumed sweeps.
+        self.assertEqual(self.db.done_productions(), {7})
+
+    def test_put_result_is_atomic_on_error(self):
+        self.db.put_result(PROD, [], [variant()])
+        bad_variant = Variant("floppy", ["x"], "", {}, [], best=0)
+        with self.assertRaises(IndexError):
+            self.db.put_result(PROD, ["partial"], [bad_variant])
+        # Original row and variant must remain intact after rollback.
+        (_, _, _, (v,)), = export.productions(self.db)
+        self.assertEqual(v.disks, ["a", "b"])
 
     def gate(self, prod, *seeds, sha256="aa", player="1", entry=None):
         self.db.put_gate(prod, entry or {"title": "x"}, Judgement(

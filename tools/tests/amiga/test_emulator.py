@@ -425,3 +425,27 @@ class AreaRunTest(unittest.TestCase):
         measured = [c for c in self.cmds(area=True)
                     if not c.startswith("display ")]
         self.assertEqual(self.cmds(), measured)
+
+
+class InvokeIsolationTest(unittest.TestCase):
+    def test_invoke_isolates_xdg_runtime_dir_and_kills_pg_on_timeout(self):
+        import os
+        import stat
+        import sys
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            out, _, rc, timed_out = emulator._invoke(
+                [sys.executable, "-c",
+                 "import os; print(os.environ['XDG_RUNTIME_DIR'])"],
+                tmp, timeout=5)
+            self.assertEqual(rc, 0)
+            self.assertFalse(timed_out)
+            run_dir = tmp / "run"
+            self.assertEqual(out.strip(), str(run_dir))
+            self.assertEqual(stat.S_IMODE(run_dir.stat().st_mode), 0o700)
+
+            _, _, rc2, timed_out2 = emulator._invoke(
+                [sys.executable, "-c", "import time; time.sleep(10)"],
+                tmp, timeout=0.1)
+            self.assertEqual(rc2, -9)
+            self.assertTrue(timed_out2)

@@ -15,15 +15,15 @@ DEMOZOO_DIR = NAS / "demozoo"
 
 AMIBERRY = BUILD / "amiberry" / "amiberry"
 # Libraries from a Workbench disk, put in LIBS: of hard-drive boots (optional).
-LIBS_DIR = pathlib.Path(os.environ.get("SCENEMETA_LIBS", ROOT / "libs"))
+LIBS_DIR = pathlib.Path(os.environ.get("SCENEMETA_LIBS") or ROOT / "libs")
 # Standard A1200 Workbench boot partition for 68060 HD boots (optional).
-A1200_BOOT = pathlib.Path(os.environ.get("SCENEMETA_A1200_BOOT", ROOT / "a1200.boot"))
+A1200_BOOT = pathlib.Path(os.environ.get("SCENEMETA_A1200_BOOT") or ROOT / "a1200.boot")
 # Clean-room Demokick ROM and results database (optional).
-DEMOKICK_ROM = pathlib.Path(os.environ.get(
-    "SCENEMETA_DEMOKICK_ROM",
-    os.environ.get("DEMOKICK_ROM",
-                   BUILD.parent.parent / "demokick" / "build" / "demokick.rom")))
-DEMOKICK_DB = pathlib.Path(os.environ.get("SCENEMETA_DEMOKICK_DB", ROOT / "demokick.db"))
+DEMOKICK_ROM = pathlib.Path(
+    os.environ.get("SCENEMETA_DEMOKICK_ROM")
+    or os.environ.get("DEMOKICK_ROM")
+    or (BUILD.parent.parent / "demokick" / "build" / "demokick.rom"))
+DEMOKICK_DB = pathlib.Path(os.environ.get("SCENEMETA_DEMOKICK_DB") or ROOT / "demokick.db")
 
 
 def prod_dir(prod_id):

@@ -26,7 +26,9 @@ import shutil
 import sqlite3
 import struct
 import tempfile
+import threading
 import time
+import traceback
 
 from ..core import entries as core_entries
 from ..core.errors import BadEntry, CannotPlay
@@ -38,9 +40,16 @@ DEFAULT_ROM = config.DEMOKICK_ROM
 DEFAULT_DB = config.DEMOKICK_DB
 
 _Z3_RE = re.compile(r"^z3mem_size=(\d+)[ \t]*$", re.MULTILINE)
-_JIT_PREFIXES = ("cachesize=", "comp_", "compfpu=", "fpu_strict=")
+_CPU_SPEED_MAX_RE = re.compile(r"^cpu_speed=max[ \t]*$", re.MULTILINE)
+_JIT_PREFIXES = ("cachesize=", "comp_", "compfpu=")
 
 _bare_cache = {}
+_bare_lock = threading.Lock()
+
+
+def _has_jit(machine):
+    """True when ``machine`` enables UAE JIT compilation."""
+    return "cachesize=" in machine.uae
 
 
 def _rom_md5(rom_path):
@@ -63,6 +72,10 @@ def _adapt_uae(machine, is_hd, no_jit=False):
         text = "".join(
             line for line in text.splitlines(keepends=True)
             if not line.startswith(_JIT_PREFIXES))
+        # Without JIT, cpu_speed=max falls back to wall-clock host pacing in
+        # Amiberry's custom.cpp; pin deterministic throttled pacing instead.
+        text = _CPU_SPEED_MAX_RE.sub("cpu_speed=real\ncpu_throttle=500.0", text)
+        text += "cachesize=0\n"
     if is_hd and "chipset_compatible=" not in text:
         # Gayle IDE ($DA0000/$DE1000) requires A600/A1200 chipset personality.
         compat = "A1200" if machine.aga else "A600"
@@ -73,27 +86,29 @@ def _adapt_uae(machine, is_hd, no_jit=False):
 def _bare(machine, kind, rom_path, no_jit=False):
     """``(ExecBase, COP1LC)`` of ``machine`` on a bare Demokick boot."""
     key = (str(rom_path), machine.name, kind == "hd", no_jit)
-    if key not in _bare_cache:
-        with tempfile.TemporaryDirectory(prefix="demokick-eb-") as t:
-            tmp = pathlib.Path(t)
-            cfg = tmp / "machine.uae"
-            cfg.write_text(
-                _adapt_uae(machine, kind == "hd", no_jit=no_jit)
-                + f"kickstart_rom_file={rom_path}\n"
-                + "nr_floppies=0\n"
-                + "".join(f"floppy{i}type=-1\n" for i in range(emulator.MAX_DRIVES))
-            )
-            out = emulator._invoke(
-                [str(config.AMIBERRY), "-f", str(cfg),
-                 "--dbg", "warp on", "--dbg", "run frames=300",
-                 "--dbg", "peek 4 4", "--dbg", "status"], tmp, 120)[0]
-            said = {r.get("cmd"): r["result"] for r in emulator._records(out)
-                    if "result" in r}
-            _bare_cache[key] = (
-                emulator._said(said, "peek 4 4", "hex", 8, machine),
-                emulator._said(said, "status", "cop1lc", None, machine),
-            )
-    return _bare_cache[key]
+    with _bare_lock:
+        if key not in _bare_cache:
+            with tempfile.TemporaryDirectory(prefix="demokick-eb-") as t:
+                tmp = pathlib.Path(t)
+                cfg = tmp / "machine.uae"
+                cfg.write_text(
+                    _adapt_uae(machine, kind == "hd", no_jit=no_jit)
+                    + f"kickstart_rom_file={rom_path}\n"
+                    + f"rndseed={emulator.DEFAULT_SEED}\n"
+                    + "nr_floppies=0\n"
+                    + "".join(f"floppy{i}type=-1\n" for i in range(emulator.MAX_DRIVES))
+                )
+                out = emulator._invoke(
+                    [str(config.AMIBERRY), "-f", str(cfg),
+                     "--dbg", "warp on", "--dbg", "run frames=300",
+                     "--dbg", "peek 4 4", "--dbg", "status"], tmp, 120)[0]
+                said = {r.get("cmd"): r["result"] for r in emulator._records(out)
+                        if "result" in r}
+                _bare_cache[key] = (
+                    emulator._said(said, "peek 4 4", "hex", 8, machine),
+                    emulator._said(said, "status", "cop1lc", None, machine),
+                )
+        return _bare_cache[key]
 
 
 def _shorten_long_names(root):
@@ -446,6 +461,14 @@ def _run_once(ready, run_frames, acts, drives, assign, opts, eb, syscop):
         return log, guru, sseq_retry, dos_lastrc, db_res
 
 
+def _effective_opts(opts, machine, kind):
+    if opts.no_jit:
+        return opts
+    if kind == "floppy" and _has_jit(machine):
+        return dataclasses.replace(opts, no_jit=True)
+    return opts
+
+
 def play_one(prod_id, entry, default, rom_path, *, frames=None,
              seed=emulator.DEFAULT_SEED, patient=False, ffs=True,
              no_jit=False, interval=250):
@@ -466,6 +489,7 @@ def play_one(prod_id, entry, default, rom_path, *, frames=None,
             run_frames = opts.frames or player.frames_of(ready.entry, patient=opts.patient)
         assign = tuple((ready.entry.get("assign") or {}).items())
         drives = ready.entry.get("drives", 1)
+        opts = _effective_opts(opts, ready.machine, kind)
         eb, syscop = _bare(ready.machine, kind, opts.rom_path, no_jit=opts.no_jit)
         extended = False
         for attempt in range(2):
@@ -561,9 +585,19 @@ class DB:
     def __init__(self, path=DEFAULT_DB):
         self.path = pathlib.Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.con = sqlite3.connect(self.path)
+        self.con = sqlite3.connect(self.path, timeout=60)
+        self.con.execute("pragma journal_mode=wal")
         self.con.executescript(self.SCHEMA)
         self.con.commit()
+
+    def close(self):
+        self.con.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
 
     def done_ids(self, rom_md5=None):
         if rom_md5:
@@ -621,14 +655,35 @@ def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
 
 def _worker(args):
     prod_id, entry, default, opts = args
-    return play_one(prod_id, entry, default, opts.rom_path, frames=opts.frames,
-                    seed=opts.seed, patient=opts.patient, ffs=opts.ffs,
-                    no_jit=opts.no_jit, interval=opts.interval)
+    try:
+        return play_one(prod_id, entry, default, opts.rom_path, frames=opts.frames,
+                        seed=opts.seed, patient=opts.patient, ffs=opts.ffs,
+                        no_jit=opts.no_jit, interval=opts.interval)
+    except Exception as e:  # noqa: BLE001 - isolate single bad entry in pool
+        return TestResult(
+            prod_id, entry.get("title", ""), entry.get("machine", default),
+            "unknown", False, "error", None,
+            f"worker-error:{type(e).__name__}: {e}", 0, 0.0,
+            {"error": traceback.format_exc()})
+
+
+def _prewarm_bare(items, default, rom_path, no_jit):
+    """Pre-populate ``_bare_cache`` before forking workers."""
+    seen = set()
+    for _, entry in items:
+        name = entry.get("machine", default)
+        if name in seen or name not in machines.BY_NAME:
+            continue
+        seen.add(name)
+        m = machines.BY_NAME[name]
+        floppy_no_jit = no_jit or _has_jit(m)
+        _bare(m, "floppy", str(rom_path), no_jit=floppy_no_jit)
+        _bare(m, "hd", str(rom_path), no_jit=no_jit)
 
 
 def report(db_path=DEFAULT_DB, log=print):
-    db = DB(db_path)
-    rows = db.all_rows()
+    with DB(db_path) as db:
+        rows = db.all_rows()
     if not rows:
         log("No results recorded yet.")
         return
@@ -686,14 +741,14 @@ def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
     media.require_mirror()
     workbench.require_libs()
     md5 = _rom_md5(rom_path)
-    db = DB(db_path)
 
     items, default = _select_entries(
         config.DATA_DIR, ids=ids, machine_filter=machines_filter,
         expected_only=expected_only, assign_only=assign_only,
         limit=limit, sample=sample)
     if not again:
-        done = db.done_ids(md5)
+        with DB(db_path) as db:
+            done = db.done_ids(md5)
         items = [(p, e) for p, e in items if p not in done]
     if not items:
         log("Nothing to run (all selected entries already recorded for this ROM).")
@@ -703,12 +758,14 @@ def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
     log(f"Testing {len(items)} demos with {rom_path.name} (md5={md5[:8]})"
         f" using {jobs} jobs (ffs={ffs}, jit={not no_jit})...", flush=True)
 
+    _prewarm_bare(items, default, rom_path, no_jit)
+
     run_opts = _RunOpts(str(rom_path), frames, emulator.DEFAULT_SEED,
                         patient, ffs, no_jit)
     work = [(p, e, default, run_opts) for p, e in items]
     t0 = time.monotonic()
     done_n = pass_n = fail_n = err_n = 0
-    with multiprocessing.Pool(processes=jobs) as pool:
+    with multiprocessing.Pool(processes=jobs) as pool, DB(db_path) as db:
         for res in pool.imap_unordered(_worker, work, chunksize=1):
             db.put(res, md5)
             done_n += 1

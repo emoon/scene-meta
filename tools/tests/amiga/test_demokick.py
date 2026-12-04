@@ -2,10 +2,13 @@
 loading extensions."""
 
 import json
+import pathlib
 import struct
+import tempfile
 import unittest
+from unittest import mock
 
-from scenemeta.amiga import demokick, verdict
+from scenemeta.amiga import demokick, machines, media, player, verdict
 from scenemeta.amiga.emulator import RunLog, Sample
 
 
@@ -133,6 +136,60 @@ class BoundedLoadExtensionTest(unittest.TestCase):
             self._log(), v, "guru:vec4@00010000", 9000, 0, db_res))
         self.assertFalse(demokick._should_extend_load(
             self._log(), v, None, demokick.EXTENDED_LOAD_FRAMES, 0, db_res))
+
+
+class AdaptUaeAndJitTest(unittest.TestCase):
+    def test_no_jit_keeps_fpu_strict_and_pins_deterministic_pacing(self):
+        m = machines.BY_NAME["a1200_060"]
+        text = demokick._adapt_uae(m, is_hd=False, no_jit=True)
+        self.assertIn("cachesize=0\n", text)
+        self.assertIn("fpu_strict=true\n", text)
+        self.assertIn("cpu_speed=real\n", text)
+        self.assertIn("cpu_throttle=500.0\n", text)
+        self.assertNotIn("cpu_speed=max\n", text)
+        self.assertNotIn("comp_trustbyte=", text)
+        self.assertNotIn("compfpu=", text)
+        self.assertIn("addmem2=0x08000000,0x4000000\n", text)
+
+    def test_play_one_disables_jit_automatically_for_060_floppy(self):
+        m = machines.BY_NAME["a1200_060"]
+        ready = player.Ready({"title": "T", "machine": "a1200_060"}, m,
+                             media.Variant("floppy", ["a.adf"]))
+        log = RunLog([], [], 0, False, "")
+        seen = {}
+
+        def fake_bare(machine, kind, rom_path, no_jit=False):
+            seen["bare_no_jit"] = no_jit
+            return 0x1000, 0x2000
+
+        def fake_run_once(r, rf, acts, drives, assign, opts, eb, syscop):
+            seen["run_no_jit"] = opts.no_jit
+            return log, None, 0, 0, None
+
+        with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                mock.patch.object(demokick, "_bare", side_effect=fake_bare), \
+                mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
+            demokick.play_one(1, {"title": "T", "machine": "a1200_060"},
+                              "a1200", "/rom.rom", no_jit=False)
+        self.assertTrue(seen["bare_no_jit"])
+        self.assertTrue(seen["run_no_jit"])
+
+
+class DbAndWorkerTest(unittest.TestCase):
+    def test_db_uses_wal_and_context_manager(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = pathlib.Path(tmp) / "dk.db"
+            with demokick.DB(p) as db:
+                mode = db.con.execute("pragma journal_mode").fetchone()[0]
+                self.assertEqual(mode.lower(), "wal")
+
+    def test_worker_isolates_unexpected_exceptions(self):
+        opts = demokick._RunOpts("/rom.rom")
+        with mock.patch.object(demokick, "play_one", side_effect=RuntimeError("kaboom")):
+            res = demokick._worker((42, {"title": "Bad"}, "a1200", opts))
+        self.assertFalse(res.passed)
+        self.assertEqual(res.verdict, "error")
+        self.assertIn("RuntimeError: kaboom", res.reason)
 
 
 if __name__ == "__main__":

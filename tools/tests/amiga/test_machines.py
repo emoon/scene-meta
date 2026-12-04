@@ -134,6 +134,14 @@ class StartTest(LadderTest):
         self.assertEqual(names(machines.ladder_for(False, d, start="nope")),
                          names(machines.ladder_for(False, d)))
 
+    def test_filtered_out_start_still_skips_rungs_below_it(self):
+        # kick12.rom absent so a500_ks12 is filtered out, yet rungs below it
+        # (a500, a500_1mb) must still be skipped.
+        n = names(machines.ladder_for(False, self.roms(), start="a500_ks12"))
+        self.assertNotIn("a500", n)
+        self.assertNotIn("a500_1mb", n)
+        self.assertEqual(n[0], "a500_512k")
+
 
 class RomTest(unittest.TestCase):
     def roms(self, *files):

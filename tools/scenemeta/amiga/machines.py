@@ -181,6 +181,16 @@ def predates_aga(release_date):
     return release_date < AGA_RELEASE
 
 
+_LADDER_INDEX = {m.name: i for i, m in enumerate(LADDER)}
+
+
+def _from_start(rungs, start):
+    if start not in _LADDER_INDEX:
+        return rungs
+    start_idx = _LADDER_INDEX[start]
+    return [m for m in rungs if _LADDER_INDEX[m.name] >= start_idx]
+
+
 def ladder_for(aga_only, rom_dir=None, release_date=None, start=None):
     """The machines to try, in order. AGA-only productions try only the AGA
     rungs: OCS machines cannot display AGA modes and would either waste
@@ -195,8 +205,7 @@ def ladder_for(aga_only, rom_dir=None, release_date=None, start=None):
              and not (early and m.aga_era)]
     if aga_only:
         rungs = [m for m in rungs if m.aga]
-    first = next((i for i, m in enumerate(rungs) if m.name == start), 0)
-    return rungs[first:]
+    return _from_start(rungs, start)
 
 
 def rom_path(machine, rom_dir=None):

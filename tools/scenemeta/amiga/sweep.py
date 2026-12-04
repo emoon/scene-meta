@@ -4,6 +4,7 @@ import concurrent.futures as cf
 import dataclasses
 import functools
 import itertools
+import os
 
 from .. import events
 from ..core import gate, result, sweep as driver
@@ -234,7 +235,10 @@ class _Tries:
         # Retries that continue a base run say its seed.
         kws = [{"seed": emulator.DEFAULT_SEED + len(self.tries) + i, **kw}
                for i, kw in enumerate(kws)]
-        with cf.ThreadPoolExecutor(len(kws) or 1) as pool:
+        outer = int(os.environ.get("SCENEMETA_SWEEP_JOBS") or 1)
+        cap = max(1, (os.cpu_count() or 4) // max(1, outer))
+        workers = max(1, min(len(kws), cap))
+        with cf.ThreadPoolExecutor(workers) as pool:
             got = list(pool.map(lambda kw: attempt(*self._run, **kw), kws))
         self.tries.extend(got)
         self.asked.extend(kws)
