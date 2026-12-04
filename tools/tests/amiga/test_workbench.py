@@ -239,3 +239,7 @@ class WorkbenchTest(unittest.TestCase):
         workbench.prepare(root, "0\n", libs_dir=self.dir())
         self.assertEqual((root / "s" / "scenemeta-assign").read_bytes(),
                          workbench.assign_exe())
+
+    def test_assign_lines_escapes_amigados_quotes_and_stars(self):
+        got = workbench.assign_lines({'Foo"Bar': 'Demo:a*b"c'})
+        self.assertEqual(got, 'Assign >NIL: "Foo*"Bar:" "Demo:a**b*"c"\n')

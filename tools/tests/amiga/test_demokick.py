@@ -247,6 +247,23 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             demokick.play_one(1, entry, "a1200", "/rom.rom", frames=9000)
         self.assertEqual(seen["run_frames"], player.frames_of(entry))
 
+    def test_shorten_long_names_skips_runtime_assets_and_shortens_docs(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            long_doc = "a" * 32 + ".txt"
+            long_asset = "b" * 32 + ".dat"
+            long_exe = "c" * 32 + ".exe"
+            (root / long_doc).write_bytes(b"readme")
+            (root / long_asset).write_bytes(b"asset")
+            (root / long_exe).write_bytes(b"exe")
+            renames = demokick._shorten_long_names(root, command=f'"{long_exe}"\n')
+            renamed_olds = {old for old, _ in renames}
+            self.assertIn(long_doc, renamed_olds)
+            self.assertIn(long_exe, renamed_olds)
+            # Runtime data asset > 30 bytes is NOT silently renamed.
+            self.assertNotIn(long_asset, renamed_olds)
+            self.assertTrue((root / long_asset).exists())
+
 
 class DbAndWorkerTest(unittest.TestCase):
     def test_db_uses_wal_and_context_manager(self):

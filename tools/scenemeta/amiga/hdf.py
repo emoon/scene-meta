@@ -160,9 +160,13 @@ class _Alloc:
         return got
 
 
+def _ascii_lower(name):
+    """ASCII-only lowercase matching Amiga OFS/FFS non-international hashing."""
+    return "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in name)
+
+
 def _read_tree(srcdir):
-    """Read host directory into ``[(bucket, name, ('file', bytes) | ('dir', children))]``.
-    Skips entries with names > 30 bytes only if they cannot fit Amiga OFS/FFS."""
+    """Read host directory into ``[(bucket, name, ('file', bytes) | ('dir', children))]``."""
     entries = []
     seen = set()
     for p in sorted(pathlib.Path(srcdir).iterdir()):
@@ -170,9 +174,9 @@ def _read_tree(srcdir):
         raw = name.encode("latin-1", errors="replace")
         if len(raw) > 30:
             raise ValueError(f"filename exceeds 30-byte Amiga limit: {name!r}")
-        low = name.lower()
+        low = _ascii_lower(name)
         if low in seen:
-            continue
+            raise ValueError(f"case-insensitive filename collision: {name!r}")
         seen.add(low)
         if p.is_dir():
             entries.append((ofs_hash(name), name, ("dir", _read_tree(p))))
@@ -291,34 +295,8 @@ def _write_tree(img, dir_block, entries, alloc, ffs):
     return heads
 
 
-def build_hdf(srcdir, volname="Demo", ffs=True):
-    """Build a conforming RDB .hdf image (bytes) from ``srcdir``.
-
-    Sizes the partition automatically to fit ``srcdir`` with headroom.
-    Raises ``ValueError`` if a filename exceeds 30 bytes or the tree exceeds
-    the 25-bitmap-page limit (~50 MB).
-    """
-    entries = _read_tree(srcdir)
-    used_blocks = _count_blocks(entries, ffs)
-    # Partition blocks needed: reserved(2) + root(1) + bitmap pages + data + headroom
-    min_blocks = used_blocks + RESERVED + 1 + MAX_BITMAP_PAGES + 64
-    part_cyls = max(4, (min_blocks + BLOCKS_PER_CYL - 1) // BLOCKS_PER_CYL)
-    cyls = LOWCYL + part_cyls
-    numblocks = part_cyls * BLOCKS_PER_CYL
-    nbitmap = ((numblocks - RESERVED) + BITS_PER_BMPAGE - 1) // BITS_PER_BMPAGE
-    # Demokick's filesystem is read-only and never reads bitmap blocks; cap
-    # in-root bitmap pages at 25 so >50 MB demo trees still pack cleanly.
-    nbitmap = min(nbitmap, MAX_BITMAP_PAGES)
-    rootblock = (RESERVED + numblocks - 1) // 2
-    bitmap0 = rootblock + 1
-    dostype = DOSTYPE_FFS if ffs else DOSTYPE_OFS
-
-    part = bytearray(numblocks * BSIZE)
-    _putl(part, 0, dostype)  # id-only boot block
-
-    alloc = _Alloc(bitmap0 + nbitmap, numblocks, rootblock)
-    heads = _write_tree(part, rootblock, entries, alloc, ffs)
-
+def _write_root_block(part, rootblock, heads, bm_info):
+    bitmap0, nbitmap, volname = bm_info
     root = bytearray(BSIZE)
     _putl(root, BLK_TYPE, T_HEADER)
     _putl(root, ROOT_HTSIZE_OFF, HTSIZE)
@@ -332,21 +310,61 @@ def build_hdf(srcdir, volname="Demo", ffs=True):
     _block_checksum(root)
     part[rootblock * BSIZE:(rootblock + 1) * BSIZE] = root
 
-    # Build valid bitmap blocks (1 = free, 0 = used).
-    free_set = set(alloc.free[alloc.idx:])
+
+def _build_bitmap_page(base_bit, numblocks, free_set):
+    bm = bytearray(BSIZE)
+    for lw in range(127):
+        word = 0
+        for bit in range(32):
+            blk = RESERVED + base_bit + lw * 32 + bit
+            if blk < numblocks and blk in free_set:
+                word |= (1 << bit)
+        _putl(bm, 4 + lw * 4, word)
+    _block_checksum(bm, 0)
+    return bm
+
+
+def _write_bitmap_pages(part, bitmap0, nbitmap, layout):
+    numblocks, free_set = layout
     for pi in range(nbitmap):
-        bm = bytearray(BSIZE)
-        base_bit = pi * BITS_PER_BMPAGE
-        for lw in range(127):
-            word = 0
-            for bit in range(32):
-                blk = RESERVED + base_bit + lw * 32 + bit
-                if blk < numblocks and blk in free_set:
-                    word |= (1 << bit)
-            _putl(bm, 4 + lw * 4, word)
-        _block_checksum(bm, 0)
+        bm = _build_bitmap_page(pi * BITS_PER_BMPAGE, numblocks, free_set)
         bm_blk = bitmap0 + pi
         part[bm_blk * BSIZE:(bm_blk + 1) * BSIZE] = bm
+
+
+def build_hdf(srcdir, volname="Demo", ffs=True):
+    """Build a conforming RDB .hdf image (bytes) from ``srcdir``.
+
+    Sizes the partition automatically to fit ``srcdir`` with headroom.
+    Raises ``ValueError`` if a filename or ``volname`` exceeds 30 bytes, on
+    ASCII case-insensitive filename collisions, or if the tree exceeds the
+    25-bitmap-page limit (~50 MB).
+    """
+    if len(volname.encode("latin-1", errors="replace")) > 30:
+        raise ValueError(f"volume name exceeds 30-byte Amiga limit: {volname!r}")
+    entries = _read_tree(srcdir)
+    used_blocks = _count_blocks(entries, ffs)
+    # Partition blocks needed: reserved(2) + root(1) + bitmap pages + data + headroom
+    min_blocks = used_blocks + RESERVED + 1 + MAX_BITMAP_PAGES + 64
+    part_cyls = max(4, (min_blocks + BLOCKS_PER_CYL - 1) // BLOCKS_PER_CYL)
+    cyls = LOWCYL + part_cyls
+    numblocks = part_cyls * BLOCKS_PER_CYL
+    nbitmap = ((numblocks - RESERVED) + BITS_PER_BMPAGE - 1) // BITS_PER_BMPAGE
+    if nbitmap > MAX_BITMAP_PAGES:
+        raise ValueError(
+            f"partition requires {nbitmap} bitmap pages (max {MAX_BITMAP_PAGES})")
+    rootblock = (RESERVED + numblocks - 1) // 2
+    bitmap0 = rootblock + 1
+    dostype = DOSTYPE_FFS if ffs else DOSTYPE_OFS
+
+    part = bytearray(numblocks * BSIZE)
+    _putl(part, 0, dostype)  # id-only boot block
+
+    alloc = _Alloc(bitmap0 + nbitmap, numblocks, rootblock)
+    heads = _write_tree(part, rootblock, entries, alloc, ffs)
+    _write_root_block(part, rootblock, heads, (bitmap0, nbitmap, volname))
+    free_set = set(alloc.free[alloc.idx:])
+    _write_bitmap_pages(part, bitmap0, nbitmap, (numblocks, free_set))
 
     rdb = bytearray(LOWCYL * BLOCKS_PER_CYL * BSIZE)
     rdb[0:BSIZE] = _rdsk_block(cyls)

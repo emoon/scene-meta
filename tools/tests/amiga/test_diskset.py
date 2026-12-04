@@ -56,6 +56,14 @@ class GroupTest(unittest.TestCase):
         self.assertFalse(diskset.is_complete(s))
         self.assertTrue(diskset.is_complete(["demo-1.adf", "demo-2.adf"]))
 
+    def test_ten_or_more_disks_and_disk0(self):
+        ten = [f"mega-disk-{i:02d}-of-10.adf" for i in range(1, 11)]
+        self.check(ten[::-1], [ten])
+        self.assertTrue(diskset.is_complete(ten))
+        zero = ["intro-disk0.adf", "intro-disk1.adf", "intro-disk2.adf"]
+        self.check(zero[::-1], [zero])
+        self.assertTrue(diskset.is_complete(zero))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -126,8 +126,23 @@ def _pick_short_name(name, used):
         idx += 1
 
 
-def _shorten_long_names(root):
-    """Rename any host file/dir exceeding the 30-byte Amiga OFS/FFS limit.
+_SHORTENABLE_DOC_EXTS = frozenset({
+    ".txt", ".readme", ".nfo", ".diz", ".info", ".doc", ".guide",
+    ".asc", ".ans", ".md", ".htm", ".html",
+})
+
+
+def _can_auto_shorten(path, command):
+    """Only auto-shorten doc files or names directly referenced in ``command``.
+    Leaving >30-byte runtime data assets unrenamed surfaces an explicit HDF
+    error instead of silently breaking the demo's file lookups."""
+    if path.is_file() and path.suffix.lower() in _SHORTENABLE_DOC_EXTS:
+        return True
+    return bool(command and path.name.lower() in command.lower())
+
+
+def _shorten_long_names(root, command=None):
+    """Rename eligible host files/dirs exceeding the 30-byte Amiga OFS/FFS limit.
     Returns ``[(old_name, new_name), ...]`` so startup-sequence commands
     referencing a renamed executable can be updated."""
     renames = []
@@ -137,9 +152,12 @@ def _shorten_long_names(root):
         for name in sorted(filenames + dirnames):
             if len(name.encode("latin-1", errors="replace")) <= 30:
                 continue
+            p = d / name
+            if not _can_auto_shorten(p, command):
+                continue
             cand = _pick_short_name(name, used)
             used.add(cand.lower())
-            (d / name).rename(d / cand)
+            p.rename(d / cand)
             renames.append((name, cand))
     return renames
 
@@ -172,14 +190,14 @@ def _write_startup_sequence(root, machine, command, assign):
         raise CannotPlay("no place for startup-sequence: file named S")
     s.mkdir(exist_ok=True)
     cmd = command.removeprefix(f"{workbench.GO_ON}\n")
-    for old, new in _shorten_long_names(root):
-        cmd = cmd.replace(old, new)
+    for old, new in _shorten_long_names(root, command=cmd):
+        cmd = re.sub(re.escape(old), lambda _: new, cmd, flags=re.I)
     prefix = workbench.assign_lines(assign, cmd="Assign")
     if machine.aga and machine.fast_ram:
         prefix += "Stack 131072\n"
     startup = s / "startup-sequence"
     _unlink_case_clash(s, startup)
-    startup.write_text(prefix + cmd, encoding="latin-1")
+    startup.write_text(prefix + cmd, encoding="latin-1", errors="replace")
 
 
 def _stage_hd(root, ready, assign, ffs=True):

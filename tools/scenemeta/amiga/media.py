@@ -8,6 +8,7 @@ patched copy of disk 1 that boots into the demo. Archives are unpacked under
 WORK; NAS files are read only.
 """
 
+import contextlib
 import dataclasses
 import hashlib
 import itertools
@@ -19,6 +20,7 @@ import shutil
 import struct
 import subprocess
 import zipfile
+import zlib
 
 from ..core.errors import CannotPlay
 from . import config, diskset, workbench
@@ -182,6 +184,17 @@ def _rmtree(top):
     shutil.rmtree(top)
 
 
+def _strip_symlinks(top):
+    """Remove host symlinks extracted from archives so they cannot escape
+    ``top`` or fail subsequent ``shutil.copytree(..., symlinks=False)``."""
+    for root, dirs, files in os.walk(top, topdown=False):
+        links = [os.path.join(root, n) for n in files + dirs
+                 if os.path.islink(os.path.join(root, n))]
+        for p in links:
+            with contextlib.suppress(OSError):
+                os.unlink(p)
+
+
 def unpack(archive, dest):
     """Extract an archive into ``dest``. Returns an error string or None."""
     dest.mkdir(parents=True, exist_ok=True)
@@ -206,6 +219,7 @@ def unpack(archive, dest):
                                check=True, capture_output=True, timeout=120)
     except Exception as e:  # noqa: BLE001 - reported per archive
         return f"unpack-error:{type(e).__name__}"
+    _strip_symlinks(dest)
     _make_owner_rwx(dest)
     _latin1_names_to_utf8(dest)
     _fold_case_dirs(dest)
@@ -603,9 +617,12 @@ def _tree_variant(tree, title="", run=None):
 
 def _script_text(path):
     """Text of a small script or document, or None for other files."""
-    if path.stat().st_size > 16384:
+    try:
+        if path.stat().st_size > 16384:
+            return None
+        data = path.read_bytes()
+    except OSError:
         return None
-    data = path.read_bytes()
     if data and b"\0" not in data:
         return data.decode("latin-1")
 
@@ -781,30 +798,39 @@ def _join_dms_parts(paths, work):
     return str(out)
 
 
+def _decode_to_adf(disk, suffix, tmp):
+    if suffix == ".adz":
+        import gzip
+        tmp.write_bytes(gzip.decompress(disk.read_bytes()))
+        return
+    subprocess.run(["xdms", "-q", "u", str(disk), "+" + str(tmp)],
+                   capture_output=True, timeout=60, check=True)
+    # Strip DmsChecker prepended banner track 0 (81 cylinders,
+    # DOS root block shifted from sector 880 to sector 902).
+    if tmp.exists() and tmp.stat().st_size == (CYLINDERS + 1) * CYL_BYTES:
+        raw = tmp.read_bytes()
+        if (raw[880 * 512:880 * 512 + 4] != b"\0\0\0\x02"
+                and raw[902 * 512:902 * 512 + 4] == b"\0\0\0\x02"):
+            tmp.write_bytes(raw[CYL_BYTES:])
+
+
 def _as_adf(disk, work):
     """A plain ADF for ``disk`` (DMS/ADZ are decoded into WORK), or None."""
     disk = pathlib.Path(disk)
     suffix = disk.suffix.lower()
     if suffix == ".adf":
         return disk
-    out = work / "adf" / (disk.stem + ".adf")
+    key = hashlib.sha1(str(disk).encode("utf-8", errors="replace")).hexdigest()[:8]
+    out = work / "adf" / f"{disk.stem}-{key}.adf"
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_suffix(".adf.tmp")
         try:
-            if suffix == ".adz":
-                import gzip
-                out.write_bytes(gzip.decompress(disk.read_bytes()))
-            else:
-                subprocess.run(["xdms", "-q", "u", str(disk), "+" + str(out)],
-                               capture_output=True, timeout=60)
-                # Strip DmsChecker prepended banner track 0 (81 cylinders,
-                # DOS root block shifted from sector 880 to sector 902).
-                if out.exists() and out.stat().st_size == (CYLINDERS + 1) * CYL_BYTES:
-                    raw = out.read_bytes()
-                    if (raw[880 * 512:880 * 512 + 4] != b"\0\0\0\x02"
-                            and raw[902 * 512:902 * 512 + 4] == b"\0\0\0\x02"):
-                        out.write_bytes(raw[CYL_BYTES:])
-        except (OSError, subprocess.SubprocessError, EOFError):
+            _decode_to_adf(disk, suffix, tmp)
+            if tmp.exists():
+                os.replace(tmp, out)
+        except (OSError, subprocess.SubprocessError, EOFError, zlib.error):
+            tmp.unlink(missing_ok=True)
             return None
     return out if out.exists() else None
 
@@ -825,11 +851,27 @@ def bootable(adf_bytes):
 
 def volume_name(adf_bytes):
     """The DOS volume name from the root block, or None (not a DOS disk)."""
-    root = adf_bytes[880 * 512:881 * 512]
+    root_sector = 1760 if len(adf_bytes) >= 1802240 else 880
+    root = adf_bytes[root_sector * 512:(root_sector + 1) * 512]
     if len(root) < 512 or root[:4] != b"\0\0\0\x02":
         return None
     n = root[432]
     return root[433:433 + n].decode("latin-1") or None
+
+
+_XDFTOOL_LIST_RE = re.compile(
+    r"^(.*?)\s+(DIR|\d+)\s+\S+\s+\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2}")
+
+
+def _parse_xdftool_entry(line):
+    """Return ``(rel_path, is_dir)`` from an ``xdftool list`` line, or None."""
+    m = _XDFTOOL_LIST_RE.match(line)
+    if m:
+        return m.group(1).strip("/"), m.group(2) == "DIR"
+    parts = line.split()
+    if len(parts) < 2:
+        return None
+    return parts[0].strip("/"), parts[1] == "DIR"
 
 
 def _unpack_disk(adf, box):
@@ -860,11 +902,13 @@ def _unpack_disk(adf, box):
     tree.mkdir(parents=True)
     extracted = 0
     for line in ls.stdout.splitlines():
-        parts = line.split()
-        if len(parts) < 2 or parts[1] == "DIR":
+        parsed = _parse_xdftool_entry(line)
+        if not parsed:
             continue
-        rel = parts[0].strip("/")
-        if not rel or rel.startswith("__BadBlocks"):
+        rel, is_dir = parsed
+        if is_dir or not rel:
+            continue
+        if rel.startswith("__BadBlocks"):
             continue
         dst = tree / rel
         dst.parent.mkdir(parents=True, exist_ok=True)

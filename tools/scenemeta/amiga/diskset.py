@@ -16,10 +16,10 @@ _FORMAT_RANK = {".adf": 0, ".adz": 1, ".dms": 2}
 _SEP = r"[-_ .]*"
 _COMPACT_LETTER = re.compile(r"^(.*?)([a-h])$")
 _PATTERNS = (
-    re.compile(rf"^(.*?){_SEP}\(?(?:disk|disc){_SEP}0?([1-9])(?:{_SEP}of{_SEP}\d)?\)?$"),
+    re.compile(rf"^(.*?){_SEP}\(?(?:disk|disc){_SEP}0?([0-9]|[1-9]\d)(?:{_SEP}of{_SEP}\d+)?\)?$"),
     re.compile(rf"^(.*?){_SEP}side{_SEP}([a-d1-4])$"),
-    re.compile(r"^(.*?)[-_ .]d([1-9])$"),
-    re.compile(rf"^(.*?){_SEP}0?([1-9])(?:{_SEP}of{_SEP}\d)?$"),
+    re.compile(r"^(.*?)[-_ .]d([1-9]\d?)$"),
+    re.compile(rf"^(.*?){_SEP}0?([1-9]\d?)(?:{_SEP}of{_SEP}\d+)?$"),
     re.compile(r"^(.*?[^a-z])([a-h])$"),       # ...-A, ...-a
     _COMPACT_LETTER,                         # ...DreamA (needs set agreement)
 )
@@ -109,13 +109,16 @@ def group(names):
 
 def numbers(disk_set):
     """The disk numbers of an ordered set, for a completeness check."""
-    return [num or 1 for _, _, num in _markers(disk_set)]
+    return [1 if num is None else num for _, _, num in _markers(disk_set)]
 
 
 def is_complete(disk_set):
-    """True when the set's markers run 1..n without a gap."""
+    """True when the set's markers run 1..n (or 0..n-1) without a gap."""
     nums = sorted(numbers(disk_set))
-    return len(disk_set) == 1 or nums == list(range(1, len(nums) + 1))
+    if len(disk_set) == 1:
+        return True
+    start = 0 if nums and nums[0] == 0 else 1
+    return nums == list(range(start, start + len(nums)))
 
 
 def _fmt_rank(name):

@@ -221,6 +221,11 @@ def assign_cmd(root):
     return ASSIGN if _subdir(root, "c") is None else "Assign"
 
 
+def _amigados_quote(value):
+    """Escape AmigaDOS double-quote metacharacters (``*`` and ``"``)."""
+    return value.replace("*", "**").replace('"', '*"')
+
+
 def assign_lines(assigns, cmd="Assign"):
     """AmigaDOS ``Assign`` lines for a mapping or sequence of ``(name, path)``
     pairs."""
@@ -230,8 +235,9 @@ def assign_lines(assigns, cmd="Assign"):
     out = []
     for name, path in items:
         vol = name.rstrip(":")
-        target = f'"{vol}:"' if " " in vol else f"{vol}:"
-        out.append(f'{cmd} >NIL: {target} "{path}"\n')
+        qvol = _amigados_quote(vol)
+        target = f'"{qvol}:"' if any(c in vol for c in ' *"') else f"{vol}:"
+        out.append(f'{cmd} >NIL: {target} "{_amigados_quote(path)}"\n')
     return "".join(out)
 
 
@@ -281,7 +287,8 @@ def prepare(root, command, libs_dir=None, all_libs=False, ks1=False, stack=0):
         if entry.name.lower() == startup.name and entry != startup:
             entry.unlink()
     startup.write_text(
-        f"{SETUP}\n{stack_line}{command}", encoding="latin-1")   # AmigaDOS charset
+        f"{SETUP}\n{stack_line}{command}",
+        encoding="latin-1", errors="replace")   # AmigaDOS charset
     c = _subdir(root, "c")
     if c is None:
         (s / ASSIGN.split("/")[1]).write_bytes(assign_exe())
@@ -412,7 +419,15 @@ def prepare_wb_boot(sys_root, command, boot_dir=None, assigns=()):
         + assign_lines(assigns)
         + launch
     )
-    (s_dst / "Startup-Sequence").write_text(startup, encoding="latin-1")
+    (s_dst / "Startup-Sequence").write_text(
+        startup, encoding="latin-1", errors="replace")
+
+
+def _safe_read_lower(path):
+    try:
+        return path.read_bytes().lower()
+    except OSError:
+        return b""
 
 
 def _wanted_files(root, avail):
@@ -421,7 +436,7 @@ def _wanted_files(root, avail):
     named = set()
     for d, _, files in os.walk(root):
         for f in files:
-            data = (pathlib.Path(d) / f).read_bytes().lower()
+            data = _safe_read_lower(pathlib.Path(d) / f)
             named |= {n for n in wanted if n.encode() in data}
             wanted -= named
     return [p for p in avail if p.name.lower() in named]
@@ -434,7 +449,7 @@ def _wanted_libs(root, libs_dir, ks1=False):
     named = set()
     for d, _, files in os.walk(root):
         for f in files:
-            data = (pathlib.Path(d) / f).read_bytes().lower()
+            data = _safe_read_lower(pathlib.Path(d) / f)
             named |= {n for n in wanted if n.encode() in data}
             wanted -= named
     if "xpkmaster.library" in named:
