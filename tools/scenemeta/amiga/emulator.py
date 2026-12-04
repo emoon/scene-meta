@@ -131,6 +131,40 @@ def _use_wb_boot(machine):
     return machine.wb_boot and config.A1200_BOOT.is_dir()
 
 
+def _prepend_fpu_on(root):
+    """Write ``FPU_ON_EXE`` into ``root`` and prepend it to an existing
+    ``s/startup-sequence`` when ``variant.command`` is None."""
+    (root / FPU_ON).write_bytes(FPU_ON_EXE)
+    s_dir = workbench._subdir(root, "s")
+    if s_dir is None or not s_dir.is_dir():
+        return
+    ss = next((p for p in s_dir.iterdir()
+               if p.is_file() and p.name.lower() == "startup-sequence"), None)
+    if ss is not None:
+        body = ss.read_text(encoding="latin-1", errors="replace")
+        ss.write_text(f"{FPU_ON}\n{body}", encoding="latin-1")
+
+
+def _stage_plain_hd(root, machine, variant, assign):
+    volume = "Demo"
+    ks1 = not machine.aga
+    if variant.command is not None:
+        volume, assign = _root_volume(assign, ks1)
+        command = (workbench.assign_lines(assign, workbench.assign_cmd(root))
+                   + variant.command)
+        if machine.fpu_off:
+            (root / FPU_ON).write_bytes(FPU_ON_EXE)
+            command = f"{FPU_ON}\n{command}"
+        workbench.prepare(
+            root, command, all_libs=True, ks1=ks1,
+            stack=131072 if (machine.aga and machine.fast_ram) else 0)
+    else:
+        workbench.prepare_libraries(root, all_libs=True, ks1=ks1)
+        if machine.fpu_off:
+            _prepend_fpu_on(root)
+    return f"filesystem2=rw,DH0:{volume}:{root},0\n"
+
+
 def _root_volume(assign, ks1):
     """The boot volume and startup assigns. Kickstart 1.x lacks AssignLock,
     but a single name for the boot root can be supplied as its volume name."""
@@ -186,21 +220,7 @@ def _uae_config(machine, variant, tmp, drives=1, seed=DEFAULT_SEED,
             lines.append(f"filesystem2=ro,DH0:System:{sys_root},0\n")
             lines.append(f"filesystem2=rw,DH1:Demo:{root},-1\n")
         else:
-            volume = "Demo"
-            ks1 = not machine.aga
-            if variant.command is not None:
-                volume, assign = _root_volume(assign, ks1)
-                command = (workbench.assign_lines(assign, workbench.assign_cmd(root))
-                           + variant.command)
-                if machine.fpu_off:
-                    (root / FPU_ON).write_bytes(FPU_ON_EXE)
-                    command = f"{FPU_ON}\n{command}"
-                workbench.prepare(
-                    root, command, all_libs=True, ks1=ks1,
-                    stack=131072 if (machine.aga and machine.fast_ram) else 0)
-            else:
-                workbench.prepare_libraries(root, all_libs=True, ks1=ks1)
-            lines.append(f"filesystem2=rw,DH0:{volume}:{root},0\n")
+            lines.append(_stage_plain_hd(root, machine, variant, assign))
     return "".join(lines), copies
 
 
@@ -453,10 +473,11 @@ def _play(frames, interval, alert_peek, shots, disks, opts):
     """The batch commands of a run that does ``opts.play`` at its frames: a
     sample every ``interval`` as in any run, the frames between split
     where an action falls."""
-    pending = sorted(opts.play)
+    pending = sorted(opts.play, key=lambda a: (a[0], 0 if a[1] == "insert" else 1))
     cmds, at = [], 0
-    for i in range(max(1, frames // interval)):
-        end = (i + 1) * interval
+    n_samples = max(1, (frames + interval - 1) // interval)
+    for i in range(n_samples):
+        end = min(frames, (i + 1) * interval)
         while pending and pending[0][0] <= end:
             frame, what, arg = pending.pop(0)
             if frame > at:

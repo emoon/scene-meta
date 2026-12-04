@@ -54,6 +54,11 @@ class ActionsTest(unittest.TestCase):
                  "events": [{"at": 10, "disk": 2}, {"at": 10, "key": "lmb"}]}
         self.assertEqual(player.actions(entry),
                          [(500, "insert", (1, 0)), (500, "press", "lmb")])
+        click_entry = {"disks": ["a", "b"],
+                       "events": [{"at": 10, "key": "lmb", "pos": [10, 20]},
+                                  {"at": 10, "disk": 2}]}
+        self.assertEqual(player.actions(click_entry),
+                         [(500, "insert", (1, 0)), (500, "click", ("lmb", (10, 20)))])
 
     def test_disk_indices_do_not_depend_on_boot_drive_count(self):
         # With two drives disk 3 keeps its production index.
@@ -150,6 +155,11 @@ class LoadedTest(unittest.TestCase):
         self.assertEqual(player.loaded(s, [(3305, 1)]), [True])
         s = samples([(3251, 2834, 40, 0), (3751, 3700, 40, 0)])
         self.assertEqual(player.loaded(s, [(3305, 1)]), [False])
+
+    def test_until_tracks_same_drive_and_empty_cyls_do_not_crash(self):
+        # Insert into DF0 at 1000, DF1 at 1200; DF0 is read at 1500.
+        s = samples([(1100, 900), (1500, 1400, 20, 15)])
+        self.assertEqual(player.loaded(s, [(1000, 0), (1200, 1)]), [True, True])
 
 
 class VariantOfTest(unittest.TestCase):

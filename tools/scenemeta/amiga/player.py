@@ -65,7 +65,7 @@ class Ready:
             drives=self.entry.get("drives", 1), play=tuple(acts), detect=False,
             keep=keep, seed=seed, area=area, assign=assign))
         inserts = [(f, *arg) for f, what, arg in acts if what == "insert"]
-        v = verdict.classify(log, frames // 250)
+        v = verdict.classify(log, max(1, (frames + 249) // 250))
         took = loaded(log.samples, [(f, unit) for f, _, unit in inserts])
         far = last_read(log.samples)
         if v.verdict == "works-short":
@@ -155,7 +155,7 @@ def actions(entry, keys=True, patient=False):
             raise BadEntry(f"no drive {drive} to put disk {swap['disk']} in: "
                            f"the entry has drives = {drives}")
         out.append((frame, "insert", (swap["disk"] - 1, drive - 1)))
-    return sorted(out)
+    return sorted(out, key=lambda a: (a[0], 0 if a[1] == "insert" else 1))
 
 
 def _key(key):
@@ -173,15 +173,20 @@ def frames_of(entry, patient=False):
     return acts[-1][0] + TAIL_FRAMES if acts else PLAIN_FRAMES
 
 
+def _sample_loaded(s, frame, until, unit):
+    if not (frame < s.frame <= until and s.last_dma > frame):
+        return False
+    return unit < len(s.cyls) and s.cyls[unit] >= LOADED_CYL
+
+
 def loaded(samples, inserts):
     """For each insert, ``(frame, unit)``: was that disk loaded before the
-    next one went in? Read after its insert, and the head of its drive then
-    past LOADED_CYL."""
+    next one went in on the same drive? Read after its insert, and the head
+    of its drive then past LOADED_CYL."""
     out = []
     for i, (frame, unit) in enumerate(inserts):
-        until = inserts[i + 1][0] if i + 1 < len(inserts) else float("inf")
-        out.append(any(frame < s.frame <= until and s.last_dma > frame
-                       and s.cyls[unit] >= LOADED_CYL for s in samples))
+        until = next((f for f, u in inserts[i + 1:] if u == unit), float("inf"))
+        out.append(any(_sample_loaded(s, frame, until, unit) for s in samples))
     return out
 
 

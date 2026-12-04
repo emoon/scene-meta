@@ -153,6 +153,20 @@ class HdConfigTest(unittest.TestCase):
         self.assertEqual(tool[:4], b"\0\0\3\xf3")
         self.assertEqual(len(tool) % 4, 0)
 
+    def test_060_without_wb_boot_prepends_fpu_on_when_command_is_none(self):
+        with tempfile.TemporaryDirectory() as t:
+            tree, tmp = pathlib.Path(t) / "tree", pathlib.Path(t) / "run"
+            (tree / "S").mkdir(parents=True)
+            (tree / "S" / "Startup-Sequence").write_text("demo\n", encoding="latin-1")
+            tmp.mkdir()
+            v = media.Variant("hd", [], root=str(tree), command=None)
+            boot = pathlib.Path(t) / "no-boot"
+            with mock.patch.object(emulator.config, "A1200_BOOT", boot):
+                emulator._uae_config(machines.BY_NAME["a1200_060"], v, tmp)
+            self.assertTrue((tmp / "hd" / emulator.FPU_ON).is_file())
+            ss = (tmp / "hd" / "S" / "Startup-Sequence").read_text(encoding="latin-1")
+            self.assertEqual(ss, f"{emulator.FPU_ON}\ndemo\n")
+
 
 class ScriptTest(unittest.TestCase):
     def script(self, frames=1000, **kw):
@@ -449,3 +463,14 @@ class InvokeIsolationTest(unittest.TestCase):
                 tmp, timeout=0.1)
             self.assertEqual(rc2, -9)
             self.assertTrue(timed_out2)
+
+    def test_play_includes_remainder_frames_and_orders_insert_before_click(self):
+        opts = emulator.Options(play=(
+            (550, "click", ("lmb", (10, 20))),
+            (550, "insert", (1, 0)),
+        ))
+        cmds = emulator._play(600, 250, "peek x 4", pathlib.Path("/s"),
+                              ["/d/0.adf", "/d/1.adf"], opts)
+        ins_i = cmds.index("disk insert 0 /d/1.adf")
+        mv_i = cmds.index("input mouse move 10 20")
+        self.assertLess(ins_i, mv_i)

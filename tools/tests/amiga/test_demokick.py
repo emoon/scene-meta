@@ -231,6 +231,22 @@ class AdaptUaeAndJitTest(unittest.TestCase):
         self.assertEqual(res2.verdict, "works-then-crash")
         self.assertEqual(res2.reason, "crash:guru:vec4@00002000")
 
+    def test_explicit_frames_does_not_truncate_late_key_events(self):
+        m = machines.BY_NAME["a1200"]
+        entry = {"title": "T", "machine": "a1200",
+                 "events": [{"at": 200, "key": "lmb"}]}
+        ready = player.Ready(entry, m, media.Variant("floppy", ["a.adf"]))
+        seen = {}
+
+        def fake_run_once(r, rf, acts, opts):
+            seen["run_frames"] = rf
+            return RunLog([], [], 0, False, ""), None, 0, 0, None
+
+        with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
+            demokick.play_one(1, entry, "a1200", "/rom.rom", frames=9000)
+        self.assertEqual(seen["run_frames"], player.frames_of(entry))
+
 
 class DbAndWorkerTest(unittest.TestCase):
     def test_db_uses_wal_and_context_manager(self):

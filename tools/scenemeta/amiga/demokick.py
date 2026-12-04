@@ -520,13 +520,14 @@ def _resolve_guru(v, guru):
 def _execute_attempts(ready, acts, opts):
     has_inserts = any(what == "insert" for _, what, _ in acts)
     base_frames = player.frames_of(ready.entry, patient=opts.patient)
-    run_frames = base_frames if has_inserts else (opts.frames or base_frames)
+    run_frames = max(opts.frames, base_frames) if opts.frames else base_frames
     opts = _effective_opts(opts, ready.machine, ready.variant.kind)
     extended = False
     for attempt in range(2):
         log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
             ready, run_frames, acts, opts)
-        v = verdict.classify(log, run_frames // opts.interval)
+        expected = max(1, (run_frames + opts.interval - 1) // opts.interval)
+        v = verdict.classify(log, expected)
         verdict_str, crash = _resolve_guru(v, guru)
         can_extend = attempt == 0 and not has_inserts
         if can_extend and _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res):
