@@ -73,7 +73,7 @@ def _adapt_uae(machine, is_hd, no_jit=False):
         text = "".join(
             line for line in text.splitlines(keepends=True)
             if not line.startswith(_JIT_PREFIXES))
-        text = _CPU_SPEED_MAX_RE.sub("cpu_speed=real\ncpu_throttle=500.0", text)
+        text = _CPU_SPEED_MAX_RE.sub("cpu_speed=real", text)
         text += "cachesize=0\n"
     if is_hd and "chipset_compatible=" not in text:
         compat = "A1200" if machine.aga else "A600"

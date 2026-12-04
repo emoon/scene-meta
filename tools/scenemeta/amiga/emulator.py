@@ -146,35 +146,64 @@ def _prepend_fpu_on(root):
 
 
 def _stage_plain_hd(root, machine, variant, assign):
-    volume = "Demo"
     ks1 = not machine.aga
-    if variant.command is not None:
-        volume, assign = _root_volume(assign, ks1)
-        command = (workbench.assign_lines(assign, workbench.assign_cmd(root))
-                   + variant.command)
-        if machine.fpu_off:
-            (root / FPU_ON).write_bytes(FPU_ON_EXE)
-            command = f"{FPU_ON}\n{command}"
-        workbench.prepare(
-            root, command, all_libs=True, ks1=ks1,
-            stack=131072 if (machine.aga and machine.fast_ram) else 0)
-    else:
+    if variant.command is None:
         workbench.prepare_libraries(root, all_libs=True, ks1=ks1)
         if machine.fpu_off:
             _prepend_fpu_on(root)
+        return f"filesystem2=rw,DH0:Demo:{root},0\n"
+    volume, assign = _root_volume(assign, ks1)
+    command = (workbench.assign_lines(assign, workbench.assign_cmd(root))
+               + variant.command)
+    if machine.fpu_off:
+        (root / FPU_ON).write_bytes(FPU_ON_EXE)
+        command = f"{FPU_ON}\n{command}"
+    workbench.prepare(
+        root, command, all_libs=True, ks1=ks1,
+        stack=131072 if (machine.aga and machine.fast_ram) else 0)
     return f"filesystem2=rw,DH0:{volume}:{root},0\n"
+
+
+def _valid_volume_name(name):
+    return bool(name.strip()) and not any(c in name for c in ':/,\\"\n\r\0')
 
 
 def _root_volume(assign, ks1):
     """The boot volume and startup assigns. Kickstart 1.x lacks AssignLock,
     but a single name for the boot root can be supplied as its volume name."""
-    if ks1 and len(assign) == 1:
-        (name, path), = assign.items() if isinstance(assign, dict) else assign
-        name = name.rstrip(":")
-        if path.lower() == "demo:" and name.strip() and not any(
-                char in name for char in ':/,\\"\n\r\0'):
-            return name, ()
+    if not ks1 or len(assign) != 1:
+        return "Demo", assign
+    (name, path), = assign.items() if isinstance(assign, dict) else assign
+    name = name.rstrip(":")
+    if path.lower() == "demo:" and _valid_volume_name(name):
+        return name, ()
     return "Demo", assign
+
+
+def _floppy_uae_lines(variant, tmp, drives):
+    copies = []
+    for i, d in enumerate(variant.disks):
+        dst = tmp / "df" / f"{i}-{os.path.basename(d)}"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(d, dst)
+        copies.append(dst)
+    drives = max(1, min(drives, MAX_DRIVES, len(copies)))
+    lines = ["floppy_write_protect=true\n", f"nr_floppies={drives}\n"]
+    lines += [f"floppy{i}={copies[i]}\n" for i in range(drives)]
+    lines += [f"floppy{i}type=-1\n" for i in range(drives, MAX_DRIVES)]
+    return lines, copies
+
+
+def _hd_uae_lines(machine, variant, tmp, assign):
+    root = tmp / "hd"
+    shutil.copytree(variant.root, root, symlinks=False)
+    if _use_wb_boot(machine):
+        sys_root = tmp / "sys"
+        workbench.prepare_libraries(root)
+        workbench.prepare_wb_boot(sys_root, variant.command, assigns=assign)
+        return [f"filesystem2=ro,DH0:System:{sys_root},0\n",
+                f"filesystem2=rw,DH1:Demo:{root},-1\n"]
+    return [_stage_plain_hd(root, machine, variant, assign)]
 
 
 def _uae_config(machine, variant, tmp, drives=1, seed=DEFAULT_SEED,
@@ -186,41 +215,13 @@ def _uae_config(machine, variant, tmp, drives=1, seed=DEFAULT_SEED,
              f"rndseed={seed}\n"]
     copies = []
     if variant.kind == "floppy":
-        # The emulator writes floppy changes back to the image: use copies.
-        for i, d in enumerate(variant.disks):
-            dst = tmp / "df" / f"{i}-{os.path.basename(d)}"
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(d, dst)
-            copies.append(dst)
-        drives = max(1, min(drives, MAX_DRIVES, len(copies)))
-        # Write-protected, as a demo disk sat in the drive: some loaders
-        # read nothing from a writable disk (Spinotic checks
-        # TD_PROTSTATUS and falls through to a Guru).
-        lines.append("floppy_write_protect=true\n")
-        lines.append(f"nr_floppies={drives}\n")
-        for i in range(drives):
-            lines.append(f"floppy{i}={copies[i]}\n")
-        # Amiberry defaults floppy1type to DRV_35_DD even when nr_floppies=1;
-        # explicitly disable unused drives so external-drive-hostile loaders
-        # (e.g. Manta) do not see a ghost DF1:.
-        for i in range(drives, MAX_DRIVES):
-            lines.append(f"floppy{i}type=-1\n")
+        floppy_lines, copies = _floppy_uae_lines(variant, tmp, drives)
+        lines += floppy_lines
     else:
         lines.append("nr_floppies=0\n")
-        for i in range(MAX_DRIVES):
-            lines.append(f"floppy{i}type=-1\n")
+        lines += [f"floppy{i}type=-1\n" for i in range(MAX_DRIVES)]
     if variant.kind == "hd":
-        root = tmp / "hd"
-        shutil.copytree(variant.root, root, symlinks=False)
-        if _use_wb_boot(machine):
-            sys_root = tmp / "sys"
-            workbench.prepare_libraries(root)
-            workbench.prepare_wb_boot(sys_root, variant.command,
-                                      assigns=assign)
-            lines.append(f"filesystem2=ro,DH0:System:{sys_root},0\n")
-            lines.append(f"filesystem2=rw,DH1:Demo:{root},-1\n")
-        else:
-            lines.append(_stage_plain_hd(root, machine, variant, assign))
+        lines += _hd_uae_lines(machine, variant, tmp, assign)
     return "".join(lines), copies
 
 
@@ -427,28 +428,33 @@ def _script(frames, interval, alert_peek, shots, swaps, opts):
     return cmds
 
 
+def _scheduled_pending(schedule):
+    pending = []
+    for k, f in enumerate(sorted(schedule)):
+        pending += [(f + p * SCHEDULE_PULSE_FRAMES, k)
+                    for p in range(SCHEDULE_PULSES + 1)]
+    return sorted(pending, key=lambda x: x[0])
+
+
+def _can_periodic_click(frame, periodic, opts):
+    if not opts.click_every or frame % opts.click_every != 0:
+        return False
+    return not (opts.max_clicks and periodic >= opts.max_clicks)
+
+
 def _inputs(frames, interval, opts):
     """What such a run does after each of its samples: ``(key, k, inserts)``,
     the key it presses or None, the disk of the swap list a scheduled
     insert's click follows (None of a nudge), and the disks it puts in."""
-    # (frame, swap list index): each scheduled disk goes in, then the
-    # pulses re-insert it.
-    pending = []
-    for k, f in enumerate(sorted(opts.schedule)):
-        pending += [(f + p * SCHEDULE_PULSE_FRAMES, k)
-                    for p in range(SCHEDULE_PULSES + 1)]
-    pending.sort(key=lambda x: x[0])
-    put_in, clicks, periodic, keys = None, 0, 0, 0   # put_in: at the last sample
+    pending = _scheduled_pending(opts.schedule)
+    put_in, clicks, periodic, keys = None, 0, 0, 0
     for i in range(max(1, frames // interval)):
         frame = (i + 1) * interval
         key, k = None, None
         if put_in is not None:
-            # After a scheduled insert: left and right in turn (Lethal
-            # Dose 2 takes its disk on the right button only).
             key, k = ("lmb", "rmb")[clicks % 2], put_in
             clicks += 1
-        elif opts.click_every and frame % opts.click_every == 0 \
-                and not (opts.max_clicks and periodic >= opts.max_clicks):
+        elif _can_periodic_click(frame, periodic, opts):
             key = "lmb"
             periodic += 1
         elif opts.key_every and frame % opts.key_every == 0:

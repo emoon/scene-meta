@@ -150,7 +150,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
         self.assertIn("cachesize=0\n", text)
         self.assertIn("fpu_strict=true\n", text)
         self.assertIn("cpu_speed=real\n", text)
-        self.assertIn("cpu_throttle=500.0\n", text)
+        self.assertNotIn("cpu_throttle=", text)
         self.assertNotIn("cpu_speed=max\n", text)
         self.assertNotIn("comp_trustbyte=", text)
         self.assertNotIn("compfpu=", text)

@@ -13,5 +13,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: python3 -m pip install -q numpy
       - run: python3 -m scenemeta.validate
-      - run: python3 -m unittest tests.test_merge tests.test_validate tests.core.test_expected tests.amiga.test_expected
+      - run: python3 -m unittest discover -s tests -t .

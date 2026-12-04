@@ -241,38 +241,62 @@ def assign_lines(assigns, cmd="Assign"):
     return "".join(out)
 
 
+def _collect_dir_files(directory, by_name, override=False):
+    if directory is None or not directory.is_dir():
+        return
+    for p in sorted(directory.iterdir()):
+        if not p.is_file():
+            continue
+        key = p.name.lower()
+        if override or key not in by_name:
+            by_name[key] = p
+
+
 def _iter_libs(libs_dir, ks1=False):
     """All library files under ``libs_dir`` and its ``compressors/`` subdir.
     When ``ks1`` is True, files in ``libs_dir/ks1/`` override same-named
     libraries (e.g. KS 1.3-compatible diskfont.library v34 and xpkmaster v2.4)."""
     by_name = {}
     if ks1:
-        ks1_dir = _subdir(libs_dir, "ks1")
-        if ks1_dir is not None and ks1_dir.is_dir():
-            for p in sorted(ks1_dir.iterdir()):
-                if p.is_file():
-                    by_name[p.name.lower()] = p
-    for p in sorted(libs_dir.iterdir()):
-        if p.is_file():
-            by_name.setdefault(p.name.lower(), p)
-    comp = _subdir(libs_dir, "compressors")
-    if comp is not None and comp.is_dir():
-        for p in sorted(comp.iterdir()):
-            if p.is_file():
-                by_name.setdefault(p.name.lower(), p)
+        _collect_dir_files(_subdir(libs_dir, "ks1"), by_name, override=True)
+    _collect_dir_files(libs_dir, by_name)
+    _collect_dir_files(_subdir(libs_dir, "compressors"), by_name)
     yield from sorted(by_name.values(), key=lambda p: p.name.lower())
+
+
+def _stage_assign_bin(root, s):
+    c = _subdir(root, "c")
+    if c is None:
+        (s / ASSIGN.split("/")[1]).write_bytes(assign_exe())
+        return
+    have_assign = c.is_dir() and "assign" in {p.name.lower() for p in c.iterdir()}
+    if not have_assign:
+        c.mkdir(exist_ok=True)
+        (c / "Assign").write_bytes(assign_exe())
+
+
+def _stage_devs(root, libs_dir, all_libs):
+    if not libs_dir.is_dir():
+        return
+    src_devs = _subdir(libs_dir, "devs")
+    dst_devs = _subdir(root, "devs")
+    if src_devs is None or dst_devs is None or not src_devs.is_dir():
+        return
+    have_devs = ({p.name.lower() for p in dst_devs.iterdir()}
+                 if dst_devs.is_dir() else set())
+    avail_devs = [p for p in sorted(src_devs.iterdir()) if p.is_file()]
+    if not all_libs:
+        avail_devs = _wanted_files(root, avail_devs)
+    for dev in avail_devs:
+        if dev.name.lower() not in have_devs:
+            dst_devs.mkdir(exist_ok=True)
+            shutil.copyfile(dev, dst_devs / dev.name)
+            have_devs.add(dev.name.lower())
 
 
 def prepare(root, command, libs_dir=None, all_libs=False, ks1=False, stack=0):
     """Make ``root`` boot like a Workbench disk into ``command`` (the
-    startup-sequence text): the setup program runs first, and libraries
-    from ``libs_dir`` the tree does not have go into its libs. When
-    ``all_libs`` is True (hard-drive boots), every library in ``libs_dir``
-    is copied so packed executables whose library names are compressed still
-    find them. XPK compressor sub-libraries go into ``libs/compressors/``
-    where ``xpkmaster.library`` opens them. When ``ks1`` is True, KS 1.x
-    overrides in ``libs_dir/ks1/`` take precedence. When ``stack`` > 0 (KS 2+
-    fast-RAM boots), ``Stack <stack>`` is run before ``command``."""
+    startup-sequence text)."""
     s = _subdir(root, "s")
     if s is None:
         raise CannotPlay("no place for the startup-sequence: the download"
@@ -282,143 +306,123 @@ def prepare(root, command, libs_dir=None, all_libs=False, ks1=False, stack=0):
     (s / GO_ON.split("/")[1]).write_bytes(go_on_exe())
     stack_line = f"Stack {stack}\n" if stack else ""
     startup = s / "startup-sequence"
-    # AmigaDOS can open either spelling when both exist on the host.
     for entry in s.iterdir():
         if entry.name.lower() == startup.name and entry != startup:
             entry.unlink()
     startup.write_text(
         f"{SETUP}\n{stack_line}{command}",
-        encoding="latin-1", errors="replace")   # AmigaDOS charset
-    c = _subdir(root, "c")
-    if c is None:
-        (s / ASSIGN.split("/")[1]).write_bytes(assign_exe())
-    elif not c.is_dir() or "assign" not in {p.name.lower() for p in c.iterdir()}:
-        c.mkdir(exist_ok=True)
-        (c / "Assign").write_bytes(assign_exe())
+        encoding="latin-1", errors="replace")
+    _stage_assign_bin(root, s)
     prepare_libraries(root, libs_dir, all_libs=all_libs, ks1=ks1)
-    libs_dir = config.LIBS_DIR if libs_dir is None else libs_dir
-    if not libs_dir.is_dir():
+    _stage_devs(root, config.LIBS_DIR if libs_dir is None else libs_dir, all_libs)
+
+
+def _copy_if_missing(src, dst_dir, have):
+    key = src.name.lower()
+    if dst_dir is None or key in have:
         return
-    # Optional system devices (e.g. narrator.device in libs_dir/devs/).
-    src_devs = _subdir(libs_dir, "devs")
-    dst_devs = _subdir(root, "devs")
-    if src_devs is not None and src_devs.is_dir() and dst_devs is not None:
-        have_devs = ({p.name.lower() for p in dst_devs.iterdir()}
-                     if dst_devs.is_dir() else set())
-        avail_devs = [p for p in sorted(src_devs.iterdir()) if p.is_file()]
-        if not all_libs:
-            avail_devs = _wanted_files(root, avail_devs)
-        for dev in avail_devs:
-            if dev.name.lower() not in have_devs:
-                dst_devs.mkdir(exist_ok=True)
-                shutil.copyfile(dev, dst_devs / dev.name)
-                have_devs.add(dev.name.lower())
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst_dir / src.name)
+    have.add(key)
 
 
 def prepare_libraries(root, libs_dir=None, all_libs=False, ks1=False):
     """Stage libraries without changing the boot script or system assigns."""
     libs_dir = config.LIBS_DIR if libs_dir is None else libs_dir
     libs = _subdir(root, "libs")
-    if libs is not None:
-        have = {p.name.lower() for p in libs.iterdir()} if libs.is_dir() else set()
-        comp = _subdir(libs, "compressors") if libs.is_dir() else libs / "compressors"
-        have_comp = ({p.name.lower() for p in comp.iterdir()}
-                     if comp is not None and comp.is_dir() else set())
-        # Download libraries win over supplied Workbench libraries, just as
-        # libraries already in Libs do. Keep originals at their launch paths.
-        wanted = [p for p in sorted(root.iterdir())
-                  if p.is_file() and p.suffix.lower() == ".library"]
-        if libs_dir.is_dir():
-            wanted += (list(_iter_libs(libs_dir, ks1=ks1)) if all_libs
-                       else _wanted_libs(root, libs_dir, ks1=ks1))
-        for lib in wanted:
-            if _is_packer_lib(lib.name):
-                if comp is not None and lib.name.lower() not in have_comp:
-                    libs.mkdir(exist_ok=True)
-                    comp.mkdir(exist_ok=True)
-                    shutil.copyfile(lib, comp / lib.name)
-                    have_comp.add(lib.name.lower())
-            elif lib.name.lower() not in have:
-                libs.mkdir(exist_ok=True)
-                shutil.copyfile(lib, libs / lib.name)
-                have.add(lib.name.lower())
+    if libs is None:
+        return
+    have = {p.name.lower() for p in libs.iterdir()} if libs.is_dir() else set()
+    comp = _subdir(libs, "compressors") if libs.is_dir() else libs / "compressors"
+    have_comp = ({p.name.lower() for p in comp.iterdir()}
+                 if comp is not None and comp.is_dir() else set())
+    wanted = [p for p in sorted(root.iterdir())
+              if p.is_file() and p.suffix.lower() == ".library"]
+    if libs_dir.is_dir():
+        wanted += (list(_iter_libs(libs_dir, ks1=ks1)) if all_libs
+                   else _wanted_libs(root, libs_dir, ks1=ks1))
+    for lib in wanted:
+        if _is_packer_lib(lib.name):
+            _copy_if_missing(lib, comp, have_comp)
+        else:
+            _copy_if_missing(lib, libs, have)
 
 
-def prepare_wb_boot(sys_root, command, boot_dir=None, assigns=()):
-    """Build a Workbench boot volume at ``sys_root`` backed by ``boot_dir``
-    (default ``config.A1200_BOOT``), whose ``S/Startup-Sequence`` runs
-    SetPatch (loading 68060.library / enabling FPU and AGA), sets up standard
-    Workbench assigns and DataTypes, adds any ``Demo:`` system dirs and
-    ``assigns``, then ``CD Demo:`` and executes ``command`` (or
-    ``Demo:S/Startup-Sequence`` when ``command`` is None)."""
-    boot_dir = config.A1200_BOOT if boot_dir is None else boot_dir
+_WB_BOOT_HEADER = (
+    "FailAt 21\n"
+    "C:SetPatch QUIET\n"
+    "C:MakeDir RAM:T RAM:Clipboards RAM:ENV RAM:ENV/Sys\n"
+    "C:Assign >NIL: ENVARC: SYS:Prefs/Env-Archive\n"
+    "If EXISTS ENVARC:\n"
+    "  C:Copy >NIL: ENVARC: RAM:ENV ALL NOREQ\n"
+    "EndIf\n"
+    "C:Assign >NIL: ENV: RAM:ENV\n"
+    "C:Assign >NIL: T: RAM:T\n"
+    "C:Assign >NIL: CLIPS: RAM:Clipboards\n"
+    "C:Assign >NIL: REXX: S:\n"
+    "C:Assign >NIL: PRINTERS: DEVS:Printers\n"
+    "C:Assign >NIL: KEYMAPS: DEVS:Keymaps\n"
+    "C:Assign >NIL: LOCALE: SYS:Locale\n"
+    "C:Assign >NIL: PREFS: SYS:Prefs\n"
+    "C:Assign >NIL: LIBS: SYS:Classes ADD\n"
+    "C:AddDataTypes REFRESH QUIET\n"
+    "If EXISTS C:AddAudioModes\n"
+    "  C:AddAudioModes >NIL: REFRESH\n"
+    "EndIf\n"
+    "If EXISTS DEVS:Monitors/PAL\n"
+    "  DEVS:Monitors/PAL >NIL:\n"
+    "EndIf\n"
+    "If EXISTS DEVS:Monitors/NTSC\n"
+    "  DEVS:Monitors/NTSC >NIL:\n"
+    "EndIf\n"
+    "If EXISTS Demo:Libs\n"
+    "  C:Assign >NIL: LIBS: Demo:Libs\n"
+    "  C:Assign >NIL: LIBS: SYS:Libs ADD\n"
+    "  C:Assign >NIL: LIBS: SYS:Classes ADD\n"
+    "EndIf\n"
+    "If EXISTS Demo:Fonts\n"
+    "  C:Assign >NIL: FONTS: Demo:Fonts ADD\n"
+    "EndIf\n"
+    "If EXISTS Demo:Devs\n"
+    "  C:Assign >NIL: DEVS: Demo:Devs ADD\n"
+    "EndIf\n"
+    "If EXISTS Demo:C\n"
+    "  Path Demo:C ADD\n"
+    "EndIf\n"
+    "Stack 131072\n"
+    "Echo \"\"\n"
+    "CD Demo:\n"
+)
+
+
+def _symlink_wb_tree(boot_dir, sys_root):
     sys_root.mkdir(parents=True, exist_ok=True)
     for entry in boot_dir.iterdir():
-        if entry.name.lower() == "s":
-            continue
-        os.symlink(entry.resolve(), sys_root / entry.name)
+        if entry.name.lower() != "s":
+            os.symlink(entry.resolve(), sys_root / entry.name)
     s_dst = sys_root / "S"
     s_dst.mkdir(exist_ok=True)
     s_src = _subdir(boot_dir, "s")
     if s_src is not None and s_src.is_dir():
         for entry in s_src.iterdir():
-            if entry.name.lower() == "startup-sequence":
-                continue
-            os.symlink(entry.resolve(), s_dst / entry.name)
+            if entry.name.lower() != "startup-sequence":
+                os.symlink(entry.resolve(), s_dst / entry.name)
+    return s_dst
+
+
+def _wb_launch_body(command):
     if command is None:
-        launch = "If EXISTS Demo:S/Startup-Sequence\n  Execute Demo:S/Startup-Sequence\nEndIf\n"
-    else:
-        body = command
-        if body.startswith(f"{GO_ON}\n"):
-            body = body[len(GO_ON) + 1:]
-        launch = body if body.endswith("\n") else body + "\n"
-    startup = (
-        "FailAt 21\n"
-        "C:SetPatch QUIET\n"
-        "C:MakeDir RAM:T RAM:Clipboards RAM:ENV RAM:ENV/Sys\n"
-        "C:Assign >NIL: ENVARC: SYS:Prefs/Env-Archive\n"
-        "If EXISTS ENVARC:\n"
-        "  C:Copy >NIL: ENVARC: RAM:ENV ALL NOREQ\n"
-        "EndIf\n"
-        "C:Assign >NIL: ENV: RAM:ENV\n"
-        "C:Assign >NIL: T: RAM:T\n"
-        "C:Assign >NIL: CLIPS: RAM:Clipboards\n"
-        "C:Assign >NIL: REXX: S:\n"
-        "C:Assign >NIL: PRINTERS: DEVS:Printers\n"
-        "C:Assign >NIL: KEYMAPS: DEVS:Keymaps\n"
-        "C:Assign >NIL: LOCALE: SYS:Locale\n"
-        "C:Assign >NIL: PREFS: SYS:Prefs\n"
-        "C:Assign >NIL: LIBS: SYS:Classes ADD\n"
-        "C:AddDataTypes REFRESH QUIET\n"
-        "If EXISTS C:AddAudioModes\n"
-        "  C:AddAudioModes >NIL: REFRESH\n"
-        "EndIf\n"
-        "If EXISTS DEVS:Monitors/PAL\n"
-        "  DEVS:Monitors/PAL >NIL:\n"
-        "EndIf\n"
-        "If EXISTS DEVS:Monitors/NTSC\n"
-        "  DEVS:Monitors/NTSC >NIL:\n"
-        "EndIf\n"
-        "If EXISTS Demo:Libs\n"
-        "  C:Assign >NIL: LIBS: Demo:Libs\n"
-        "  C:Assign >NIL: LIBS: SYS:Libs ADD\n"
-        "  C:Assign >NIL: LIBS: SYS:Classes ADD\n"
-        "EndIf\n"
-        "If EXISTS Demo:Fonts\n"
-        "  C:Assign >NIL: FONTS: Demo:Fonts ADD\n"
-        "EndIf\n"
-        "If EXISTS Demo:Devs\n"
-        "  C:Assign >NIL: DEVS: Demo:Devs ADD\n"
-        "EndIf\n"
-        "If EXISTS Demo:C\n"
-        "  Path Demo:C ADD\n"
-        "EndIf\n"
-        "Stack 131072\n"
-        "Echo \"\"\n"
-        "CD Demo:\n"
-        + assign_lines(assigns)
-        + launch
-    )
+        return "If EXISTS Demo:S/Startup-Sequence\n  Execute Demo:S/Startup-Sequence\nEndIf\n"
+    body = command.removeprefix(f"{GO_ON}\n")
+    return body if body.endswith("\n") else body + "\n"
+
+
+def prepare_wb_boot(sys_root, command, boot_dir=None, assigns=()):
+    """Build a Workbench boot volume at ``sys_root`` backed by ``boot_dir``
+    (default ``config.A1200_BOOT``)."""
+    boot_dir = config.A1200_BOOT if boot_dir is None else boot_dir
+    s_dst = _symlink_wb_tree(boot_dir, sys_root)
+    startup = _WB_BOOT_HEADER + assign_lines(assigns) + _wb_launch_body(command)
     (s_dst / "Startup-Sequence").write_text(
         startup, encoding="latin-1", errors="replace")
 

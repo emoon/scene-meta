@@ -116,6 +116,27 @@ def play_each(todo, one, jobs, log=print):
     return errors
 
 
+def _key_action(frame, event):
+    key = _key(event["key"])
+    if "pos" not in event:
+        return frame, "press", key
+    if not emulator.KEYS[key].startswith("mouse"):
+        raise BadEntry(f"pos is only valid for mouse buttons, not {key!r}")
+    x, y = event["pos"]
+    return frame, "click", (key, (int(x), int(y)))
+
+
+def _disk_action(frame, swap, last, drives):
+    if not 1 <= swap["disk"] <= last:
+        hint = f"the disks to put in are 1 to {last}" if last else "there is none to put in"
+        raise BadEntry(f"no way to put in disk {swap['disk']}: {hint}")
+    drive = swap.get("drive", 1)
+    if not 1 <= drive <= drives:
+        raise BadEntry(f"no drive {drive} to put disk {swap['disk']} in: "
+                       f"the entry has drives = {drives}")
+    return frame, "insert", (swap["disk"] - 1, drive - 1)
+
+
 def actions(entry, keys=True, patient=False):
     """What to do when, for emulator.Options' ``play``. Without ``keys`` the
     disks go in and nothing is pressed. Insert arguments index the full
@@ -131,30 +152,12 @@ def actions(entry, keys=True, patient=False):
         frame = round(event["at"] * FPS)
         if "key" in event:
             if keys:
-                key = _key(event["key"])
-                if "pos" in event:
-                    if not emulator.KEYS[key].startswith("mouse"):
-                        raise BadEntry(
-                            f"pos is only valid for mouse buttons, not {key!r}")
-                    x, y = event["pos"]
-                    out.append((frame, "click", (key, (int(x), int(y)))))
-                else:
-                    out.append((frame, "press", key))
+                out.append(_key_action(frame, event))
             continue
         if "disk" not in event:
             raise BadEntry(f"an event at {event['at']:g} that is neither a"
                            " disk nor a key")
-        swap = event
-        if not 1 <= swap["disk"] <= last:
-            raise BadEntry(
-                f"no way to put in disk {swap['disk']}: " + (
-                    f"the disks to put in are 1 to {last}"
-                    if last else "there is none to put in"))
-        drive = swap.get("drive", 1)
-        if not 1 <= drive <= drives:
-            raise BadEntry(f"no drive {drive} to put disk {swap['disk']} in: "
-                           f"the entry has drives = {drives}")
-        out.append((frame, "insert", (swap["disk"] - 1, drive - 1)))
+        out.append(_disk_action(frame, event, last, drives))
     return sorted(out, key=lambda a: (a[0], 0 if a[1] == "insert" else 1))
 
 
@@ -197,26 +200,22 @@ def last_read(samples):
     return max((s.last_dma for s in samples), default=-1) / FPS
 
 
+def _describe_wanted(said):
+    return (" and ".join(f"{k} {v!r}" for k, v in said.items())
+            or "an entry with no boot, disks or run")
+
+
 def _variant_of(prod, entry):
     """The media of the entry: the one variant of the download that the
-    ``boot``, ``disks`` and ``run`` the entry has describe (see media.fits).
-    Raises CannotPlay when the download has no media, BadEntry when no
-    variant fits or more than one does: never another variant in the
-    entry's place. No variant fitting is a BadEntry only when all of the
-    download was there to look at; when some of it gave nothing it is a
-    CannotPlay that says what."""
+    ``boot``, ``disks`` and ``run`` the entry has describe (see media.fits)."""
     said = {k: entry[k] for k in ("boot", "disks", "run") if entry.get(k)}
-    # As the media picks today first. Asked to start the entry's ``run``,
-    # every tree that holds the file starts it, and two that were told
-    # apart by what they pick are the same: only when nothing fits.
     for run in dict.fromkeys((None, said.get("run"))):
         found, problems = _fitting(prod, entry["title"], said, run)
         if found:
             break
     if len(found) == 1:
         return found[0]
-    wanted = " and ".join(f"{k} {v!r}" for k, v in said.items()) \
-        or "an entry with no boot, disks or run"
+    wanted = _describe_wanted(said)
     if found:
         raise BadEntry(f"{wanted} fits {len(found)} of the download's variants"
                        f" ({', '.join(v.label for v in found)}): its disks or"
@@ -227,12 +226,26 @@ def _variant_of(prod, entry):
     raise BadEntry(f"{wanted} fits none of the download's variants")
 
 
+def _try_fallbacks(variants, info, said, first):
+    prod, title, run = info
+    found, problems = [], []
+    want_kind = said.get("boot", first)
+    for v in variants:
+        for kind, make in media.fallbacks(v, prod, title, run):
+            if kind != want_kind:
+                continue
+            made = make()
+            if made is None:
+                problems.append(f"{v.label}: no other {kind} to run it from")
+            elif media.fits(made, said, first):
+                found.append(made)
+    return found, problems
+
+
 def _fitting(prod, title, said, run):
     """``(found, problems)``: the variants of the download that fit what
     the entry says, the media asked to start ``run``, and what of the
-    download gave no variant. The download's own variants are looked at
-    first; the other ways to run them (see media.fallbacks) when none of
-    those fits, and of them only the kind the entry is of."""
+    download gave no variant."""
     disk_order = said.get("disks", ())
     variants, problems = media.variants(prod, title, run, disk_order=disk_order)
     if not variants:
@@ -240,13 +253,7 @@ def _fitting(prod, title, said, run):
     first = variants[0].kind
     found = [v for v in variants if media.fits(v, said, first)]
     if not found:
-        for v in variants:
-            for kind, make in media.fallbacks(v, prod, title, run):
-                if kind != said.get("boot", first):
-                    continue
-                made = make()
-                if made is None:
-                    problems.append(f"{v.label}: no other {kind} to run it from")
-                elif media.fits(made, said, first):
-                    found.append(made)
+        fb_found, fb_probs = _try_fallbacks(variants, (prod, title, run), said, first)
+        found.extend(fb_found)
+        problems.extend(fb_probs)
     return found, problems
