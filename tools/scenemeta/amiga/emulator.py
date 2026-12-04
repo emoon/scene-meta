@@ -135,7 +135,7 @@ def _prepend_fpu_on(root):
     """Write ``FPU_ON_EXE`` into ``root`` and prepend it to an existing
     ``s/startup-sequence`` when ``variant.command`` is None."""
     (root / FPU_ON).write_bytes(FPU_ON_EXE)
-    s_dir = workbench._subdir(root, "s")
+    s_dir = workbench.subdir(root, "s")
     if s_dir is None or not s_dir.is_dir():
         return
     ss = next((p for p in s_dir.iterdir()
@@ -180,7 +180,8 @@ def _root_volume(assign, ks1):
     return "Demo", assign
 
 
-def _floppy_uae_lines(variant, tmp, drives):
+def floppy_uae_lines(variant, tmp, drives):
+    """Copy ``variant.disks`` into ``tmp/df`` and return ``(uae_lines, copies)``."""
     copies = []
     for i, d in enumerate(variant.disks):
         dst = tmp / "df" / f"{i}-{os.path.basename(d)}"
@@ -197,6 +198,7 @@ def _floppy_uae_lines(variant, tmp, drives):
 def _hd_uae_lines(machine, variant, tmp, assign):
     root = tmp / "hd"
     shutil.copytree(variant.root, root, symlinks=False)
+    workbench.stage_sysdirs(root, variant.sysdirs)
     if _use_wb_boot(machine):
         sys_root = tmp / "sys"
         workbench.prepare_libraries(root)
@@ -215,7 +217,7 @@ def _uae_config(machine, variant, tmp, drives=1, seed=DEFAULT_SEED,
              f"rndseed={seed}\n"]
     copies = []
     if variant.kind == "floppy":
-        floppy_lines, copies = _floppy_uae_lines(variant, tmp, drives)
+        floppy_lines, copies = floppy_uae_lines(variant, tmp, drives)
         lines += floppy_lines
     else:
         lines.append("nr_floppies=0\n")
@@ -475,11 +477,16 @@ def pressed(frames, opts, interval=250):
         _inputs(frames, interval, opts)) if key]
 
 
+def action_sort_key(action):
+    """Order timed playback actions by frame, with disk inserts before presses."""
+    return (action[0], 0 if action[1] == "insert" else 1)
+
+
 def _play(frames, interval, alert_peek, shots, disks, opts):
     """The batch commands of a run that does ``opts.play`` at its frames: a
     sample every ``interval`` as in any run, the frames between split
     where an action falls."""
-    pending = sorted(opts.play, key=lambda a: (a[0], 0 if a[1] == "insert" else 1))
+    pending = sorted(opts.play, key=action_sort_key)
     cmds, at = [], 0
     n_samples = max(1, (frames + interval - 1) // interval)
     for i in range(n_samples):

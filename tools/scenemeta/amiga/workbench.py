@@ -189,13 +189,35 @@ def _exe(code):
             + struct.pack(">2I", 0x3E9, n) + code + struct.pack(">I", 0x3F2))
 
 
-def _subdir(root, name):
+def subdir(root, name):
     """``root``/``name``, matched without case as AmigaDOS would; None
     when a file of the tree has the name, so no directory can."""
     for p in root.iterdir():
         if p.name.lower() == name:
             return p if p.is_dir() else None
     return root / name
+
+
+def unlink_case_clash(directory, target):
+    """Remove any case-clashing sibling of ``target`` in ``directory``."""
+    low = target.name.lower()
+    for entry in directory.iterdir():
+        if entry.name.lower() == low and entry != target:
+            entry.unlink()
+
+
+def stage_sysdirs(root, sysdirs):
+    """Copy ancestor system directories (e.g. ``fonts``, ``libs``, ``devs``)
+    into staged ``root`` without mutating the source archive cache."""
+    if not sysdirs:
+        return
+    have = {p.name.lower() for p in root.iterdir()} if root.is_dir() else set()
+    for src_str in sysdirs:
+        src = pathlib.Path(src_str)
+        low = src.name.lower()
+        if src.is_dir() and low not in have:
+            shutil.copytree(src, root / src.name, dirs_exist_ok=True)
+            have.add(low)
 
 
 def require_libs(libs_dir=None):
@@ -218,10 +240,10 @@ def _is_packer_lib(name):
 def assign_cmd(root):
     """Command name to invoke Assign under ``root``: ``ASSIGN`` when a file
     named ``c`` blocks creating ``c/Assign``, else ``Assign``."""
-    return ASSIGN if _subdir(root, "c") is None else "Assign"
+    return ASSIGN if subdir(root, "c") is None else "Assign"
 
 
-def _amigados_quote(value):
+def amigados_quote(value):
     """Escape AmigaDOS double-quote metacharacters (``*`` and ``"``)."""
     return value.replace("*", "**").replace('"', '*"')
 
@@ -235,9 +257,9 @@ def assign_lines(assigns, cmd="Assign"):
     out = []
     for name, path in items:
         vol = name.rstrip(":")
-        qvol = _amigados_quote(vol)
+        qvol = amigados_quote(vol)
         target = f'"{qvol}:"' if any(c in vol for c in ' *"') else f"{vol}:"
-        out.append(f'{cmd} >NIL: {target} "{_amigados_quote(path)}"\n')
+        out.append(f'{cmd} >NIL: {target} "{amigados_quote(path)}"\n')
     return "".join(out)
 
 
@@ -258,14 +280,14 @@ def _iter_libs(libs_dir, ks1=False):
     libraries (e.g. KS 1.3-compatible diskfont.library v34 and xpkmaster v2.4)."""
     by_name = {}
     if ks1:
-        _collect_dir_files(_subdir(libs_dir, "ks1"), by_name, override=True)
+        _collect_dir_files(subdir(libs_dir, "ks1"), by_name, override=True)
     _collect_dir_files(libs_dir, by_name)
-    _collect_dir_files(_subdir(libs_dir, "compressors"), by_name)
+    _collect_dir_files(subdir(libs_dir, "compressors"), by_name)
     yield from sorted(by_name.values(), key=lambda p: p.name.lower())
 
 
 def _stage_assign_bin(root, s):
-    c = _subdir(root, "c")
+    c = subdir(root, "c")
     if c is None:
         (s / ASSIGN.split("/")[1]).write_bytes(assign_exe())
         return
@@ -275,11 +297,13 @@ def _stage_assign_bin(root, s):
         (c / "Assign").write_bytes(assign_exe())
 
 
-def _stage_devs(root, libs_dir, all_libs):
+def stage_devs(root, libs_dir=None, all_libs=False):
+    """Copy optional system devices (e.g. narrator.device) into ``root/devs``."""
+    libs_dir = config.LIBS_DIR if libs_dir is None else libs_dir
     if not libs_dir.is_dir():
         return
-    src_devs = _subdir(libs_dir, "devs")
-    dst_devs = _subdir(root, "devs")
+    src_devs = subdir(libs_dir, "devs")
+    dst_devs = subdir(root, "devs")
     if src_devs is None or dst_devs is None or not src_devs.is_dir():
         return
     have_devs = ({p.name.lower() for p in dst_devs.iterdir()}
@@ -297,7 +321,7 @@ def _stage_devs(root, libs_dir, all_libs):
 def prepare(root, command, libs_dir=None, all_libs=False, ks1=False, stack=0):
     """Make ``root`` boot like a Workbench disk into ``command`` (the
     startup-sequence text)."""
-    s = _subdir(root, "s")
+    s = subdir(root, "s")
     if s is None:
         raise CannotPlay("no place for the startup-sequence: the download"
                          " has a file named S")
@@ -306,15 +330,13 @@ def prepare(root, command, libs_dir=None, all_libs=False, ks1=False, stack=0):
     (s / GO_ON.split("/")[1]).write_bytes(go_on_exe())
     stack_line = f"Stack {stack}\n" if stack else ""
     startup = s / "startup-sequence"
-    for entry in s.iterdir():
-        if entry.name.lower() == startup.name and entry != startup:
-            entry.unlink()
+    unlink_case_clash(s, startup)
     startup.write_text(
         f"{SETUP}\n{stack_line}{command}",
         encoding="latin-1", errors="replace")
     _stage_assign_bin(root, s)
     prepare_libraries(root, libs_dir, all_libs=all_libs, ks1=ks1)
-    _stage_devs(root, config.LIBS_DIR if libs_dir is None else libs_dir, all_libs)
+    stage_devs(root, libs_dir, all_libs=all_libs)
 
 
 def _copy_if_missing(src, dst_dir, have):
@@ -329,11 +351,11 @@ def _copy_if_missing(src, dst_dir, have):
 def prepare_libraries(root, libs_dir=None, all_libs=False, ks1=False):
     """Stage libraries without changing the boot script or system assigns."""
     libs_dir = config.LIBS_DIR if libs_dir is None else libs_dir
-    libs = _subdir(root, "libs")
+    libs = subdir(root, "libs")
     if libs is None:
         return
     have = {p.name.lower() for p in libs.iterdir()} if libs.is_dir() else set()
-    comp = _subdir(libs, "compressors") if libs.is_dir() else libs / "compressors"
+    comp = subdir(libs, "compressors") if libs.is_dir() else libs / "compressors"
     have_comp = ({p.name.lower() for p in comp.iterdir()}
                  if comp is not None and comp.is_dir() else set())
     wanted = [p for p in sorted(root.iterdir())
@@ -402,7 +424,7 @@ def _symlink_wb_tree(boot_dir, sys_root):
             os.symlink(entry.resolve(), sys_root / entry.name)
     s_dst = sys_root / "S"
     s_dst.mkdir(exist_ok=True)
-    s_src = _subdir(boot_dir, "s")
+    s_src = subdir(boot_dir, "s")
     if s_src is not None and s_src.is_dir():
         for entry in s_src.iterdir():
             if entry.name.lower() != "startup-sequence":

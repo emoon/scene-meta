@@ -73,6 +73,8 @@ def _adapt_uae(machine, is_hd, no_jit=False):
         text = "".join(
             line for line in text.splitlines(keepends=True)
             if not line.startswith(_JIT_PREFIXES))
+        # Empirical: keep cpu_speed=real without cpu_throttle=500.0; adding
+        # cpu_throttle=500.0 re-triggers 68060 floppy vec4@00000008 zero-slides.
         text = _CPU_SPEED_MAX_RE.sub("cpu_speed=real", text)
         text += "cachesize=0\n"
     if is_hd and "chipset_compatible=" not in text:
@@ -162,30 +164,8 @@ def _shorten_long_names(root, command=None):
     return renames
 
 
-def _copy_optional_devs(root):
-    """Copy optional system devices (e.g. narrator.device) into ``root/devs``."""
-    src_devs = workbench._subdir(config.LIBS_DIR, "devs") if config.LIBS_DIR.is_dir() else None
-    dst_devs = workbench._subdir(root, "devs")
-    if src_devs is None or dst_devs is None:
-        return
-    if not src_devs.is_dir():
-        return
-    have = {p.name.lower() for p in dst_devs.iterdir()} if dst_devs.is_dir() else set()
-    for dev in sorted(src_devs.iterdir()):
-        if dev.is_file() and dev.name.lower() not in have:
-            dst_devs.mkdir(exist_ok=True)
-            shutil.copyfile(dev, dst_devs / dev.name)
-            have.add(dev.name.lower())
-
-
-def _unlink_case_clash(directory, target):
-    for entry in directory.iterdir():
-        if entry.name.lower() == target.name and entry != target:
-            entry.unlink()
-
-
 def _write_startup_sequence(root, machine, command, assign):
-    s = workbench._subdir(root, "s")
+    s = workbench.subdir(root, "s")
     if s is None:
         raise CannotPlay("no place for startup-sequence: file named S")
     s.mkdir(exist_ok=True)
@@ -196,7 +176,7 @@ def _write_startup_sequence(root, machine, command, assign):
     if machine.aga and machine.fast_ram:
         prefix += "Stack 131072\n"
     startup = s / "startup-sequence"
-    _unlink_case_clash(s, startup)
+    workbench.unlink_case_clash(s, startup)
     startup.write_text(prefix + cmd, encoding="latin-1", errors="replace")
 
 
@@ -204,8 +184,9 @@ def _stage_hd(root, ready, assign, ffs=True):
     """Stage ``ready.variant.root`` into ``root`` and return the path to a built
     RDB HDF image in ``root.parent / 'dh0.hdf'``."""
     shutil.copytree(ready.variant.root, root, symlinks=False)
+    workbench.stage_sysdirs(root, ready.variant.sysdirs)
     workbench.prepare_libraries(root, all_libs=True, ks1=not ready.machine.aga)
-    _copy_optional_devs(root)
+    workbench.stage_devs(root, all_libs=True)
     if ready.variant.command is not None:
         _write_startup_sequence(root, ready.machine, ready.variant.command, assign)
     else:
@@ -216,20 +197,6 @@ def _stage_hd(root, ready, assign, ffs=True):
     except ValueError as e:
         raise CannotPlay(f"hdf build failed: {e}") from None
     return hdf_path
-
-
-def _floppy_lines(variant, tmp, drives):
-    copies = []
-    for i, d in enumerate(variant.disks):
-        dst = tmp / "df" / f"{i}-{os.path.basename(d)}"
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(d, dst)
-        copies.append(dst)
-    drives = max(1, min(drives, emulator.MAX_DRIVES, len(copies)))
-    lines = ["floppy_write_protect=true\n", f"nr_floppies={drives}\n"]
-    lines += [f"floppy{i}={copies[i]}\n" for i in range(drives)]
-    lines += [f"floppy{i}type=-1\n" for i in range(drives, emulator.MAX_DRIVES)]
-    return lines, copies
 
 
 def _hd_lines(ready, tmp, assign, ffs):
@@ -248,7 +215,7 @@ def _uae_config(ready, tmp, opts, assign=()):
         f"rndseed={opts.seed}\n",
     ]
     if ready.variant.kind == "floppy":
-        media_lines, copies = _floppy_lines(ready.variant, tmp, drives)
+        media_lines, copies = emulator.floppy_uae_lines(ready.variant, tmp, drives)
     else:
         media_lines, copies = _hd_lines(ready, tmp, assign, opts.ffs), []
     return "".join(lines + media_lines), copies
@@ -407,7 +374,7 @@ def _active_cpu_precalc(log):
     tail_pcs = {s.pc for s in log.samples[-8:]}
     if len(tail_pcs) < 2:
         return False
-    return any(not verdict._in_rom(pc) and pc != PARK_PC for pc in tail_pcs)
+    return any(not verdict.in_rom(pc) and pc != PARK_PC for pc in tail_pcs)
 
 
 def _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res):
@@ -821,30 +788,41 @@ def report(db_path=DEFAULT_DB, log=print):
             log(f"  {cnt:5d}  {reason}")
 
 
+@dataclasses.dataclass(frozen=True)
+class _PoolStats:
+    done: int
+    passed: int
+    total: int
+
+
+@dataclasses.dataclass(frozen=True)
+class _DbTarget:
+    path: object
+    rom_md5: str
+
+
 def _should_log_progress(done_n, total, res):
     return done_n <= 50 or not res.passed or done_n % 50 == 0 or done_n == total
 
 
 def _log_progress(log, res, stats, t0):
-    done_n, pass_n, total = stats
     tag = "PASS" if res.passed else ("ERR " if res.verdict == "error" else "FAIL")
-    pct = 100.0 * pass_n / done_n
-    rate = done_n / max(1e-3, time.monotonic() - t0)
-    eta_m = (total - done_n) / max(1e-3, rate) / 60.0
-    log(f"[{done_n}/{total} {pct:4.1f}% eta {eta_m:4.1f}m]"
+    pct = 100.0 * stats.passed / stats.done
+    rate = stats.done / max(1e-3, time.monotonic() - t0)
+    eta_m = (stats.total - stats.done) / max(1e-3, rate) / 60.0
+    log(f"[{stats.done}/{stats.total} {pct:4.1f}% eta {eta_m:4.1f}m]"
         f" {tag} {res.prod_id} {res.title}"
         f" ({res.machine}/{res.kind}): {res.reason}"
         f" [alive={res.alive}, {res.duration_s:.1f}s]", flush=True)
 
 
 def _run_pool(work, jobs, db_target, log):
-    db_path, md5 = db_target
     t0 = time.monotonic()
     done_n = pass_n = fail_n = err_n = 0
     total = len(work)
-    with multiprocessing.Pool(processes=jobs) as pool, DB(db_path) as db:
+    with multiprocessing.Pool(processes=jobs) as pool, DB(db_target.path) as db:
         for res in pool.imap_unordered(_worker, work, chunksize=1):
-            db.put(res, md5)
+            db.put(res, db_target.rom_md5)
             done_n += 1
             if res.passed:
                 pass_n += 1
@@ -853,7 +831,7 @@ def _run_pool(work, jobs, db_target, log):
             else:
                 fail_n += 1
             if _should_log_progress(done_n, total, res):
-                _log_progress(log, res, (done_n, pass_n, total), t0)
+                _log_progress(log, res, _PoolStats(done_n, pass_n, total), t0)
     elapsed = time.monotonic() - t0
     log(f"Done in {elapsed:.1f}s: {pass_n}/{done_n} pass"
         f" ({100.0 * pass_n / done_n:.1f}%), {fail_n} fail, {err_n} error")
@@ -900,5 +878,5 @@ def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
     run_opts = _RunOpts(str(rom_path), frames, emulator.DEFAULT_SEED,
                         patient, ffs, no_jit)
     work = [(p, e, default, run_opts) for p, e in items]
-    _run_pool(work, jobs, (db_path, md5), log)
+    _run_pool(work, jobs, _DbTarget(db_path, md5), log)
     return 0

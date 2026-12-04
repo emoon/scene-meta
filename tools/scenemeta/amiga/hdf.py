@@ -9,6 +9,7 @@ from a host directory tree, matching Demokick's HD image profile
 - Partition-relative bitmap blocks (up to 25 in-root pointers = ~52 MB)
 """
 
+import dataclasses
 import pathlib
 import struct
 
@@ -295,17 +296,29 @@ def _write_tree(img, dir_block, entries, alloc, ffs):
     return heads
 
 
-def _write_root_block(part, rootblock, heads, bm_info):
-    bitmap0, nbitmap, volname = bm_info
+@dataclasses.dataclass(frozen=True)
+class _RootInfo:
+    bitmap0: int
+    nbitmap: int
+    volname: str
+
+
+@dataclasses.dataclass(frozen=True)
+class _BitmapLayout:
+    numblocks: int
+    free_set: set
+
+
+def _write_root_block(part, rootblock, heads, info):
     root = bytearray(BSIZE)
     _putl(root, BLK_TYPE, T_HEADER)
     _putl(root, ROOT_HTSIZE_OFF, HTSIZE)
     for b, h in enumerate(heads):
         _putl(root, BLK_HASHTAB + b * 4, h)
     _putl(root, ROOT_BMFLAG, 0xFFFFFFFF)
-    for i in range(nbitmap):
-        _putl(root, ROOT_BMPAGE0 + i * 4, bitmap0 + i)
-    _putname(root, HDR_NAMELEN, volname)
+    for i in range(info.nbitmap):
+        _putl(root, ROOT_BMPAGE0 + i * 4, info.bitmap0 + i)
+    _putname(root, HDR_NAMELEN, info.volname)
     _putl(root, HDR_SECTYPE, ST_ROOT)
     _block_checksum(root)
     part[rootblock * BSIZE:(rootblock + 1) * BSIZE] = root
@@ -325,9 +338,8 @@ def _build_bitmap_page(base_bit, numblocks, free_set):
 
 
 def _write_bitmap_pages(part, bitmap0, nbitmap, layout):
-    numblocks, free_set = layout
     for pi in range(nbitmap):
-        bm = _build_bitmap_page(pi * BITS_PER_BMPAGE, numblocks, free_set)
+        bm = _build_bitmap_page(pi * BITS_PER_BMPAGE, layout.numblocks, layout.free_set)
         bm_blk = bitmap0 + pi
         part[bm_blk * BSIZE:(bm_blk + 1) * BSIZE] = bm
 
@@ -362,9 +374,9 @@ def build_hdf(srcdir, volname="Demo", ffs=True):
 
     alloc = _Alloc(bitmap0 + nbitmap, numblocks, rootblock)
     heads = _write_tree(part, rootblock, entries, alloc, ffs)
-    _write_root_block(part, rootblock, heads, (bitmap0, nbitmap, volname))
+    _write_root_block(part, rootblock, heads, _RootInfo(bitmap0, nbitmap, volname))
     free_set = set(alloc.free[alloc.idx:])
-    _write_bitmap_pages(part, bitmap0, nbitmap, (numblocks, free_set))
+    _write_bitmap_pages(part, bitmap0, nbitmap, _BitmapLayout(numblocks, free_set))
 
     rdb = bytearray(LOWCYL * BLOCKS_PER_CYL * BSIZE)
     rdb[0:BSIZE] = _rdsk_block(cyls)

@@ -114,6 +114,16 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("cpu_throttle=500.0\n", text)
         self.assertNotIn("cpu_speed=max\n", text)
 
+    def test_a1200_060_presets_enable_jit_keys(self):
+        for name in ("a1200_060", "a1200_060_ks31"):
+            with self.subTest(machine=name):
+                text = machines.uae_text(machines.BY_NAME[name])
+                self.assertIn("cpu_speed=max\n", text)
+                self.assertIn("cachesize=8192\n", text)
+                self.assertIn("comp_trustbyte=direct\n", text)
+                self.assertIn("comp_flushmode=soft\n", text)
+                self.assertIn("compfpu=true\n", text)
+
 
 class StartTest(LadderTest):
     def test_a_known_machine_skips_the_rungs_below_it(self):

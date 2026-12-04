@@ -112,6 +112,20 @@ SAMPLE_FRAMES = 250        # emulator.run's sampling interval
 QUIET_BEFORE_SWAP = 1500   # a scheduled insert goes in 30 s after the last read
 
 
+def _alive_frames(a):
+    """Frames where attempt ``a`` was alive."""
+    flags = verdict.alive_flags(a.log.samples, a.log.system_copper)
+    return [s.frame for f, s in zip(flags, a.log.samples) if f]
+
+
+def _has_reset(a):
+    return any(s.resets for s in a.log.samples)
+
+
+def _works_clean(a):
+    return a.verdict.verdict in ("works", "works-short")
+
+
 def clicks_to_start(a):
     """How many of ``a``'s clicks it took to get the demo going, when it
     then crashed; else 0. An intro that waits for a click to start may
@@ -119,9 +133,8 @@ def clicks_to_start(a):
     and no more lets it play."""
     if not a.click_every or a.verdict.crash is None:
         return 0
-    flags = verdict.alive_flags(a.log.samples, a.log.system_copper)
-    first = next((s.frame for f, s in zip(flags, a.log.samples) if f), None)
-    return 0 if first is None else (first - 1) // a.click_every
+    alive = _alive_frames(a)
+    return 0 if not alive else (alive[0] - 1) // a.click_every
 
 
 def attempt(m, variant, frames, **kw):
@@ -130,7 +143,7 @@ def attempt(m, variant, frames, **kw):
         kw["assign"] = tuple(variant.assign.items())
     opts = emulator.Options(**kw)
     log = emulator.run(m, variant, frames, opts)
-    return _seen(m, variant, frames, opts, log,
+    return _seen((m, variant, frames), opts, log,
                  verdict.classify(log, frames // 250))
 
 
@@ -139,9 +152,9 @@ def played(m, variant, entry, seed, patient=False):
     showed."""
     ran = player.Ready(entry, m, variant).play(seed=seed, patient=patient)
     opts = emulator.Options(drives=entry.get("drives", 1), seed=seed)
+    frames = player.frames_of(entry, patient)
     return dataclasses.replace(
-        _seen(m, variant, player.frames_of(entry, patient), opts, ran.log,
-              ran.verdict),
+        _seen((m, variant, frames), opts, ran.log, ran.verdict),
         play=ran.record)
 
 
@@ -183,8 +196,9 @@ def _entry(variant, a, presses):
     return e
 
 
-def _seen(m, variant, frames, opts, log, v):
+def _seen(spec, opts, log, v):
     """The Attempt of a finished run."""
+    m, variant, frames = spec
     log.events.append({"event": "seed", "seed": opts.seed})
     sw = verdict.swaps(log)
     reached = verdict.disks_reached(log, verdict.played_swaps(log, sw, v),
@@ -259,40 +273,57 @@ def try_machine(m, variant, frames):
     return [a for a in t.tries if a is not best] + [best]
 
 
-def _try_triggers_and_nudges(t):
-    """The first retries: riskier swap triggers for a set that stopped
-    short, clicks and keys for a demo that waits. Returns each retry as
-    ``(arguments, attempt)``."""
-    first = []
+def _initial_retry_specs(t):
+    """Emulator option dicts for the first retry wave."""
+    specs = []
     if t.short():
         # Waits the default detector cannot see: re-reading one track
         # until the disk changes, then a prompt with the head parked
         # mid-disk (the idle trigger can also fire in a quiet stretch).
-        first += [dict(triggers="reread"),
+        specs += [dict(triggers="reread"),
                   dict(triggers="reread anycyl static")]
         # Early swaps on the OS's own drive polling (a DOS-loaded demo
         # playing from RAM) broke the demo: Dark Ages, the AMOS megademos.
         if verdict.swaps(t.tries[0].log):
-            first += [dict(triggers="rampolls"),
+            specs += [dict(triggers="rampolls"),
                       dict(triggers="rampolls", click_every=CLICK_EVERY)]
     if t.short() or t.stalled():
         # "Click mouse button to continue" (AMOS PD intros, "HIT MOUSE!").
-        first.append(dict(triggers="reread", click_every=CLICK_EVERY))
+        specs.append(dict(triggers="reread", click_every=CLICK_EVERY))
         # Return, Space, requester shortcuts, fire, F-keys in turn.
-        first.append(dict(triggers="reread", key_every=KEY_EVERY))
+        specs.append(dict(triggers="reread", key_every=KEY_EVERY))
+    return specs
+
+
+def _slideshow_helped(key_run, base):
+    """True when a key-nudge run stayed clean and lived longer than ``base``."""
+    return (key_run is not None
+            and key_run.verdict.crash is None
+            and base.verdict.crash is None
+            and key_run.verdict.alive > base.verdict.alive)
+
+
+def _followup_retry_specs(t, first, got):
+    """Follow-up click-cap and Return-only retries after the first wave."""
+    follow = [dict(kw, max_clicks=limit, seed=a.seed)
+              for kw, a in zip(first, got) if (limit := clicks_to_start(a))]
+    # A multi-page slideshow waiting on Return (e.g. sextovka) advances once
+    # per Return press in key_every without reaching WORKS_ALIVE.
+    key_run = next((a for a in got if a.key_every), None)
+    if _slideshow_helped(key_run, t.tries[0]):
+        follow.append(dict(triggers="reread", key_every=KEY_EVERY,
+                           nudge_keys=("return",)))
+    return follow
+
+
+def _try_triggers_and_nudges(t):
+    """The first retries: riskier swap triggers for a set that stopped
+    short, clicks and keys for a demo that waits. Returns each retry as
+    ``(arguments, attempt)``."""
+    first = _initial_retry_specs(t)
     got = t.wave(*first)
     if not any(a.verdict.works for a in t.tries):
-        follow = [dict(kw, max_clicks=limit, seed=a.seed)
-                  for kw, a in zip(first, got) if (limit := clicks_to_start(a))]
-        # A multi-page slideshow waiting on Return (e.g. sextovka) advances once
-        # per Return press in key_every without reaching WORKS_ALIVE.
-        key_run = next((a for a in got if a.key_every), None)
-        if (key_run and key_run.verdict.crash is None
-                and key_run.verdict.alive > t.tries[0].verdict.alive
-                and t.tries[0].verdict.crash is None):
-            follow.append(dict(triggers="reread", key_every=KEY_EVERY,
-                               nudge_keys=("return",)))
-        t.wave(*follow)
+        t.wave(*_followup_retry_specs(t, first, got))
     return list(zip(first, got))
 
 
@@ -334,6 +365,19 @@ def _try_external_drives(t, first):
     t.wave(*second)
 
 
+def _next_swap_specs(base):
+    """Scheduled-swap option dicts extending ``base`` by one disk."""
+    prefix = [f for f, _, _ in base.swaps]
+    return [dict(schedule=prefix + [at], drives=base.drives, unit=base.unit,
+                 click_every=base.click_every, key_every=base.key_every,
+                 seed=base.seed)
+            for at in swap_frames(base)]
+
+
+def _best_under_drive_cap(t):
+    return max((a for a in t.tries if a.drives < t.n), key=lambda a: a.rank)
+
+
 def _try_scheduled_swaps(t):
     """The last resort for a set that is still short: prompts no detector
     sees (a still or animated picture, motor left on, no polling). Swap
@@ -344,13 +388,8 @@ def _try_scheduled_swaps(t):
     if t.short() and not any(a.ran for a in t.tries if a.drives < t.n):
         t.wave(dict(detect=False), dict(detect=False, click_every=CLICK_EVERY))
     while t.short():
-        base = max((a for a in t.tries if a.drives < t.n),
-                   key=lambda a: a.rank)
-        got = t.wave(*[dict(schedule=[f for f, _, _ in base.swaps] + [at],
-                            drives=base.drives, unit=base.unit,
-                            click_every=base.click_every,
-                            key_every=base.key_every, seed=base.seed)
-                       for at in swap_frames(base)])
+        base = _best_under_drive_cap(t)
+        got = t.wave(*_next_swap_specs(base))
         # Only a running attempt can be the next base: anything else
         # would be retried for ever.
         if not any(a.ran and a.reached > base.reached for a in got):
@@ -386,6 +425,49 @@ def presses_made(a, kw):
 NEEDED_RUNS = 12
 
 
+@dataclasses.dataclass
+class _PressSearch:
+    """Mutable state while pruning presses for ``best``."""
+    best: Attempt
+    orig: list
+    kept: list
+    got: Attempt
+    tried: set
+    runs: int = 0
+
+
+def _needs_group_retry(state):
+    """True when single-press greedy search still fell short of ``best``."""
+    short = not state.got.play.ran or (
+        not state.got.verdict.works and state.best.verdict.works)
+    return short and state.runs < NEEDED_RUNS
+
+
+def _replay_accepted(got, best):
+    """True when the minimal-press replay passes the gate at least as well as ``best``."""
+    return (gate.judge(got.play).passed
+            and got.ran >= best.ran
+            and got.verdict.works >= best.verdict.works)
+
+
+def _greedy_presses(t, state, left):
+    """Add one press at a time as long as it advances the replay."""
+    while state.runs < NEEDED_RUNS:
+        press = _next_press(state.best, state.got, state.kept, left)
+        if press is None:
+            break
+        left.remove(press)
+        cand = sorted(state.kept + [press], key=lambda p: p.frame)
+        key = tuple(cand)
+        if key in state.tried:
+            continue
+        state.tried.add(key)
+        state.runs += 1
+        more = t.played(state.best, cand)
+        if gate.far(more.play) > gate.far(state.got.play):
+            state.kept, state.got = cand, more
+
+
 def _best(t):
     """The best attempt, with the presses it needs. A run presses keys
     nobody asked for (the detector clicks a disk that is only slow to load:
@@ -397,69 +479,69 @@ def _best(t):
     left = presses_made(best, t.asked[i])
     if not left or not best.ran:
         return best
-    orig = list(left)
-    kept, got = [], t.played(best, [])
-    tried = {()}
-    runs = 0
-    while runs < NEEDED_RUNS:
-        press = _next_press(best, got, kept, left)
-        if press is None:
-            break
-        left.remove(press)
-        cand = sorted(kept + [press], key=lambda p: p.frame)
-        key = tuple(cand)
-        if key in tried:
-            continue
-        tried.add(key)
-        runs += 1
-        more = t.played(best, cand)
-        if gate.far(more.play) > gate.far(got.play):
-            kept, got = cand, more
+    state = _PressSearch(best, list(left), [], t.played(best, []), {()})
+    _greedy_presses(t, state, left)
     # A production that needs two or more presses together (two ASL requesters,
     # sequential LMB prompts, return + f1) shows no progress on any single
     # press alone: try all standalone presses before best reached WORKS_ALIVE,
     # then drop whichever ones are not needed.
-    if (not got.play.ran or (not got.verdict.works and best.verdict.works)) \
-            and runs < NEEDED_RUNS:
-        kept, got = _minimize_group(t, best, orig, kept, got, tried,
-                                    NEEDED_RUNS - runs)
-    if gate.judge(got.play).passed and got.ran >= best.ran and got.verdict.works >= best.verdict.works:
-        return t.replace(got, swaps=best.swaps, reached=best.reached,
-                         presses=tuple(kept))
-    return t.replace(best, presses=tuple(kept))
+    if _needs_group_retry(state):
+        _minimize_group(t, state)
+    if _replay_accepted(state.got, best):
+        return t.replace(state.got, swaps=best.swaps, reached=best.reached,
+                         presses=tuple(state.kept))
+    return t.replace(best, presses=tuple(state.kept))
 
 
-def _minimize_group(t, best, orig, kept, got, tried, budget):
-    """Try all standalone presses up to best's WORKS_ALIVE sample together,
-    then prune unnecessary presses one at a time within ``budget`` runs."""
-    best_alive = [s.frame for f, s in zip(
-        verdict.alive_flags(best.log.samples, best.log.system_copper),
-        best.log.samples) if f]
+def _group_presses(state):
+    """All standalone presses before ``best`` reached WORKS_ALIVE."""
+    best_alive = _alive_frames(state.best)
     if not best_alive:
-        return kept, got
+        return []
     cutoff = best_alive[min(verdict.WORKS_ALIVE, len(best_alive)) - 1]
-    group = [p for p in orig if p.swap is None and p.frame < cutoff]
-    if len(group) < 2 or tuple(group) in tried:
-        return kept, got
-    tried.add(tuple(group))
-    budget -= 1
-    more = t.played(best, group)
-    if not gate.judge(more.play).passed:
-        return kept, got
-    kept, got = group, more
-    for p in list(reversed(group)):
-        if budget <= 0 or len(kept) <= 1:
+    return [p for p in state.orig if p.swap is None and p.frame < cutoff]
+
+
+def _prune_group(t, state, group):
+    """Drop unnecessary presses from ``group`` one at a time within budget."""
+    for p in reversed(group):
+        if state.runs >= NEEDED_RUNS or len(state.kept) <= 1:
             break
-        less = [q for q in kept if q != p]
+        less = [q for q in state.kept if q != p]
         key = tuple(less)
-        if key in tried:
+        if key in state.tried:
             continue
-        tried.add(key)
-        budget -= 1
-        attempt_less = t.played(best, less)
+        state.tried.add(key)
+        state.runs += 1
+        attempt_less = t.played(state.best, less)
         if gate.judge(attempt_less.play).passed:
-            kept, got = less, attempt_less
-    return kept, got
+            state.kept, state.got = less, attempt_less
+
+
+def _minimize_group(t, state):
+    """Try all standalone presses up to best's WORKS_ALIVE sample together,
+    then prune unnecessary presses one at a time within budget."""
+    group = _group_presses(state)
+    if len(group) < 2 or tuple(group) in state.tried:
+        return
+    state.tried.add(tuple(group))
+    state.runs += 1
+    more = t.played(state.best, group)
+    if gate.judge(more.play).passed:
+        state.kept, state.got = group, more
+        _prune_group(t, state, group)
+
+
+def _press_for_short_swap(best, kept, left, short):
+    """Pick the press in ``left`` most likely to advance unaccepted swap ``short``."""
+    frames = [f for f, _, _ in best.swaps]
+    at = frames[short]
+    since, until = ([0] + frames)[short], (frames + [float("inf")])[short + 1]
+    keyed = any(p.swap == short for p in kept)
+    near = [p for p in left if since < p.frame < until
+            and (p.swap is None or p.swap == short and not keyed)]
+    return min(near, key=lambda p: (p.swap is None, abs(p.frame - at)),
+               default=None)
 
 
 def _next_press(best, got, kept, left):
@@ -472,22 +554,33 @@ def _next_press(best, got, kept, left):
     short = next((i for i, s in enumerate(got.play.swaps) if not s.loaded),
                  None)
     if short is not None:
-        frames = [f for f, _, _ in best.swaps]
-        at = frames[short]
-        since, until = ([0] + frames)[short], (frames + [float("inf")])[short + 1]
-        keyed = any(p.swap == short for p in kept)
-        near = [p for p in left if since < p.frame < until
-                and (p.swap is None or p.swap == short and not keyed)]
-        return min(near, key=lambda p: (p.swap is None, abs(p.frame - at)),
-                   default=None)
-    if got.play.ran:
-        if got.play.crash and not best.verdict.crash:
-            return _press_for_alive(best, got, left,
-                                    after_crash=got.verdict.crash_frame)
-        if not got.verdict.works and best.verdict.works:
-            return _press_for_alive(best, got, left)
-        return None
-    return _press_for_alive(best, got, left)
+        return _press_for_short_swap(best, kept, left, short)
+    if not got.play.ran:
+        return _press_for_alive(best, got, left)
+    if got.play.crash and not best.verdict.crash:
+        return _press_for_alive(best, got, left,
+                                after_crash=got.verdict.crash_frame)
+    if not got.verdict.works and best.verdict.works:
+        return _press_for_alive(best, got, left)
+    return None
+
+
+def _unseen_alive_targets(best_alive, got_alive):
+    """Alive frames of ``best`` up to WORKS_ALIVE not yet seen in ``got``."""
+    limit = best_alive[min(verdict.WORKS_ALIVE, len(best_alive)) - 1]
+    targets = [f for f in best_alive if f <= limit and not any(
+        abs(f - g) < SAMPLE_FRAMES // 2 for g in got_alive)]
+    if targets:
+        return targets
+    after = got_alive[-1] if got_alive else 0
+    first_after = next((f for f in best_alive if f > after), 0)
+    return [first_after] if first_after else [best_alive[-1]]
+
+
+def _alive_targets(best_alive, got, after_crash):
+    if after_crash is not None:
+        return [f for f in best_alive if f > after_crash] or [best_alive[-1]]
+    return _unseen_alive_targets(best_alive, _alive_frames(got))
 
 
 def _press_for_alive(best, got, left, after_crash=None):
@@ -496,50 +589,60 @@ def _press_for_alive(best, got, left, after_crash=None):
     press before the earliest alive sample of ``best`` not already seen in
     ``got`` that still has an untried press before it."""
     free = [p for p in left if p.swap is None]
-    if not free:
-        return None
-    best_alive = [s.frame for f, s in zip(
-        verdict.alive_flags(best.log.samples, best.log.system_copper),
-        best.log.samples) if f]
+    best_alive = _alive_frames(best) if free else []
     if not best_alive:
         return None
-    if after_crash is not None:
-        targets = [f for f in best_alive if f > after_crash] or [best_alive[-1]]
-    else:
-        got_alive = [s.frame for f, s in zip(
-            verdict.alive_flags(got.log.samples, got.log.system_copper),
-            got.log.samples) if f]
-        limit = best_alive[min(verdict.WORKS_ALIVE, len(best_alive)) - 1]
-        targets = [f for f in best_alive if f <= limit and not any(
-            abs(f - g) < SAMPLE_FRAMES // 2 for g in got_alive)]
-        if not targets:
-            after = got_alive[-1] if got_alive else 0
-            first_after = next((f for f in best_alive if f > after), 0)
-            targets = [first_after] if first_after else [best_alive[-1]]
-    for target in targets:
+    for target in _alive_targets(best_alive, got, after_crash):
         cand = [p for p in free if p.frame < target]
         if cand:
             return max(cand, key=lambda p: p.frame)
     return None
 
 
+def _is_fake_guru_candidate(t):
+    first = t.tries[0]
+    if any(a.verdict.works for a in t.tries):
+        return False
+    return (first.verdict.crash == "guru"
+            and first.verdict.crash_frame is not None
+            and not _has_reset(first))
+
+
 def _try_fake_guru_click(t):
     """A run that hit a Guru box without resetting may be a fake-Guru gag
     that waits for a left mouse click (Axel 20th, Rising Hope BBS). Click
     once after the box appears; reject any run that resets (a real Guru)."""
-    first = t.tries[0]
-    if (any(a.verdict.works for a in t.tries)
-            or first.verdict.crash != "guru"
-            or first.verdict.crash_frame is None
-            or any(s.resets for s in first.log.samples)):
+    if not _is_fake_guru_candidate(t):
         return
+    first = t.tries[0]
     m, variant, _ = t._run
     click = Press(first.verdict.crash_frame + SAMPLE_FRAMES, "lmb")
     got = played(m, variant, _entry(variant, first, (click,)), first.seed)
-    if got.verdict.works and not any(s.resets for s in got.log.samples):
+    if got.verdict.works and not _has_reset(got):
         t.tries.append(dataclasses.replace(got, unit=first.unit,
                                            presses=(click,)))
         t.asked.append(dict(seed=first.seed))
+
+
+def _is_proven_complete(tries, n):
+    return any(a.ran and a.reached >= n and a.verdict.crash is None for a in tries)
+
+
+def _has_swap_click_crash(a):
+    return (a.verdict.crash is not None
+            and a.drives == 1
+            and any("click" in how for _, _, how in a.swaps))
+
+
+def _clicks_only_base(t):
+    """Best crashed single-drive attempt with a swap click, or None."""
+    # Not short(): the crashed run itself read the disk it was given, so it
+    # counts as having reached the last one. Only a run that got there and
+    # lived makes the swap proven.
+    if t.n < 2 or _is_proven_complete(t.tries, t.n):
+        return None
+    crashed = [a for a in t.tries if _has_swap_click_crash(a)]
+    return max(crashed, key=lambda a: a.rank, default=None)
 
 
 def _try_clicks_only(t):
@@ -551,23 +654,35 @@ def _try_clicks_only(t):
     the swap was false and the production only wants the clicks."""
     # A run with nudge clicks too is fine: the replay has only the swap
     # clicks, so a production that needed the nudges stalls and stays.
-    crashed = [a for a in t.tries
-               if a.verdict.crash is not None and a.drives == 1
-               and any("click" in how for _, _, how in a.swaps)]
-    # Not short(): the crashed run itself read the disk it was given, so it
-    # counts as having reached the last one. Only a run that got there and
-    # lived makes the swap proven.
-    proven = any(a.ran and a.reached >= t.n and a.verdict.crash is None
-                 for a in t.tries)
-    if t.n < 2 or proven or not crashed:
+    base = _clicks_only_base(t)
+    if base is None:
         return
-    base = max(crashed, key=lambda a: a.rank)
     clicks = tuple(Press(p.frame, p.key) for p in detector_clicks(base))
     # As the entry an export would write of it, the disk in from the start.
     got = t.played(dataclasses.replace(base, swaps=[]), clicks)
     if got.verdict.works and got.verdict.crash is None:
         # The set is not short of a disk the production does not ask for.
         t.replace(got, reached=t.n, presses=clicks)
+
+
+def _find_read_pause(samples, after):
+    """First sample starting a QUIET_BEFORE_SWAP pause in disk reads."""
+    need = QUIET_BEFORE_SWAP // SAMPLE_FRAMES
+    for i, s in enumerate(samples[1:], 1):
+        if s.last_dma <= after or len(samples) <= i + need:
+            continue
+        if all(t.last_dma == s.last_dma for t in samples[i - 1:i + need]):
+            return s.frame
+    return None
+
+
+def _quiet_after_last_read(samples, after):
+    """30 s after the last read if the run stays quiet that long, else None."""
+    last_read = max((s.last_dma for s in samples), default=-1)
+    end = samples[-1].frame if samples else 0
+    if last_read > after and end - last_read >= 2 * QUIET_BEFORE_SWAP:
+        return last_read + QUIET_BEFORE_SWAP
+    return None
 
 
 def swap_frames(a):
@@ -582,18 +697,13 @@ def swap_frames(a):
     after = a.swaps[-1][0] if a.swaps else 0
     samples = [s for s in a.log.samples if s.frame > after]
     crash = a.verdict.crash_frame if a.verdict else None
-    last_read = max((s.last_dma for s in samples), default=-1)
-    end = samples[-1].frame if samples else 0
     out = []
-    if last_read > after and end - last_read >= 2 * QUIET_BEFORE_SWAP:
-        out.append(last_read + QUIET_BEFORE_SWAP)
+    quiet = _quiet_after_last_read(samples, after)
+    if quiet is not None:
+        out.append(quiet)
     # A pause is QUIET_BEFORE_SWAP frames without a read: a gap between two
     # reads of a part loading is not.
-    need = QUIET_BEFORE_SWAP // SAMPLE_FRAMES
-    pause = next((s.frame for i, s in enumerate(samples[1:], 1)
-                  if s.last_dma > after and all(
-                      t.last_dma == s.last_dma for t in samples[i - 1:i + need])
-                  and len(samples) > i + need), None)
+    pause = _find_read_pause(samples, after)
     if pause is not None and pause not in out:
         out.append(pause)
     return [f for f in out if crash is None or f < crash]
@@ -616,17 +726,30 @@ def climb(variant, aga_only, release_date=None, start=None, only=None):
     Returns ``(attempts, best)``: every Attempt made, and the chosen one,
     which says until when each of its disks can go in (see ``windows``).
     """
-    attempts, best = _climb(variant, aga_only, release_date, start, only)
+    ladder = rungs(variant, aga_only, release_date, start, only)
+    attempts, best = _climb(variant, ladder)
     known = dataclasses.replace(best, untils=windows(
         machines.BY_NAME[best.machine], variant, best))
     return [known if a is best else a for a in attempts], known
 
 
-def _climb(variant, aga_only, release_date, start, only=None):
+def _pick_best_rung(chosen, n):
+    """Best attempt across tried rungs when no rung cleanly reached all disks."""
+    ran = [a for a in chosen if a.ran]
+    if n > 1 and ran:
+        return max(ran, key=lambda a: (a.reached, a.verdict.works))
+    for label in ("works-short", "works-then-crash"):
+        match = next((a for a in chosen if a.verdict.verdict == label), None)
+        if match is not None:
+            return match
+    return max(chosen, key=lambda a: a.rank)
+
+
+def _climb(variant, ladder):
     frames = budget(variant)
     attempts, chosen = [], []
     n = len(variant.disks)
-    for m in rungs(variant, aga_only, release_date, start, only):
+    for m in ladder:
         tries = try_machine(m, variant, frames)
         attempts += tries
         chosen.append(tries[-1])
@@ -635,18 +758,7 @@ def _climb(variant, aga_only, release_date, start, only=None):
     # A set that falls short of a clean run with every disk: the cheapest
     # machine that got furthest (Twisted reaches disk 4 only on the 68030;
     # RAF's Megademo reboots at its end, after reaching disk 2).
-    ran = [a for a in chosen if a.ran]
-    if n > 1 and ran:
-        return attempts, max(ran, key=lambda a: (a.reached, a.verdict.works))
-    # Nothing worked cleanly for the full budget: prefer a clean short run
-    # (works-short) over a run that crashed later, else the one that got furthest.
-    for a in chosen:
-        if a.verdict.verdict == "works-short":
-            return attempts, a
-    for a in chosen:
-        if a.verdict.verdict == "works-then-crash":
-            return attempts, a
-    return attempts, max(chosen, key=lambda a: a.rank)
+    return attempts, _pick_best_rung(chosen, n)
 
 
 def _record(v, attempts, best):
@@ -661,6 +773,21 @@ def _record(v, attempts, best):
         next(i for i, a in enumerate(attempts) if a is best))
 
 
+def _climb_fallbacks(prod, v, aga_only, only):
+    """Climb fallback variants of ``v`` until one works cleanly."""
+    extra_v, extra_r = [], []
+    for _, make in media.fallbacks(v, prod.id, prod.title):
+        fv = make()
+        if not fv:
+            continue
+        res = climb(fv, aga_only, prod.release_date, None, only)
+        extra_v.append(fv)
+        extra_r.append(res)
+        if _works_clean(res[1]):
+            break
+    return extra_v, extra_r
+
+
 def _climbed(prod, variants, start=None, only=None):
     """``(variants, results)``: each of ``variants`` climbed, and after one
     that does not work its fallbacks, as far as one that does."""
@@ -669,16 +796,11 @@ def _climbed(prod, variants, start=None, only=None):
     results = [climb(v, aga_only, prod.release_date, start, only)
                for v in variants]
     for v, (_, best) in list(zip(variants, results)):
-        if best.verdict.verdict in ("works", "works-short"):
+        if _works_clean(best):
             continue
-        for _, make in media.fallbacks(v, prod.id, prod.title):
-            fv = make()
-            if fv:
-                variants.append(fv)
-                results.append(climb(fv, aga_only, prod.release_date, start,
-                                     only))
-                if results[-1][1].verdict.verdict in ("works", "works-short"):
-                    break
+        fv, fr = _climb_fallbacks(prod, v, aga_only, only)
+        variants.extend(fv)
+        results.extend(fr)
     return variants, results
 
 

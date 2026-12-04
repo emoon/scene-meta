@@ -331,7 +331,7 @@ class PickExeTest(unittest.TestCase):
         media._merge_disk_dirs(d2)
         self.assertTrue((d2 / "DISK1" / "data.bin").is_file())
 
-    def test_ramos_pairs_with_amos_file_and_copies_ancestor_fonts(self):
+    def test_ramos_pairs_with_amos_file_and_records_ancestor_fonts(self):
         d = self.tree({
             "fonts/foo.font": b"f",
             "sub/RAMOS1.2": EXE,
@@ -339,7 +339,18 @@ class PickExeTest(unittest.TestCase):
         })
         v = media._tree_variant(d)
         self.assertEqual(v.command, '"RAMOS1.2" MyDemo.AMOS\n')
-        self.assertTrue((d / "sub" / "fonts" / "foo.font").is_file())
+        # Must not mutate the unpacked archive tree under x/.
+        self.assertFalse((d / "sub" / "fonts").exists())
+        self.assertEqual(v.sysdirs, (str(d / "fonts"),))
+        staged = self.tree({"RAMOS1.2": EXE})
+        from scenemeta.amiga import workbench
+        workbench.stage_sysdirs(staged, v.sysdirs)
+        self.assertTrue((staged / "fonts" / "foo.font").is_file())
+
+    def test_amigados_command_quotes_escape_metachars(self):
+        d = self.tree({'demo*1"a': EXE})
+        v = media._tree_variant(d)
+        self.assertEqual(v.command, '"demo**1*"a"\n')
 
     def test_join_split_parts(self):
         d = self.tree({"ht-stag.lzx.001": b"ab", "ht-stag.lzx.002": b"cd",

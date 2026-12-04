@@ -58,14 +58,15 @@ def bitplane_dma(dmacon, bpl_active=False):
     return bpl_active or (dmacon & DMA_BITPLANES == DMA_BITPLANES)
 
 
-def _in_rom(pc):
+def in_rom(pc):
+    """True when ``pc`` lies in the Kickstart / extended ROM address range."""
     return ROM_START <= pc <= ROM_END
 
 
 def _at_idle(pc, park_pc=0):
     """True when the CPU is parked at Kickstart's ROM idle loop or Demokick's
     clean DOS script-completion park address."""
-    return _in_rom(pc) or (bool(park_pc) and pc == park_pc)
+    return in_rom(pc) or (bool(park_pc) and pc == park_pc)
 
 
 def _is_system_copper(cop1lc, system_copper):
@@ -143,7 +144,7 @@ def progress(samples):
     if not samples:
         return 0, 0
     last = samples[-1]
-    return (int(not _in_rom(last.pc)),
+    return (int(not in_rom(last.pc)),
             int((last.dmacon & DISPLAY_DMA) == DISPLAY_DMA))
 
 
@@ -177,15 +178,30 @@ def alive_after(samples, flags, i):
                if s.resets == samples[i].resets)
 
 
-def alert_onset(samples, flags, i):
+def _alert_seen_in_boot(samples, i, seen):
+    s = samples[i]
+    key = (s.alert, s.resets)
+    if seen is not None:
+        if key in seen:
+            return True
+        seen.add(key)
+        return False
+    return any(p.alert == s.alert and p.resets == s.resets for p in samples[:i])
+
+
+def alert_onset(samples, flags, i, seen=None):
     """Is sample ``i`` where an alert was raised? Only where LastAlert takes
     its value: a demo that keeps data at ExecBase+$202 leaves a value there
     while it plays (Elysion's BBS-Fax Trackmo, Exile), and judged later
-    that stale value is "confirmed" by the run simply ending. On the last
-    sample there is no later one to judge by: playing audio there is not a
-    Guru Meditation."""
+    that stale value is "confirmed" by the run simply ending. Deduplicates
+    ``(alert, resets)`` per boot so a stale value reappearing after an
+    unrelated sample within the same boot is not misclassified as a second
+    onset. On the last sample there is no later one to judge by: playing
+    audio there is not a Guru Meditation."""
     s = samples[i]
     if not is_alert(s.alert):
+        return False
+    if _alert_seen_in_boot(samples, i, seen):
         return False
     if i and samples[i - 1].alert == s.alert:
         return False
@@ -264,8 +280,9 @@ def _is_reboot_crash(samples, flags, i):
 
 def _sample_crash(samples, flags):
     """First ``(signal, frame)`` from sample alerts, Guru boxes, or reboots."""
+    seen_alerts = set()
     for i, s in enumerate(samples):
-        if alert_onset(samples, flags, i):
+        if alert_onset(samples, flags, i, seen_alerts):
             return f"alert:{s.alert:08x}", s.frame
         if box_onset(samples, flags, i):
             return s.box, s.frame
@@ -366,7 +383,13 @@ def _has_visible_static_frame(log):
 
 
 def _is_static_custom_copper(log):
-    """Sustained silent static custom-copper display through the end of boot."""
+    """Sustained silent static custom-copper display through the end of boot.
+
+    Static OS-screen productions (system copper list, e.g. 322143 Bad Influence,
+    393528 ParacetaMAZE) are intentionally excluded: RunLog telemetry alone
+    cannot distinguish them without false positives from demos hung in RAM on
+    an OS loading screen or requester (e.g. 178628, 229193).
+    """
     if len(log.samples) < WORKS_ALIVE:
         return False
     last = log.samples[-1]

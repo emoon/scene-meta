@@ -18,33 +18,22 @@ import struct
 import subprocess
 import zlib
 
-from . import archive, config, diskset, launcher, workbench
+from . import config, diskset, workbench
 from .archive import (
     ARCHIVE_EXTS,
     CYL_BYTES,
     CYLINDERS,
     HUNK_MAGIC,
     _apply_local_joins,
-    _digest,
-    _download,
     _fold_case_dirs,
-    _is_apple_double,
-    _join_arguments,
-    _join_commands,
     _join_split_parts,
     _latin1_names_to_utf8,
-    _make_owner_rwx,
     _merge_disk_dirs,
-    _norm,
-    _overlay_tree,
     _rel,
     _release_files,
     _rmtree,
-    _script_text,
     _seen_before,
     _sha1,
-    _split_body,
-    _strip_symlinks,
     _tree_fingerprint,
     _walk_files,
     download_sha256,
@@ -56,28 +45,14 @@ from .archive import (
     unpack_into,
 )
 from .launcher import (
-    _ALT_TARGET_EXTS,
-    _ALT_TARGET_RE,
     _BBS_AD_CODE,
-    _CLI_TOOLS,
-    _CPU_EXTS,
-    _DATA_EXTS,
     _DOC_EXTS,
-    _HELPER_RE,
-    _SUBPART_EXT,
     _SYSTEM_DIRS,
     _archive_root,
-    _command_base,
     _inferred_assigns,
     _info_default_tool,
-    _is_alt_target,
-    _is_bbs_ad,
-    _is_bitmap_font,
-    _is_data_or_subpart,
-    _is_helper_exe,
     _is_script,
     _launch_script,
-    _launcher_scripts,
     _named_after,
     _named_script,
     _pick_exe,
@@ -107,6 +82,7 @@ class Variant:
     run: str = None     # the file it starts, as an entry names it
     choice: bool = False  # the media left a choice of it: an entry names it
     assign: dict = None  # hd: AmigaDOS assigns (name -> path) to set before run
+    sysdirs: tuple = ()  # hd: ancestor system dirs (fonts/libs/devs) to stage at boot
 
     @property
     def label(self):
@@ -271,20 +247,31 @@ def variants(prod_id, title="", run=None, *, disk_order=()):
     return out[:MAX_VARIANTS], found.problems
 
 
-def _copy_ancestor_sysdirs(tree, target):
-    """Copy sibling system directories (``fonts``, ``libs``, ``devs``) from
-    ancestor directories inside ``tree`` when ``target`` lacks them."""
+def _q(name):
+    """Double-quote an AmigaDOS command/argument, escaping ``*`` and ``"``."""
+    return f'"{workbench.amigados_quote(name)}"'
+
+
+def _is_missing_sysdir(p, have):
+    low = p.name.lower()
+    return p.is_dir() and low in ("fonts", "libs", "devs") and low not in have
+
+
+def _ancestor_sysdirs(tree, target):
+    """Sibling system directories (``fonts``, ``libs``, ``devs``) in ancestor
+    directories inside ``tree`` that ``target`` lacks, without mutating ``x/``."""
     if target == tree:
-        return
+        return ()
     have = {p.name.lower() for p in target.iterdir()} if target.is_dir() else set()
+    found = []
     for anc in target.parents:
-        for p in anc.iterdir():
-            if p.is_dir() and p.name.lower() in ("fonts", "libs", "devs") \
-                    and p.name.lower() not in have:
-                shutil.copytree(p, target / p.name, dirs_exist_ok=True)
+        for p in sorted(anc.iterdir()):
+            if _is_missing_sysdir(p, have):
+                found.append(str(p))
                 have.add(p.name.lower())
         if anc == tree:
             break
+    return tuple(found)
 
 
 def _script_variant(script, run, note=""):
@@ -316,9 +303,9 @@ def _resolve_project_icon(info_path, tree, run=None):
     matches.sort(key=lambda q: (q.parent != proj.parent, len(q.relative_to(tree).parts)))
     tool = matches[0]
     if tool.parent == proj.parent:
-        root, cmd = proj.parent, f'"{tool.name}" "{proj.name}"\n'
+        root, cmd = proj.parent, f"{_q(tool.name)} {_q(proj.name)}\n"
     else:
-        root, cmd = tree, f'"{_rel(tool, tree)}" "{rel}"\n'
+        root, cmd = tree, f"{_q(_rel(tool, tree))} {_q(rel)}\n"
     return Variant("hd", [], root=str(root), command=cmd,
                    note=f"project icon {rel} -> {tool.name}",
                    run=run or rel, choice=True)
@@ -355,35 +342,49 @@ def _project_icon(tree, title=""):
     return cands[0][3] if cands else None
 
 
+def _exe_command(exe):
+    """Startup-sequence command line for ``exe`` (pairing RAMOS with its ``.amos`` file)."""
+    amos = _ramos_script(exe)
+    if amos is None:
+        return f"{_q(exe.name)}\n"
+    amos_arg = _q(amos.name) if any(c in amos.name for c in ' *"') else amos.name
+    return f"{_q(exe.name)} {amos_arg}\n"
+
+
+def _named_tree_variant(tree, run):
+    proj = _named_project(tree, run)
+    if proj is not None:
+        return proj
+    script = _named_script(tree, run)
+    return _script_variant(script, run) if script is not None else None
+
+
+def _boot_only_variant(tree, boot_script):
+    if boot_script is None:
+        return None
+    if boot_script.name.lower() != "startup-sequence":
+        return _script_variant(boot_script, _rel(boot_script, tree),
+                               "own startup-sequence")
+    return Variant("hd", [], root=str(boot_script.parent.parent),
+                   command=None, note="own startup-sequence")
+
+
 def _tree_variant(tree, title="", run=None):
     """A hard-drive variant for an unpacked archive, or None."""
     if run:
-        proj = _named_project(tree, run)
-        if proj is not None:
-            return proj
-        script = _named_script(tree, run)
-        if script is not None:
-            return _script_variant(script, run)
-    boot_script = _startup_script(tree)
-    boot = boot_script.parent.parent if boot_script is not None else None
+        named_v = _named_tree_variant(tree, run)
+        if named_v is not None:
+            return named_v
     exe, note = _pick_exe(tree, title, run)
     if exe is None:
-        if boot is None:
-            return None
-        if boot_script.name.lower() != "startup-sequence":
-            return _script_variant(boot_script, _rel(boot_script, tree),
-                                   "own startup-sequence")
-        return Variant("hd", [], root=str(boot), command=None,
-                       note="own startup-sequence")
+        return _boot_only_variant(tree, _startup_script(tree))
     if not run:
         lp = _preferred_launcher(tree, title, exe)
         if lp is not None:
             return _script_variant(lp, _rel(lp, tree), f"runs script {_rel(lp, tree)}")
-    _copy_ancestor_sysdirs(tree, exe.parent)
-    amos = _ramos_script(exe)
-    cmd = f'"{exe.name}" {amos.name}\n' if amos is not None else f'"{exe.name}"\n'
-    return Variant("hd", [], root=str(exe.parent), command=cmd,
-                   note=note, run=exe.name, choice=bool(note))
+    return Variant("hd", [], root=str(exe.parent), command=_exe_command(exe),
+                   note=note, run=exe.name, choice=bool(note),
+                   sysdirs=_ancestor_sysdirs(tree, exe.parent))
 
 
 def _exe_variant(exe, work, companion=None):
@@ -397,7 +398,7 @@ def _exe_variant(exe, work, companion=None):
     else:
         root.mkdir(parents=True)
     shutil.copyfile(exe, root / exe.name)
-    return Variant("hd", [], root=str(root), command=f'"{exe.name}"\n',
+    return Variant("hd", [], root=str(root), command=f"{_q(exe.name)}\n",
                    run=exe.name)
 
 
@@ -598,7 +599,7 @@ def merged_variant(disks, prod_id, title, run=None):
     if exe is None:
         return None
     rel = _rel(exe, root)
-    return Variant("hd", [], root=str(exe.parent), command=f'"{exe.name}"\n',
+    return Variant("hd", [], root=str(exe.parent), command=f"{_q(exe.name)}\n",
                    note=f"{MERGED_NOTE}; runs {rel}" + (f" ({note})" if note else ""),
                    run=rel, choice=True)
 
@@ -618,9 +619,9 @@ def _patch_launch_adf(adf, patched, box, rel):
         try:
             xdf("delete", workbench.SETUP, check=False)
             xdf("write", str(setup_bin), workbench.SETUP)
-            script.write_text(f'{workbench.SETUP}\n"{rel}"\n', encoding="latin-1")
+            script.write_text(f"{workbench.SETUP}\n{_q(rel)}\n", encoding="latin-1")
         except (OSError, subprocess.SubprocessError):
-            script.write_text(f'"{rel}"\n', encoding="latin-1")
+            script.write_text(f"{_q(rel)}\n", encoding="latin-1")
         xdf("delete", "s/startup-sequence", check=False)
         xdf("write", str(script), "s/startup-sequence")
         xdf("boot", "install")
@@ -671,6 +672,7 @@ def floppy_variant(v, prod_id):
         _rmtree(box)
     tree = box / "files"
     shutil.copytree(root, tree)
+    workbench.stage_sysdirs(tree, v.sysdirs)
     workbench.prepare(tree, v.command)
     adf = box / "disk.adf"
     args = ["create", "+", "format", "Demo", "ofs"]
@@ -712,7 +714,7 @@ def _sibling_exe_fallback(v, root, tree, title):
         return None
     alt_rel = _rel(alt_exe, tree)
     return ("hd", lambda e=alt_exe, r=alt_rel, n=alt_note: Variant(
-        "hd", [], root=str(e.parent), command=f'"{e.name}"\n',
+        "hd", [], root=str(e.parent), command=f"{_q(e.name)}\n",
         note=n or f"sibling exe {r}", run=r, choice=True))
 
 

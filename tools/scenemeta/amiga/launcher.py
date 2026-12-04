@@ -5,7 +5,6 @@ import pathlib
 import re
 import struct
 
-from . import archive, workbench
 from .archive import _norm, _rel, _script_text, _walk_files, sniff
 
 _DATA_EXTS = {".dat", ".data", ".bin", ".ovl"}
@@ -115,44 +114,56 @@ def _is_bitmap_font(path):
     return any(q.name.lower() == want for q in parent.parent.iterdir())
 
 
+def _in_system_dir(rel, extra=()):
+    dirs = _SYSTEM_DIRS | set(extra)
+    return any(part.lower() in dirs for part in rel[:-1])
+
+
+def _is_installer_or_handler(low):
+    return (any(tok in low for tok in ("install", "instal."))
+            or low.endswith(("instal", "-handler"))
+            or low in ("setpatch", "setpatch.exe"))
+
+
 def _skip_implicit_exe(p, rel):
-    if any(part.lower() in _SYSTEM_DIRS for part in rel[:-1]):
+    if _in_system_dir(rel):
         return True
     if p.suffix.lower() in (".library", ".device", ".info", ".slave"):
         return True
-    low = p.name.lower()
-    if any(tok in low for tok in ("install", "instal.")):
-        return True
-    if low.endswith(("instal", "-handler")) or low in ("setpatch", "setpatch.exe"):
-        return True
-    return _is_bitmap_font(p)
+    return _is_installer_or_handler(p.name.lower()) or _is_bitmap_font(p)
+
+
+def _exe_sort_key(p, tree, title, run):
+    return (run not in (p.name, _rel(p, tree)),
+            _is_bbs_ad(p),
+            _is_data_or_subpart(p),
+            _is_alt_target(p),
+            _is_helper_exe(p),
+            not _named_after(p.stem, title),
+            len(p.relative_to(tree).parts),
+            not p.with_name(p.name + ".info").exists(),
+            p.suffix.lower() != ".exe",
+            -p.stat().st_size)
+
+
+def _is_exe_candidate(p, tree, run, excl):
+    rel = p.relative_to(tree).parts
+    rel_str = _rel(p, tree)
+    if run not in (p.name, rel_str) and _skip_implicit_exe(p, rel):
+        return False
+    if p.name in excl or rel_str in excl:
+        return False
+    return sniff(p) == "exe"
 
 
 def _pick_exe(tree, title="", run=None, exclude=()):
     """The executable a user would start in an unpacked tree, plus a note."""
     excl = set(exclude)
-    cands = []
-    for p in _walk_files(tree):
-        rel = p.relative_to(tree).parts
-        rel_str = _rel(p, tree)
-        if run not in (p.name, rel_str) and _skip_implicit_exe(p, rel):
-            continue
-        if p.name in excl or rel_str in excl:
-            continue
-        if sniff(p) == "exe":
-            cands.append(p)
+    cands = [p for p in _walk_files(tree)
+             if _is_exe_candidate(p, tree, run, excl)]
     if not cands:
         return None, ""
-    cands.sort(key=lambda p: (run not in (p.name, _rel(p, tree)),
-                              _is_bbs_ad(p),
-                              _is_data_or_subpart(p),
-                              _is_alt_target(p),
-                              _is_helper_exe(p),
-                              not _named_after(p.stem, title),
-                              len(p.relative_to(tree).parts),
-                              not p.with_name(p.name + ".info").exists(),
-                              p.suffix.lower() != ".exe",
-                              -p.stat().st_size))
+    cands.sort(key=lambda p: _exe_sort_key(p, tree, title, run))
     exe = cands[0]
     note = f"{len(cands)} executables, picked {exe.name}" if len(cands) > 1 else ""
     return exe, note
@@ -184,7 +195,7 @@ def _script_calls_any(path, exes):
 
 
 def _is_launcher_candidate(p, rel, exes):
-    if any(part.lower() in _SYSTEM_DIRS | {"s"} for part in rel[:-1]):
+    if _in_system_dir(rel, ("s",)):
         return False
     if "install" in p.name.lower() or p.suffix.lower() in _DOC_EXTS | {".info"}:
         return False
@@ -194,8 +205,7 @@ def _is_launcher_candidate(p, rel, exes):
 def _launcher_scripts(tree, title=""):
     """Small text files outside system dirs with a line naming an executable."""
     exes = {q.name.lower() for q in _walk_files(tree)
-            if not any(part.lower() in _SYSTEM_DIRS
-                       for part in q.relative_to(tree).parts[:-1])
+            if not _in_system_dir(q.relative_to(tree).parts)
             and sniff(q) == "exe"}
     if not exes:
         return []
@@ -259,21 +269,21 @@ def _script_adds_value(commands, exes, exe_low, named_after_title):
     return bool(names) and exe_low not in names and named_after_title
 
 
-def _preferred_launcher(tree, title, exe):
-    """A recognizable launcher that adds parts, arguments or setup."""
-    exes = {p.name.lower() for p in _walk_files(tree)
-            if not any(part.lower() in _SYSTEM_DIRS
-                       for part in p.relative_to(tree).parts[:-1])
+def _non_cli_exes(tree):
+    return {p.name.lower() for p in _walk_files(tree)
+            if not _in_system_dir(p.relative_to(tree).parts)
             and p.name.lower() not in _CLI_TOOLS | {"cpu", "setpatch"}
             and sniff(p) == "exe"}
+
+
+def _preferred_launcher(tree, title, exe):
+    """A recognizable launcher that adds parts, arguments or setup."""
+    exes = _non_cli_exes(tree)
     exe_low = exe.name.lower()
-    cands = []
-    for script in _launcher_scripts(tree, title):
-        if not _is_recognizable_launcher_name(script, title):
-            continue
-        commands = _parse_script_commands(script)
-        if _script_adds_value(commands, exes, exe_low, _named_after(script.stem, title)):
-            cands.append(script)
+    cands = [s for s in _launcher_scripts(tree, title)
+             if _is_recognizable_launcher_name(s, title)
+             and _script_adds_value(_parse_script_commands(s), exes, exe_low,
+                                    _named_after(s.stem, title))]
     cands.sort(key=lambda p: (len(p.relative_to(tree).parts),
                               not _named_after(p.stem, title)))
     return cands[0] if cands else None
@@ -306,6 +316,15 @@ def _is_wb_project_icon(data):
     return data[48] == 4 and struct.unpack(">I", data[50:54])[0] != 0
 
 
+def _read_icon_tool(data, off):
+    if off is None or off + 4 > len(data):
+        return None
+    slen = struct.unpack(">I", data[off:off + 4])[0]
+    if slen == 0 or off + 4 + slen > len(data):
+        return None
+    return data[off + 4:off + 4 + slen].rstrip(b"\0").decode("latin-1", "replace").strip() or None
+
+
 def _info_default_tool(info_path):
     """Default Tool string of an Amiga Workbench Project icon, or None."""
     try:
@@ -315,13 +334,7 @@ def _info_default_tool(info_path):
     if not _is_wb_project_icon(data):
         return None
     off = 78 + (56 if struct.unpack(">I", data[66:70])[0] else 0)
-    off = _skip_icon_images(data, off)
-    if off is None or off + 4 > len(data):
-        return None
-    slen = struct.unpack(">I", data[off:off + 4])[0]
-    if slen == 0 or off + 4 + slen > len(data):
-        return None
-    return data[off + 4:off + 4 + slen].rstrip(b"\0").decode("latin-1", "replace").strip() or None
+    return _read_icon_tool(data, _skip_icon_images(data, off))
 
 
 def _collect_regex_vols(pattern, text, vols):
@@ -351,16 +364,11 @@ def _scan_bin_assigns(data, entries, vols):
 
 
 def _read_assign_candidate(p, root):
-    rel = p.relative_to(root).parts
-    if any(part.lower() in _SYSTEM_DIRS | {"s"} for part in rel[:-1]):
-        return None
-    if p.suffix.lower() == ".info":
+    if _in_system_dir(p.relative_to(root).parts, ("s",)) or p.suffix.lower() == ".info":
         return None
     try:
         size = p.stat().st_size
-        if not 0 < size <= 2_000_000:
-            return None
-        return p.read_bytes()
+        return p.read_bytes() if 0 < size <= 2_000_000 else None
     except OSError:
         return None
 

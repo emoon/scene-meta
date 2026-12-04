@@ -35,6 +35,10 @@ class AlertScreenTest(unittest.TestCase):
         # Incal Breakdown on KS1.3, the box's text with the border blinked off.
         self.assertEqual("guru", alertshot.box(png("guru_software_failure.png")))
 
+    def test_ks3_software_failure_box(self):
+        # KS 3.0 dead-end alert ("Software Failure.") captured black-box.
+        self.assertEqual("guru", alertshot.box(png("ks3_software_failure.png")))
+
     def test_box_with_border(self):
         self.assertEqual("guru", alertshot.box(png("guru_blink_on.png")))
 

@@ -618,3 +618,45 @@ class GuruScreenshotRegressionTest(unittest.TestCase):
         got_late = verdict.classify(lg_late, len(lg_late.samples))
         self.assertEqual((got_late.verdict, got_late.crash, got_late.crash_frame),
                          ("works-then-crash", "exc:vec3@c3b05c", 3000))
+
+    def test_stale_alert_reappearing_in_same_boot_is_deduplicated(self):
+        # Stale LastAlert at sample 0 (survived), cleared/unreadable at sample 1,
+        # reappearing at quiet tail within the same boot must not trigger crash.
+        lg = log("aaaaaaaa..")
+        lg.samples[0].alert = 0x0100000F
+        lg.samples[1].alert = None
+        lg.samples[-1].alert = 0x0100000F
+        got = verdict.classify(lg, len(lg.samples))
+        self.assertEqual((got.verdict, got.crash), ("works", None))
+
+        # The same alert value reappearing in a later boot (resets incremented)
+        # after being cleared IS a fresh onset.
+        lg2 = log("aaaaaaaa..")
+        lg2.samples[0].alert = 0x0100000F
+        lg2.samples[1].alert = NO_ALERT
+        lg2.samples[-2].resets = 1
+        lg2.samples[-2].alert = NO_ALERT
+        lg2.samples[-1].resets = 1
+        lg2.samples[-1].alert = 0x0100000F
+        got2 = verdict.classify(lg2, len(lg2.samples))
+        self.assertEqual((got2.verdict, got2.crash), ("works-then-crash", "alert:0100000f"))
+
+    def test_timeout_vs_emulator_exit_classification(self):
+        # Short timed-out run -> crash="timeout"
+        lg_to = log("aa", rc=-9)
+        lg_to.timed_out = True
+        got_to = verdict.classify(lg_to, 10)
+        self.assertEqual((got_to.verdict, got_to.crash, got_to.crash_frame),
+                         ("crash", "timeout", lg_to.samples[-1].frame))
+
+        # Non-zero exit without timeout -> crash="emulator-exit:N"
+        lg_ex = log("aa", rc=139)
+        got_ex = verdict.classify(lg_ex, 10)
+        self.assertEqual((got_ex.verdict, got_ex.crash, got_ex.crash_frame),
+                         ("crash", "emulator-exit:139", lg_ex.samples[-1].frame))
+
+        # Timed out AFTER collecting all expected samples -> not a timeout crash
+        lg_full = log("a" * 10, rc=-9)
+        lg_full.timed_out = True
+        got_full = verdict.classify(lg_full, 10)
+        self.assertEqual((got_full.verdict, got_full.crash), ("works", None))

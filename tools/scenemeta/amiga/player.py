@@ -158,7 +158,7 @@ def actions(entry, keys=True, patient=False):
             raise BadEntry(f"an event at {event['at']:g} that is neither a"
                            " disk nor a key")
         out.append(_disk_action(frame, event, last, drives))
-    return sorted(out, key=lambda a: (a[0], 0 if a[1] == "insert" else 1))
+    return sorted(out, key=emulator.action_sort_key)
 
 
 def _key(key):
@@ -226,12 +226,18 @@ def _variant_of(prod, entry):
     raise BadEntry(f"{wanted} fits none of the download's variants")
 
 
-def _try_fallbacks(variants, info, said, first):
-    prod, title, run = info
+@dataclasses.dataclass(frozen=True)
+class _Lookup:
+    prod: int
+    title: str
+    run: str
+
+
+def _try_fallbacks(variants, lookup, said, first):
     found, problems = [], []
     want_kind = said.get("boot", first)
     for v in variants:
-        for kind, make in media.fallbacks(v, prod, title, run):
+        for kind, make in media.fallbacks(v, lookup.prod, lookup.title, lookup.run):
             if kind != want_kind:
                 continue
             made = make()
@@ -253,7 +259,8 @@ def _fitting(prod, title, said, run):
     first = variants[0].kind
     found = [v for v in variants if media.fits(v, said, first)]
     if not found:
-        fb_found, fb_probs = _try_fallbacks(variants, (prod, title, run), said, first)
+        fb_found, fb_probs = _try_fallbacks(
+            variants, _Lookup(prod, title, run), said, first)
         found.extend(fb_found)
         problems.extend(fb_probs)
     return found, problems
