@@ -23,7 +23,7 @@ from .. import merge
 from ..core import gatelog
 from ..core.errors import CannotPlay
 from ..core.export import default_machine
-from . import config, emulator, gate, machines, player, replay
+from . import config, emulator, gate, machines, player, replay, verdict
 
 FPS = 50.0
 DEFAULT_FRAMES = 9000   # 3 minutes at 50 Hz PAL
@@ -40,6 +40,15 @@ PROMOTE_GAIN = 1.5
 PROMOTE_DELTA_FPS = 8.0
 RESCUE_ACTIVE_S = 30.0
 RESCUE_MIN_P50 = 15.0
+
+
+def _is_trace_alert(cell: str) -> bool:
+    if cell in ("", "0"):
+        return False
+    try:
+        return verdict.is_alert(int(cell, 16))
+    except ValueError:
+        return False
 
 
 def analyze_trace(
@@ -77,7 +86,7 @@ def analyze_trace(
                 continue
             cells.append([int(x, 16) for x in row[vi:vi + 32]])
             solid.append(int(row[si]) if si is not None else 0)
-            if ai is not None and row[ai] not in ("", "0"):
+            if ai is not None and _is_trace_alert(row[ai]):
                 had_alert = True
 
     n_frames = len(cells)
@@ -281,7 +290,8 @@ def measure(
                 acts.append((f, "click", arg))
             else:
                 acts.append((f, "press", arg))
-        cmds = build_vtrace_commands(acts, frames, trace)
+        run_frames = max(frames, player.frames_of(override, patient=patient))
+        cmds = build_vtrace_commands(acts, run_frames, trace)
         argv = [str(config.AMIBERRY), "-f", str(out / "machine.uae")]
         for c in cmds:
             argv += ["--dbg", c]

@@ -40,6 +40,9 @@ class AnalyzeTraceTest(unittest.TestCase):
         self.assertEqual(r1["frames"], 1)
         self.assertTrue(r1["had_alert"])
 
+        p_no = self._tmp_trace([(0, 0xFFFFFFFF, [0] * 32)])
+        self.assertFalse(framerate.analyze_trace(p_no)["had_alert"])
+
     def test_steady_10fps_and_copper_bar_resistance(self):
         # 600 frames = 6 windows of 100 frames (12 s).
         # Cells 0..3 change every frame (50 Hz copper bar overlay).

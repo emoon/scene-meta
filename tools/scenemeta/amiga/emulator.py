@@ -662,14 +662,14 @@ def _parse(ran, shots, names, eb, alert_peek, sys_copper=0):
                   sys_copper)
 
 
-# An alert box is mostly black: its PNG is a few KB, a demo's screen is not.
-BOX_MAX_PNG = 20000
+# Alert boxes sit in the top 140 scanlines (decoded bounded by alertshot.box),
+# so even a Guru pushed over a busy demo screen (>20 KB PNG) can be inspected.
+BOX_MAX_PNG = 250000
 
 
 def _box(png, shot, cache):
     """Is the screenshot a Guru Meditation or a task-held requester? Decoded
-    once per distinct screen (the Guru blinks between two), and only the
-    small PNGs."""
+    once per distinct screen (the Guru blinks between two)."""
     if shot not in cache:
         data = png.read_bytes() if png.exists() else b""
         cache[shot] = (alertshot.box(data)
@@ -683,9 +683,10 @@ def _color_raster(png, status):
     Mid-frame bitplanes disqualify the snapshot too. Measure pixels only
     for this unusual DMA state; ordinary OS screens use bitplane DMA.
     """
-    display_dma = 0x100 | 0x20  # BPLEN | SPREN
+    dmacon = status.get("dmacon", 0)
+    display_dma = bool(dmacon & 0x200) and bool(dmacon & (0x100 | 0x20))
     return (not status.get("bpl_active")
-            and not status.get("dmacon", 0) & display_dma
+            and not display_dma
             and png.exists() and rastershot.visible(png.read_bytes()))
 
 

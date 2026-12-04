@@ -7,10 +7,9 @@ a CLI saying "not enough memory") are static and silent, so a failed start
 never stays alive; a running demo does. A Guru Meditation box blinks, which
 changes the screen: it is never alive. A run *works* when it collects
 WORKS_ALIVE alive samples before any crash signal. A run that played
-SHORT_ALIVE to WORKS_ALIVE-1, with sound in it, and then ended quiet is
-*works-short*: a short tune or intro, not a failed start. Without sound it
-is one: Kickstart's screen changes for as long while the Workbench opens or
-a program prints why it cannot run.
+SHORT_ALIVE to WORKS_ALIVE-1, with sound or custom copper in it, and then
+ended quiet (or is still actively alive at the tail after a long precalc) is
+*works-short*.
 """
 
 import dataclasses
@@ -25,6 +24,13 @@ WORKS_ALIVE = 8      # alive samples (x 250 frames = 40 s of activity)
 SHORT_ALIVE = 3      # alive samples that make a short run more than a flicker
 ENDED_QUIET = 8      # trailing quiet samples that mean the demo stopped
 REBOOTS = 2          # RESETs that may mean a reboot loop
+
+DISPLAY_DMA = 0x300      # DMAEN | BPLEN
+ROM_START = 0xE00000     # extended ROM and Kickstart; the CLI idles in here
+ROM_END = 0xFFFFFF       # above this is Zorro III Fast RAM (0x40000000+)
+READ_CYL = 10            # a drive seen this far in was read, not just ID-checked
+
+_TRIGGERS = {"swap-poll": "poll", "swap-idle": "idle", "swap-reread": "reread"}
 
 
 @dataclasses.dataclass
@@ -52,11 +58,6 @@ def bitplane_dma(dmacon, bpl_active=False):
     return bpl_active or (dmacon & DMA_BITPLANES == DMA_BITPLANES)
 
 
-DISPLAY_DMA = 0x300      # DMAEN | BPLEN
-ROM_START = 0xE00000     # extended ROM and Kickstart; the CLI idles in here
-ROM_END = 0xFFFFFF       # above this is Zorro III Fast RAM (0x40000000+)
-
-
 def _in_rom(pc):
     return ROM_START <= pc <= ROM_END
 
@@ -80,39 +81,57 @@ def _custom_copper(s, system_copper):
     CLI, Workbench, EasyRequest, and ASL screens all keep COP1LC at
     GfxBase->copinit (``system_copper``), whereas custom-copper intros write
     $dff080 directly (and may call WaitTOF(), leaving PC in ROM at VBLANK)."""
-    return (bool(system_copper)
-            and s.cop1lc != 0
-            and not _is_system_copper(s.cop1lc, system_copper)
-            and not s.box
-            and (s.dmacon & DMA_COPPER) == DMA_COPPER)
+    if not system_copper or s.box:
+        return False
+    if s.cop1lc == 0 or _is_system_copper(s.cop1lc, system_copper):
+        return False
+    return (s.dmacon & DMA_COPPER) == DMA_COPPER
+
+
+def _display_active(s, system_copper):
+    return (bitplane_dma(s.dmacon, s.bpl_active)
+            or _custom_copper(s, system_copper)
+            or s.color_raster)
+
+
+def _sample_alive(s, prev_shot, system_copper):
+    if s.box:
+        return False
+    if audio_on(s.dmacon):
+        return True
+    changed = bool(prev_shot is not None and s.shot and s.shot != prev_shot)
+    return changed and _display_active(s, system_copper)
+
+
+def _is_os_silent(s, alive, system_copper):
+    """Silent screen change on Kickstart's own copper list (CLI echo blips)."""
+    if not alive or s.color_raster:
+        return False
+    if audio_on(s.dmacon):
+        return False
+    return _is_system_copper(s.cop1lc, system_copper)
+
+
+def _drop_isolated_os_blips(flags, os_silent):
+    orig = list(flags)
+    last_idx = len(orig) - 1
+    for i, is_os in enumerate(os_silent):
+        if not is_os:
+            continue
+        prev_alive = i > 0 and orig[i - 1]
+        next_alive = i < last_idx and orig[i + 1]
+        if not prev_alive and not next_alive:
+            flags[i] = False
 
 
 def alive_flags(samples, system_copper=0):
-    flags, prev = [], None
-    os_silent = []
+    flags, os_silent, prev = [], [], None
     for s in samples:
-        changed = prev is not None and s.shot and s.shot != prev
-        audio = audio_on(s.dmacon)
-        alive = not s.box and (audio or bool(
-            changed and (bitplane_dma(s.dmacon, s.bpl_active)
-                         or _custom_copper(s, system_copper)
-                         or s.color_raster)))
+        alive = _sample_alive(s, prev, system_copper)
         flags.append(alive)
-        # Silent screen change on Kickstart's own copper list: isolated
-        # single-sample blips are CLI key-nudge echoes (1> v). Do not gate on
-        # _in_rom(s.pc) because SetPatch/68060.library relocates Exec's idle
-        # loop into Zorro III Fast RAM on wb_boot rungs.
-        os_silent.append(bool(
-            alive and not audio and not s.color_raster
-            and _is_system_copper(s.cop1lc, system_copper)))
+        os_silent.append(_is_os_silent(s, alive, system_copper))
         prev = s.shot or prev
-    orig = list(flags)
-    for i, is_os in enumerate(os_silent):
-        if is_os:
-            prev_alive = i > 0 and orig[i - 1]
-            next_alive = i + 1 < len(orig) and orig[i + 1]
-            if not prev_alive and not next_alive:
-                flags[i] = False
+    _drop_isolated_os_blips(flags, os_silent)
     return flags
 
 
@@ -140,8 +159,9 @@ def is_alert(code):
     have reused, so a value only counts if it decodes: a subsystem id exec
     knows (0x00-0x3F) and a non-zero code. Recoverable alerts count too: a
     "Software Failure" (CPU trap, 0000000x) ends the demo just the same."""
-    return (code is not None and code != 0xFFFFFFFF
-            and code & 0x7FFFFFFF != 0 and ((code >> 24) & 0x7F) <= 0x3F)
+    if code is None or code == 0xFFFFFFFF:
+        return False
+    return (code & 0x7FFFFFFF) != 0 and ((code >> 24) & 0x7F) <= 0x3F
 
 
 def alive_after(samples, flags, i):
@@ -165,7 +185,9 @@ def alert_onset(samples, flags, i):
     sample there is no later one to judge by: playing audio there is not a
     Guru Meditation."""
     s = samples[i]
-    if not is_alert(s.alert) or (i and samples[i - 1].alert == s.alert):
+    if not is_alert(s.alert):
+        return False
+    if i and samples[i - 1].alert == s.alert:
         return False
     if i == len(samples) - 1:
         return not audio_on(s.dmacon)
@@ -178,7 +200,9 @@ def box_onset(samples, flags, i):
     without recognizing the box, its blinks look like recovery. A demo
     that goes on playing after its own alert box (a prompt it draws with
     DisplayAlert) did not crash."""
-    if not samples[i].box or (i and samples[i - 1].box == samples[i].box):
+    if not samples[i].box:
+        return False
+    if i and samples[i - 1].box == samples[i].box:
         return False
     return not alive_after(samples, flags, i)
 
@@ -195,99 +219,208 @@ def restarted_after_playing(samples, flags, i):
         f for f, s in zip(flags[i:], samples[i:]) if s.resets == samples[i].resets)
 
 
-def crash_signal(log):
-    """``(signal, frame)`` of the first crash, or ``(None, None)``."""
-    for e in log.events:
-        if e.get("event") == "halt":
-            return "halt", e.get("frame")
-        if e.get("event") == "exception":
-            vec = e.get("vec")
-            pc = e.get("pc")
-            sig = f"exc:vec{vec}@{pc}" if pc else f"exc:vec{vec}"
-            return sig, e.get("frame")
-    flags = alive_flags(log.samples, log.system_copper)
-    rebooted = False
-    first = {}   # (alert, boot) -> sample index it first showed up at
-    for i, s in enumerate(log.samples):
-        if alert_onset(log.samples, flags, i):
+def _parse_crash_event(e):
+    ev = e.get("event")
+    if ev == "halt":
+        return "halt", e.get("frame")
+    if ev == "exception":
+        vec, pc = e.get("vec"), e.get("pc")
+        sig = f"exc:vec{vec}@{pc}" if pc else f"exc:vec{vec}"
+        return sig, e.get("frame")
+    return None
+
+
+def _event_crash(events):
+    """Earliest ``(signal, frame)`` from emulator halt/exception events."""
+    best = None
+    for e in events:
+        cand = _parse_crash_event(e)
+        if cand is None:
+            continue
+        if best is None or _earlier(cand[1], best[1]):
+            best = cand
+    return best
+
+
+def _earlier(frame_a, frame_b):
+    if frame_a is None:
+        return False
+    if frame_b is None:
+        return True
+    return frame_a < frame_b
+
+
+def _is_reboot_crash(samples, flags, i):
+    """True when sample ``i`` enters a reboot loop or dies after resetting."""
+    s = samples[i]
+    if s.resets < REBOOTS:
+        return False
+    if i > 0 and samples[i - 1].resets == s.resets:
+        return False
+    if restarted_after_playing(samples, flags, i):
+        return False
+    return samples[-1].resets > s.resets or not any(flags[i + 1:])
+
+
+def _sample_crash(samples, flags):
+    """First ``(signal, frame)`` from sample alerts, Guru boxes, or reboots."""
+    for i, s in enumerate(samples):
+        if alert_onset(samples, flags, i):
             return f"alert:{s.alert:08x}", s.frame
-        if box_onset(log.samples, flags, i):
+        if box_onset(samples, flags, i):
             return s.box, s.frame
-        # A reboot loop keeps resetting, or never comes back to life. A
-        # demo may reset the machine itself while it boots (Cubic Dream),
-        # or at its end, and then plays again (Podtekst).
-        if s.resets >= REBOOTS and not rebooted:
-            rebooted = True
-            if restarted_after_playing(log.samples, flags, i):
-                continue
-            if log.samples[-1].resets > s.resets or not any(flags[i + 1:]):
-                return "reboot", s.frame
+        if _is_reboot_crash(samples, flags, i):
+            return "reboot", s.frame
+    return None
+
+
+def crash_signal(log):
+    """``(signal, frame)`` of the chronologically earliest crash, or ``(None, None)``."""
+    ev_hit = _event_crash(log.events)
+    flags = alive_flags(log.samples, log.system_copper)
+    samp_hit = _sample_crash(log.samples, flags)
+    if ev_hit and samp_hit:
+        return ev_hit if _earlier(ev_hit[1], samp_hit[1]) else samp_hit
+    if ev_hit or samp_hit:
+        return ev_hit or samp_hit
     if log.returncode not in (0, 2) and not log.timed_out:
         last = log.samples[-1].frame if log.samples else 0
         return f"emulator-exit:{log.returncode}", last
     return None, None
 
 
+def _ended_frame(samples, flags):
+    if len(flags) <= ENDED_QUIET or any(flags[-ENDED_QUIET:]):
+        return None
+    if not any(flags):
+        return None
+    last = max(i for i, f in enumerate(flags) if f)
+    return samples[last].frame
+
+
+def _has_demo_activity(samples, flags, system_copper):
+    if any(audio_on(s.dmacon) for s in samples):
+        return True
+    return any(_custom_copper(s, system_copper)
+               for f, s in zip(flags, samples) if f)
+
+
+def _is_short_works(log, flags, alive_before, ended):
+    if alive_before < SHORT_ALIVE:
+        return False
+    if not _has_demo_activity(log.samples, flags, log.system_copper):
+        return False
+    return ended is not None or all(flags[-SHORT_ALIVE:])
+
+
+def _had_custom_prepark_frame(samples, system_copper):
+    last_shot = samples[-1].shot
+    return any(
+        _custom_copper(s, system_copper)
+        and bitplane_dma(s.dmacon, s.bpl_active)
+        and bool(s.shot) and s.shot != last_shot
+        for s in samples[:-1])
+
+
+def _had_alive_custom_copper(samples, flags, system_copper):
+    return any(f and _custom_copper(s, system_copper)
+               for f, s in zip(flags, samples))
+
+
+def _parked_demo_activity(log, flags, alive_before, clean_park):
+    if alive_before >= 1 and _had_alive_custom_copper(log.samples, flags, log.system_copper):
+        return True
+    if not clean_park:
+        return False
+    if _had_custom_prepark_frame(log.samples, log.system_copper):
+        return True
+    return alive_before >= 2 and any(audio_on(s.dmacon) for s in log.samples)
+
+
+def _is_clean_exit_short(log, flags, alive_before):
+    """Ultra-short custom-copper or audio intro that exited cleanly back to
+    ROM/CLI (or Demokick's clean script-exit park PC)."""
+    clean_park = log.park_pc if log.park_ok else 0
+    last = log.samples[-1]
+    if not _at_idle(last.pc, clean_park):
+        return False
+    if not _is_system_copper(last.cop1lc, log.system_copper):
+        return False
+    return _parked_demo_activity(log, flags, alive_before, clean_park)
+
+
+def _static_sample_ok(s, system_copper, last_resets):
+    if not _custom_copper(s, system_copper):
+        return False
+    if s.resets != last_resets:
+        return False
+    return bitplane_dma(s.dmacon, s.bpl_active) or s.color_raster
+
+
+def _has_visible_static_frame(log):
+    if len({s.shot for s in log.samples if s.shot}) >= 2:
+        return True
+    if not log.fast_boot or not log.last_shot:
+        return False
+    return rastershot.visible(log.last_shot)
+
+
+def _is_static_custom_copper(log):
+    """Sustained silent static custom-copper display through the end of boot."""
+    if len(log.samples) < WORKS_ALIVE:
+        return False
+    last = log.samples[-1]
+    if log.park_pc and last.pc == log.park_pc:
+        return False
+    tail = log.samples[-WORKS_ALIVE:]
+    if not all(_static_sample_ok(s, log.system_copper, last.resets) for s in tail):
+        return False
+    return _has_visible_static_frame(log)
+
+
+def _resolve_no_activity(log, flags, alive_before, ended):
+    if _is_short_works(log, flags, alive_before, ended):
+        return "works-short"
+    if not log.system_copper:
+        return "no-activity"
+    if _is_clean_exit_short(log, flags, alive_before):
+        return "works-short"
+    if _is_static_custom_copper(log):
+        return "works-short"
+    return "no-activity"
+
+
+def _classify_empty(log):
+    crash, crash_frame = crash_signal(log)
+    if crash is not None:
+        return Verdict("crash", 0, crash=crash, crash_frame=crash_frame)
+    why = "timeout" if log.timed_out else f"exit {log.returncode}"
+    return Verdict("error", 0, crash=f"no-samples ({why})")
+
+
+def _is_short_timeout(log, expected_samples, crash):
+    return crash is None and log.timed_out and len(log.samples) < expected_samples
+
+
+def _pick_verdict(log, flags, crash, alive_before):
+    ended = _ended_frame(log.samples, flags)
+    if alive_before >= WORKS_ALIVE:
+        return ("works" if crash is None else "works-then-crash"), ended
+    if crash is not None:
+        return "crash", ended
+    return _resolve_no_activity(log, flags, alive_before, ended), ended
+
+
 def classify(log, expected_samples):
     if not log.samples:
-        why = "timeout" if log.timed_out else f"exit {log.returncode}"
-        return Verdict("error", 0, crash=f"no-samples ({why})")
+        return _classify_empty(log)
     flags = alive_flags(log.samples, log.system_copper)
     crash, crash_frame = crash_signal(log)
-    if crash is None and len(log.samples) < expected_samples and log.timed_out:
+    if _is_short_timeout(log, expected_samples, crash):
         crash, crash_frame = "timeout", log.samples[-1].frame
-
     alive_before = sum(f for f, s in zip(flags, log.samples)
                        if crash_frame is None or s.frame <= crash_frame)
-    if alive_before >= WORKS_ALIVE:
-        v = "works" if crash is None else "works-then-crash"
-    else:
-        v = "crash" if crash else "no-activity"
-
-    ended = None
-    if len(flags) > ENDED_QUIET and not any(flags[-ENDED_QUIET:]) and any(flags):
-        last = max(i for i, f in enumerate(flags) if f)
-        ended = log.samples[last].frame
-        if v == "no-activity" and alive_before >= SHORT_ALIVE and (
-                any(audio_on(s.dmacon) for s in log.samples)
-                or any(_custom_copper(s, log.system_copper)
-                       for f, s in zip(flags, log.samples) if f)):
-            v = "works-short"
-    if v == "no-activity" and crash is None and log.system_copper:
-        # Ultra-short custom-copper or audio intro that exited cleanly back to
-        # ROM/CLI (or Demokick's clean script-exit park PC).
-        clean_park = log.park_pc if log.park_ok else 0
-        if (_at_idle(log.samples[-1].pc, clean_park)
-                and _is_system_copper(log.samples[-1].cop1lc, log.system_copper)
-                and ((alive_before >= 1
-                      and any(f and _custom_copper(s, log.system_copper)
-                              for f, s in zip(flags, log.samples)))
-                     or (clean_park
-                         and any(_custom_copper(s, log.system_copper)
-                                 and bitplane_dma(s.dmacon, s.bpl_active)
-                                 and s.shot and s.shot != log.samples[-1].shot
-                                 for s in log.samples[:-1]))
-                     or (clean_park
-                         and alive_before >= 2
-                         and any(audio_on(s.dmacon) for s in log.samples)))):
-            v = "works-short"
-        # Sustained silent static custom-copper display through the end of
-        # this boot. Early OS boot lists differ from the bare baseline too;
-        # they cannot prove that a later OS failure screen is an intro.
-        # Fast HD boots (Demokick) can reach a static custom-copper screen
-        # before the first sample, leaving a single screenshot hash; credit
-        # that only when the final frame has visible non-blank contrast and
-        # the CPU has not parked at Demokick's script-exit address.
-        elif (len(log.samples) >= WORKS_ALIVE
-              and not (log.park_pc and log.samples[-1].pc == log.park_pc)
-              and all(_custom_copper(s, log.system_copper)
-                      and bitplane_dma(s.dmacon, s.bpl_active)
-                      and s.resets == log.samples[-1].resets
-                      for s in log.samples[-WORKS_ALIVE:])
-              and (len({s.shot for s in log.samples if s.shot}) >= 2
-                   or (log.fast_boot and bool(log.last_shot)
-                       and rastershot.visible(log.last_shot)))):
-            v = "works-short"
+    v, ended = _pick_verdict(log, flags, crash, alive_before)
     wants = any(e.get("event") == "autoswap-exhausted" for e in log.events)
     return Verdict(v, alive_before, crash, crash_frame, ended, wants)
 
@@ -304,13 +437,7 @@ def _accepted(log, frame, disk):
 def played_swaps(log, swaps, v):
     """The swaps the demo went on to play after: in a run that crashed, a
     disk only counts when WORKS_ALIVE alive samples follow its insert before
-    the crash. A disk forced in where the demo did not want one (a click or
-    a scheduled insert into a megademo that loops on disk 1) crashes it
-    within seconds, or goes in after the crash; that run must not outrank
-    a clean one for "reaching" the disk. Also in a clean run a disk only
-    counts when the drive was read after its insert: a detector firing on a
-    demo that had loaded everything (Guignols Dance 2) inserted a disk
-    nobody wanted."""
+    the crash."""
     swaps = [sw for sw in swaps
              if any(s.last_dma > sw[0] for s in log.samples)]
     if v.crash is None:
@@ -319,9 +446,6 @@ def played_swaps(log, swaps, v):
     return [sw for sw in swaps
             if sum(f for f, s in zip(flags, log.samples)
                    if sw[0] < s.frame <= v.crash_frame) >= WORKS_ALIVE]
-
-
-READ_CYL = 10   # a drive seen this far in was read, not just ID-checked
 
 
 def disks_reached(log, swaps, drives, n):
@@ -333,6 +457,34 @@ def disks_reached(log, swaps, drives, n):
     return min(n, 1 + read + len(swaps))
 
 
+def _record_scheduled(e, log, out):
+    if not _accepted(log, e.get("frame"), e.get("inserted")):
+        return
+    if not any(x[1] == e.get("disk") for x in out):
+        out.append([e.get("frame"), e.get("disk"), "scheduled"])
+
+
+_SWAP_SUFFIX = {
+    "autoswap-click": "+click",
+    "autoswap-click-right": "+rclick",
+}
+
+
+def _apply_swap_event(e, log, out, trigger):
+    ev = e.get("event")
+    if ev in _TRIGGERS:
+        return _TRIGGERS[ev]
+    if ev == "autoswap":
+        out.append([e.get("frame"), e.get("disk"), trigger])
+    elif ev == "scheduled-swap":
+        _record_scheduled(e, log, out)
+    elif ev in _SWAP_SUFFIX and out:
+        out[-1][2] += _SWAP_SUFFIX[ev]
+    elif ev == "autoswap-rollback" and out:
+        out.pop()
+    return trigger
+
+
 def swaps(log):
     """The disk changes the run performed, in order: ``[(frame, disk, how)]``
     where ``how`` is the detector trigger (poll | idle | reread), or
@@ -342,25 +494,5 @@ def swaps(log):
     Inserts the demo refused (rolled back) are dropped."""
     out, trigger = [], "poll"
     for e in log.events:
-        ev = e.get("event")
-        if ev == "swap-poll":
-            trigger = "poll"
-        elif ev == "swap-idle":
-            trigger = "idle"
-        elif ev == "swap-reread":
-            trigger = "reread"
-        elif ev == "autoswap":
-            out.append([e.get("frame"), e.get("disk"), trigger])
-        elif ev == "scheduled-swap" and _accepted(log, e.get("frame"), e.get("inserted")):
-            # Pulses re-insert the same disk: the first insert the demo
-            # took is the one that matters.
-            if not any(x[1] == e.get("disk") for x in out):
-                out.append([e.get("frame"), e.get("disk"), "scheduled"])
-        elif ev == "autoswap-click" and out:
-            out[-1][2] += "+click"
-        elif ev == "autoswap-click-right" and out:
-            out[-1][2] += "+rclick"
-        elif ev == "autoswap-rollback" and out:
-            # The demo refused the disk and got its old one back.
-            out.pop()
+        trigger = _apply_swap_event(e, log, out, trigger)
     return [tuple(x) for x in out]

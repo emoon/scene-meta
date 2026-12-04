@@ -80,6 +80,14 @@ class ReportTest(unittest.TestCase):
                          " works-then-crash, disks loaded n)")
         self.play.assert_called_once_with(patient=False)
 
+    def test_crashed_multidisk_run_does_not_replay_and_works_short_key_run_passes(self):
+        entry = {"title": "x", "events": [{"at": 10, "disk": 2}]}
+        crashed = player.Outcome("a500", Verdict("works-then-crash", 10, crash="halt"), [True], None)
+        self.assertIn("does not replay", self.one(entry, crashed))
+        key_entry = {"title": "x", "events": [{"at": 10, "key": "lmb"}]}
+        self.assertIn("keys needed", self.one(
+            key_entry, self.outcome("works-short", []), self.outcome("no-activity", [])))
+
     def test_patient_both_runs_are(self):
         entry = {"title": "x", "events": [{"at": 10, "until": 40, "disk": 2},
                                           {"at": 15, "key": "lmb"}]}

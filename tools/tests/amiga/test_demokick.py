@@ -84,9 +84,14 @@ class BootCountersAndCleanParkTest(unittest.TestCase):
             _ndjson("peek 740 132", _db_results_hex(last_rc=0xFFFFFFFF)))
         self.assertFalse(demokick._is_clean_park(neg_rc, 0xFFFFFFFF))
 
+        # Non-zero not_run is allowed when at least one program ran cleanly.
         not_run = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(not_run=1)))
-        self.assertFalse(demokick._is_clean_park(not_run, 0))
+            _ndjson("peek 740 132", _db_results_hex(not_run=1, programs_run=1)))
+        self.assertTrue(demokick._is_clean_park(not_run, 0))
+
+        no_prog = demokick._parse_db_results(
+            _ndjson("peek 740 132", _db_results_hex(not_run=1, programs_run=0)))
+        self.assertFalse(demokick._is_clean_park(no_prog, 0))
 
         err = demokick._parse_db_results(
             _ndjson("peek 740 132", _db_results_hex(magic=demokick.DB_ERR, step=8)))
@@ -162,17 +167,69 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             seen["bare_no_jit"] = no_jit
             return 0x1000, 0x2000
 
-        def fake_run_once(r, rf, acts, drives, assign, opts, eb, syscop):
+        def fake_run_once(r, rf, acts, opts):
             seen["run_no_jit"] = opts.no_jit
             return log, None, 0, 0, None
 
         with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
-                mock.patch.object(demokick, "_bare", side_effect=fake_bare), \
                 mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
             demokick.play_one(1, {"title": "T", "machine": "a1200_060"},
                               "a1200", "/rom.rom", no_jit=False)
-        self.assertTrue(seen["bare_no_jit"])
         self.assertTrue(seen["run_no_jit"])
+
+    def test_peek_hex_returns_last_matching_record(self):
+        first = struct.pack(">5I", 0, 0, 0, 0, 0).hex()
+        second = struct.pack(">5I", demokick.GURU_MAGIC, 4, 0x2000, 0, 0).hex()
+        out = _ndjson("peek 6a4 20", first) + _ndjson("peek 6a4 20", second)
+        g = demokick._parse_guru(out)
+        self.assertIsNotNone(g)
+        self.assertEqual(g["vec"], 4)
+
+    def test_should_extend_load_extends_active_cpu_precalc(self):
+        samps = [
+            Sample(frame=(i + 1) * 250, pc=0x8001000 + i * 4, dmacon=0x200,
+                   bplcon0=0, resets=0, df0="", shot="same", last_dma=-1)
+            for i in range(36)
+        ]
+        lg = RunLog(samps, [], 0, False, "")
+        v = verdict.Verdict("no-activity", 0)
+        self.assertTrue(demokick._should_extend_load(lg, v, None, 9000, 0, None))
+
+    def test_causal_reason_precedence_and_guru_verdict_consistency(self):
+        m = machines.BY_NAME["a1200"]
+        ready = player.Ready(
+            {"title": "T", "machine": "a1200", "disks": ["a.adf", "b.adf"],
+             "events": [{"at": 10, "disk": 2}]},
+            m, media.Variant("floppy", ["a.adf", "b.adf"]))
+        samps = [
+            Sample(frame=(i + 1) * 250, pc=demokick.PARK_PC, dmacon=0x200,
+                   bplcon0=0, resets=0, df0="a.adf", shot="same", cyls=[0])
+            for i in range(12)
+        ]
+        log = RunLog(samps, [], 0, False, "")
+        db_no_prog = {"magic": demokick.DB_MAGIC, "programs_run": 0, "last_rc": 0, "step": 11}
+        with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                mock.patch.object(demokick, "_run_once",
+                                  return_value=(log, None, 0, 0, db_no_prog)):
+            res = demokick.play_one(1, ready.entry, "a1200", "/rom.rom")
+        self.assertEqual(res.reason, "park:no-program")
+
+        # When guru overrides a clean "works" verdict, verdict becomes works-then-crash.
+        works_samps = [
+            Sample(frame=(i + 1) * 250, pc=0x2000, dmacon=0x20F,
+                   bplcon0=0, resets=0, df0="a.adf", shot="same", cyls=[40])
+            for i in range(12)
+        ]
+        works_log = RunLog(works_samps, [], 0, False, "")
+        guru = {"vec": 4, "vec_hex": "00000004", "kind": "vec",
+                "pc": "00002000", "sr": "2000", "addr": "00000000"}
+        with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                mock.patch.object(demokick, "_run_once",
+                                  return_value=(works_log, guru, 0, 0, None)):
+            res2 = demokick.play_one(1, ready.entry, "a1200", "/rom.rom")
+        self.assertFalse(res2.passed)
+        self.assertEqual(res2.verdict, "works-then-crash")
+        self.assertEqual(res2.reason, "crash:guru:vec4@00002000")
 
 
 class DbAndWorkerTest(unittest.TestCase):

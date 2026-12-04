@@ -74,8 +74,12 @@ class AlertScreenTest(unittest.TestCase):
         self.assertEqual("", alertshot.box(png("demo_screen.png")))
 
     def test_unreadable_png_is_not_an_alert(self):
+        from scenemeta.amiga import png as pngmod
         self.assertEqual("", alertshot.box(b""))
         self.assertEqual("", alertshot.box(b"\x89PNG\r\n\x1a\nxx"))
+        for bad in (b"\x89PNG\r\n\x1a\n", b"\x89PNG\r\n\x1a\n\0\0\0\x05IHDR"):
+            with self.assertRaises(ValueError):
+                list(pngmod.rows(bad))
 
     def test_solid_red_intuition_title_bar_is_not_a_guru(self):
         # Colour Me AGA exits to a black Intuition screen with a solid red title bar.

@@ -225,11 +225,14 @@ def _says_guru(rows):
     return any(_says(rows, area, mask) for area, mask in GURU_TEMPLATES)
 
 
+ALERT_MAX_ROWS = 140  # all alert boxes sit within y < 134
+
+
 def box(png):
     """Which alert box the screenshot shows: "guru", "task-held" or "" for
     none. A png it cannot read shows none."""
     try:
-        decoded = _rows(png)
+        decoded = _rows(png, max_rows=ALERT_MAX_ROWS)
         next(decoded)  # height; matching uses the decoded rows
         rows = list(decoded)
     except (ValueError, zlib.error, struct.error, StopIteration):

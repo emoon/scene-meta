@@ -32,6 +32,14 @@ def _has_keys(entry):
     return any("key" in e for e in entry.get("events", []))
 
 
+def _evidence(outcome):
+    """Per-disk load booleans, or single-run verdict boolean for key-only runs."""
+    crashed = outcome.verdict.crash is not None
+    if outcome.loaded:
+        return [False] * len(outcome.loaded) if crashed else outcome.loaded
+    return [outcome.verdict.verdict in player.RAN and not crashed]
+
+
 def _one(prod, entry, default, patient=False):
     """The report line of one production. Raises CannotPlay when something
     it needs is missing."""
@@ -41,8 +49,7 @@ def _one(prod, entry, default, patient=False):
     if _has_keys(entry):
         runs.append(("without keys", ready.play(keys=False, patient=patient)))
     # With no disk to put in, the run itself is the evidence.
-    got = [(name, o.verdict.verdict, o.loaded or [o.verdict.works])
-           for name, o in runs]
+    got = [(name, o.verdict.verdict, _evidence(o)) for name, o in runs]
     said = judge(got[0][2], got[1][2] if len(got) > 1 else None)
     detail = "; ".join(
         f"{name}: {v}, disks loaded " + "".join("y" if ok else "n" for ok in ld)

@@ -248,9 +248,46 @@ class ClassifyTest(unittest.TestCase):
         v = verdict.classify(log("c" + "." * 13), 14)
         self.assertEqual(v.verdict, "no-activity")
 
-    def test_short_run_still_going_is_no_activity(self):
+    def test_late_starting_run_still_alive_at_tail_is_works_short(self):
         v = verdict.classify(log("." * 8 + "aaaa"), 12)
-        self.assertEqual(v.verdict, "no-activity")
+        self.assertEqual(v.verdict, "works-short")
+
+    def test_silent_os_screen_still_going_at_tail_is_no_activity(self):
+        lg = shown("." * 8 + "cccc")
+        lg.system_copper = 0x420
+        for s in lg.samples:
+            s.cop1lc = 0x420
+        self.assertEqual(classify_verdict(lg), "no-activity")
+
+    def test_empty_samples_with_halt_or_exception_event_is_crash(self):
+        lg = RunLog([], [{"event": "halt", "frame": 120}], 2, False, "")
+        v = verdict.classify(lg, 10)
+        self.assertEqual((v.verdict, v.crash, v.crash_frame), ("crash", "halt", 120))
+        lg2 = RunLog([], [{"event": "exception", "vec": 4, "pc": "1000", "frame": 50}], 2, False, "")
+        v2 = verdict.classify(lg2, 10)
+        self.assertEqual((v2.verdict, v2.crash, v2.crash_frame), ("crash", "exc:vec4@1000", 50))
+        lg3 = RunLog([], [], 2, False, "")
+        self.assertEqual(verdict.classify(lg3, 10).verdict, "error")
+
+    def test_crash_signal_picks_chronologically_earliest_crash(self):
+        # Sample alert at frame 750 precedes halt event at frame 3000.
+        lg = raised("aaa..", 0x80000004, 2)
+        lg.events.append({"event": "halt", "frame": 3000})
+        self.assertEqual(verdict.crash_signal(lg), ("alert:80000004", 750))
+
+    def test_reboot_loop_after_valid_restart_is_still_detected(self):
+        # First boot plays 10 samples and validly restarts at i=10 (resets=2),
+        # then crashes into a reboot loop at i=13 (resets=3 -> 4).
+        lg = log("a" * 10 + "aaa" + "." * 5)
+        for i, s in enumerate(lg.samples):
+            if i >= 15:
+                s.resets = 4
+            elif i >= 13:
+                s.resets = 3
+            elif i >= 10:
+                s.resets = 2
+        v = verdict.classify(lg, len(lg.samples))
+        self.assertEqual((v.verdict, v.crash), ("works-then-crash", "reboot"))
 
     def test_short_run_that_crashed_is_crash(self):
         v = verdict.classify(raised("aaaa" + "." * 10, 0x8000000B, 5), 14)

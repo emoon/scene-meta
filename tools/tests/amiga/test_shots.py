@@ -28,6 +28,10 @@ class SpreadTest(unittest.TestCase):
     def test_the_count_is_capped(self):
         self.assertEqual(len(shots.spread(list(range(100)), 12)), 12)
 
+    def test_spread_handles_one_and_zero(self):
+        self.assertEqual(shots.spread([1, 2, 3], 1), [1])
+        self.assertEqual(shots.spread([1, 2, 3], 0), [])
+
 
 class ChosenTest(unittest.TestCase):
     def test_only_kept_pictures_of_alive_samples(self):

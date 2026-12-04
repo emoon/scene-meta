@@ -39,8 +39,12 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 def spread(items, n):
     """At most ``n`` of ``items``, evenly spaced, first and last included."""
+    if n <= 0:
+        return []
     if len(items) <= n:
         return list(items)
+    if n == 1:
+        return [items[0]]
     return [items[i * (len(items) - 1) // (n - 1)] for i in range(n)]
 
 
@@ -65,7 +69,7 @@ def running(samples):
     exec) has no such tail."""
     n = len(samples)
     while n and in_rom(samples[n - 1]) \
-            and not samples[n - 1].dmacon & AUDIO_DMA:
+            and not verdict.audio_on(samples[n - 1].dmacon):
         n -= 1
     return n if not all(in_rom(s) for s in samples[:n]) else len(samples)
 
@@ -108,7 +112,8 @@ def capture(prod, entry, default, out):
         if not v.works:
             return meta(prod, entry, name, [], "none", f"did not run: {v.verdict}")
         kept = {int(p.stem) for p in keep.glob("*.png")}
-        picked = chosen(log.samples, verdict.alive_flags(log.samples), kept)
+        flags = verdict.alive_flags(log.samples, log.system_copper)
+        picked = chosen(log.samples, flags, kept)
         if not picked:
             return meta(prod, entry, name, [], "none", "no picture worth keeping")
         dest = out / str(prod)
