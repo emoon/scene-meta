@@ -765,6 +765,7 @@ area = [320, 256]
 title = "Impassioned"
 group = "Onslaught"
 source = "script"
+machine = "a500_1mb"
 end = 710.0
 ending = "loop"
 area = [368, 285]
@@ -1232,14 +1233,14 @@ title = "In Memory Of..."
 group = "PuReL4m3rs"
 source = "ai"
 result = "unknown"
+run = "Demos/Alchimie2007/InMemoryOf.../InMemoryOf..."
 note = "The bundled launcher reaches the screen-mode requester. After accepting a mode, the display stays black."
 
 [demozoo.49760]
 title = "In Monaco"
 group = "Desire"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 
 [demozoo.156022]
 title = "In My Dreams"
@@ -1262,7 +1263,7 @@ area = [640, 256]
 title = "In No Sense, Nonsense Intro"
 group = "20th Century Of Noise"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 runs_best_on = "a1200_060"
 
 [demozoo.167333]
@@ -1408,6 +1409,7 @@ title = "Incision"
 group = "Exploder"
 source = "script"
 machine = "a1200_030"
+run = "incision/start_8mb"
 end = 631.3
 ending = "exit"
 area = [688, 160]
@@ -2149,8 +2151,7 @@ area = [320, 256]
 title = "Inside Deluxe"
 group = "Degeneration"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 end = 240.9
 ending = "exit"
 area = [640, 256]
@@ -4554,8 +4555,7 @@ area = [640, 256]
 title = "Invit"
 group = "Nature"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_030"
 end = 84.0
 ending = "exit"
 area = [320, 200]
@@ -4882,6 +4882,7 @@ title = "It Takes a Nation of Millions to Hold Us Back Part 2"
 group = "New Style Inc"
 source = "ai"
 result = "broken"
+run = "demo2"
 note = "The bundled starter jumps into a fixed memory address and faults when booted from this package. The direct demo2 launch also fails to reach the demo."
 
 [demozoo.214785]

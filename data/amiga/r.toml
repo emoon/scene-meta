@@ -211,7 +211,7 @@ area = [320, 200]
 title = "Radianze"
 group = "Contraz"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [320, 256]
 
@@ -620,7 +620,7 @@ area = [320, 272]
 title = "Randomized.sheep"
 group = "Loonies"
 source = "script"
-machine = "a1200_060"
+machine = "a1200_030"
 end = 182.8
 ending = "still"
 area = [640, 256]
@@ -1816,7 +1816,7 @@ area = [368, 247]
 title = "Recycled"
 group = "Ephidrena"
 source = "script"
-machine = "a1200"
+machine = "a1200_060"
 area = [320, 256]
 
 [demozoo.270678]
@@ -3099,8 +3099,7 @@ area = [640, 268]
 title = "Reverse"
 group = "Vertical Syndicate"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_030"
 area = [640, 538]
 
 [demozoo.222123]
@@ -3442,7 +3441,6 @@ source = "ai"
 machine = "a500_2mb_chip"
 boot = "floppy"
 events = [{ at = 22.0, key = "1" }, { at = 22.3, key = "return" }]
-run = "film"
 area = [640, 256]
 
 [demozoo.210960]
@@ -3630,7 +3628,7 @@ area = [704, 272]
 title = "Riot"
 group = "Appendix"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 end = 272.6
 ending = "exit"
@@ -3660,7 +3658,7 @@ area = [686, 259]
 title = "Ripoff"
 group = "dA PoSSu"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 end = 130.3
 ending = "exit"
 area = [320, 271]
@@ -4475,7 +4473,7 @@ area = [320, 256]
 title = "Rouge-o-Matic"
 group = "Copy And Paste Productions"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 end = 668.6
 ending = "loop"
 area = [320, 256]
@@ -4593,7 +4591,7 @@ area = [208, 192]
 title = "RR-i01"
 group = "Brygada RR"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 end = 307.0
 ending = "exit"
 area = [640, 256]

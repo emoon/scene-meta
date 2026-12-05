@@ -1,5 +1,5 @@
 Entries by what the gate last saw of them.
 
-pass  18853
-fail    155
-error    11
+pass  18761
+fail    251
+error     7

@@ -1569,6 +1569,7 @@ title = "3D Demo"
 group = "Anarchy"
 source = "script"
 machine = "a1200"
+disks = ["arc-3d-1.dms", "arc-3d-2.dms"]
 
 [demozoo.262906]
 title = "3D Demo"

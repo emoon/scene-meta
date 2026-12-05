@@ -182,7 +182,7 @@ area = [320, 256]
 title = "Ultimate 1000"
 group = "Project R3D"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 
 [demozoo.209062]
@@ -276,7 +276,7 @@ area = [336, 280]
 title = "Ultimate Stress"
 group = "Bomb Squad"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200_fast"
 runs_best_on = "a1200_060"
 area = [326, 259]
 

@@ -126,6 +126,7 @@ area = [928, 288]
 title = "vaihda"
 group = "Jumalauta"
 source = "script"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [320, 255]
 
@@ -1247,6 +1248,7 @@ title = "Velocity"
 group = "Creative Minds"
 source = "ai"
 result = "unsupported"
+run = "demo"
 note = "requires PowerPC / PowerUP and CyberGraphX RTG (ELF e_machine=0x14)"
 
 [demozoo.228689]
@@ -1851,6 +1853,7 @@ title = "Virtual"
 group = "Skahn-X"
 source = "ai"
 result = "crashes-later"
+run = "virtual.exe"
 note = "a1200_ks31 stays white with audio after ~170s. a1200_060_ks31 shows Software Failure #80000005 at ~70s."
 
 [demozoo.250792]
@@ -2154,8 +2157,7 @@ area = [320, 256]
 title = "Vittuliukaste -Vittu, pakko kai tää on julkasta ku tuli tehtyä-"
 group = "Poro"
 source = "ai"
-machine = "a1200_030"
-result = "crashes-later"
+machine = "a1200_060"
 note = "Use a1200_030 to reach the ending text, with crashes-later for the confirmed divide-by-zero."
 
 [demozoo.247637]
@@ -2338,6 +2340,7 @@ title = "Volta10000"
 group = "Mankind"
 source = "ai"
 result = "unsupported"
+run = "volta1oooo.exe"
 note = "The mirrored Volta10000 build looks for WarpOS powerpc.library at startup. The tested Amiberry build and machine presets are 68k-only."
 
 [demozoo.122376]
@@ -2396,8 +2399,7 @@ area = [624, 256]
 title = "Vote For Evilbot! Amiga Edition"
 group = "Czhulhu"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 events = [{ at = 30.0, key = "lamiga_v" }]
 area = [640, 256]
 

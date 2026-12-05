@@ -652,7 +652,6 @@ title = "Khold"
 group = "Tulou / Traktor"
 source = "ai"
 machine = "a1200_fast"
-events = [{ at = 18.0, key = "lmb" }]
 area = [320, 256]
 
 [demozoo.238076]
@@ -742,8 +741,7 @@ area = [320, 259]
 title = "Kick the Sofa"
 group = "Focus Design"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 run = "demo.exe"
 end = 250.0
 ending = "loop"
@@ -1470,7 +1468,7 @@ area = [672, 254]
 title = "Knitfellas"
 group = "Focus Design"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [320, 200]
 

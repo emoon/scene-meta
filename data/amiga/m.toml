@@ -162,6 +162,7 @@ area = [320, 209]
 title = "Mad But True"
 group = "Beyond"
 source = "script"
+events = [{ at = 5.0, key = "lmb" }]
 area = [640, 200]
 
 [demozoo.147663]
@@ -395,7 +396,7 @@ area = [320, 200]
 title = "Magic"
 group = "Nah-Kolor"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 run = "Magic"
 area = [640, 256]
@@ -621,7 +622,7 @@ area = [320, 256]
 title = "Magnetic Dreams"
 group = "Digital"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200"
 area = [365, 279]
 
 [demozoo.234225]
@@ -1706,7 +1707,7 @@ area = [192, 276]
 title = "Mathik"
 group = "Mathic Entertainment"
 source = "ai"
-machine = "a500_1mb"
+machine = "a500_1mb_chip"
 disks = ["MATHIC-MegademoA.DMS", "MATHIC-MegademoB.DMS"]
 events = [{ at = 385.0, disk = 2 }, { at = 390.0, key = "lmb" }]
 area = [768, 288]
@@ -1850,7 +1851,7 @@ note = "the sweep only reached disk 1 of 2"
 title = "Maximum Overdrive 2 Intro"
 group = "Rage"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 area = [640, 256]
 
 [demozoo.6832]
@@ -1892,6 +1893,7 @@ area = [320, 256]
 title = "Maximum Velocity"
 group = "The Silents"
 source = "script"
+machine = "a500_1mb"
 area = [320, 256]
 
 [demozoo.340235]
@@ -2868,6 +2870,7 @@ title = "Mega-Demo"
 group = "Treacl"
 source = "ai"
 result = "crashes-later"
+disks = ["Treacl-MegademoA.dms", "Treacl-MegademoB.dms", "Treacl-MegademoC.dms"]
 note = "Disk A boots and the A-to-B swap can load. The timed B-to-C transition hits alert 00000004 before disk C loads."
 
 [demozoo.19014]
@@ -2992,6 +2995,7 @@ area = [640, 256]
 title = "Megadef Downsmashing Intro"
 group = "Cannon"
 source = "script"
+machine = "a500_512k"
 end = 19.5
 ending = "exit"
 area = [640, 256]
@@ -3022,6 +3026,7 @@ title = "Megademo"
 group = "Budbrain"
 source = "ai"
 result = "broken"
+disks = ["BUDBRAIN-Megademo1a.dms", "BUDBRAIN-Megademo1b.dms"]
 note = "The player can reinsert disk 1 and resume the movie loader. The tested timing did not confirm disk 2 loading before the return swap."
 
 [demozoo.2183]
@@ -3098,6 +3103,7 @@ title = "Megademo"
 group = "Balloons"
 source = "ai"
 result = "broken"
+disks = ["BALLOONS-MegademoA.dms", "BALLOONS-MegademoB.dms"]
 note = "Disk A stalls on a blank screen on the default A500 and double-faults at about 27 s on the 1 MB A500. Both DMS archives pass their integrity test."
 
 [demozoo.145642]
@@ -3206,6 +3212,7 @@ area = [352, 256]
 title = "Megademo"
 group = "Intuition"
 source = "script"
+events = [{ at = 5.0, key = "lmb" }]
 area = [640, 200]
 
 [demozoo.167317]
@@ -3383,6 +3390,7 @@ area = [640, 259]
 title = "Megademo"
 group = "Punk Croc Crew"
 source = "script"
+events = [{ at = 5.0, key = "lmb" }]
 area = [640, 200]
 
 [demozoo.217769]
@@ -3464,7 +3472,7 @@ area = [640, 256]
 title = "Megademo"
 group = "Death Handlers"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 disks = ["DH-MegademoA.adf", "DH-MegademoB.adf"]
 events = [{ at = 106.0, disk = 2 }, { at = 111.0, key = "lmb" }]
 area = [320, 255]
@@ -3667,7 +3675,6 @@ title = "Megademo"
 group = "Abyss"
 source = "script"
 machine = "a500_1mb"
-run = "2"
 end = 215.7
 ending = "loop"
 area = [320, 256]
@@ -4529,7 +4536,7 @@ title = "Megademo III"
 group = "Cybornetics"
 source = "script"
 machine = "a1200"
-events = [{ at = 30.0, key = "lmb" }, { at = 60.0, key = "lmb" }]
+events = [{ at = 60.0, key = "lmb" }]
 end = 71.3
 ending = "exit"
 area = [704, 284]
@@ -5014,7 +5021,7 @@ area = [352, 280]
 title = "Melon Vibes (Partymix)"
 group = "Grillcrew"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200"
 area = [320, 220]
 
 [demozoo.79441]
@@ -6631,7 +6638,7 @@ area = [320, 256]
 title = "Mild Fantasy Violence"
 group = "Haujobb"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [320, 256]
 
@@ -7508,7 +7515,7 @@ area = [640, 256]
 title = "Ministry of funny afros"
 group = "Ananasmurska"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [320, 200]
 
@@ -7626,6 +7633,7 @@ area = [320, 266]
 title = "Mintro 4"
 group = "Plague"
 source = "script"
+machine = "a500_2mb_chip"
 area = [288, 262]
 
 [demozoo.216944]
@@ -8993,7 +9001,7 @@ area = [320, 200]
 title = "Motion: Origin II"
 group = "Bomb"
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 disks = ["motion1.dms", "motion2.dms"]
 events = [{ at = 77.7, disk = 2 }]
 area = [640, 516]
@@ -9820,6 +9828,7 @@ area = [320, 256]
 title = "Mushroom Every Where"
 group = "Trance Inc."
 source = "script"
+machine = "a500_1mb"
 end = 70.1
 ending = "exit"
 area = [640, 256]
@@ -10328,6 +10337,7 @@ title = "Myster & Tremor The Demor"
 group = "Embassy"
 source = "script"
 machine = "a1200_fast"
+run = "execute.me"
 
 [demozoo.158491]
 title = "Mysterious"

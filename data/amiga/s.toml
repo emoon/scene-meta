@@ -35,7 +35,6 @@ area = [320, 256]
 title = "S.M.A.S.H The Beast - intro"
 group = "Complex"
 source = "ai"
-events = [{ at = 19.0, key = "lmb" }]
 
 [demozoo.288]
 title = "S.M.U.D.O.-tro"
@@ -700,6 +699,7 @@ title = "SAP2k4slide"
 group = "ArtWay"
 source = "ai"
 result = "unknown"
+run = "SAP2k4_beta/sap2k4slide"
 note = "The stock 68060 preset remains below the activity threshold after launching the slideshow. A temporary interpreter run progressed farther with JIT disabled."
 
 [demozoo.252374]
@@ -2820,7 +2820,7 @@ area = [640, 259]
 title = "Shadow Fighter"
 group = "Up Rough"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [640, 256]
 
@@ -3027,6 +3027,7 @@ area = [640, 288]
 title = "Shave Off Your Moustache"
 group = "The Pornos"
 source = "script"
+machine = "a1200_060"
 end = 139.4
 ending = "still"
 area = [640, 512]
@@ -4385,8 +4386,7 @@ area = [352, 287]
 title = "Sine Intro"
 group = "Miracle / Rebels"
 source = "ai"
-result = "broken"
-note = "The intro triggers an address-error Guru on the A500. With 512 KB and Kickstart 1.2 it repeatedly reboots, and the generated A500 floppy also fails with $00000003."
+machine = "a1200_030"
 
 [demozoo.241452]
 title = "Sine Intro"
@@ -9399,7 +9399,7 @@ area = [336, 288]
 title = "Spitfire & Ruff Neck BBS Informer"
 group = "Awesome"
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 
 [demozoo.4685]
 title = "Spitz"
@@ -10344,6 +10344,7 @@ title = "Star Truk Cow do you really think you are"
 group = "PureLamers"
 source = "ai"
 result = "unknown"
+run = "Karate"
 note = "The script starts Karate and reaches screen selection. The display stays black after the mode is accepted."
 
 [demozoo.377258]
@@ -10757,6 +10758,7 @@ title = "Stavro's Starwars"
 group = "Dangerous Darkys"
 source = "script"
 machine = "a1200"
+run = "start"
 area = [352, 280]
 
 [demozoo.182382]
@@ -11227,8 +11229,7 @@ area = [320, 257]
 title = "Storm Rider"
 group = "Focus Design"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 area = [640, 256]
 
 [demozoo.230209]
@@ -11599,8 +11600,7 @@ area = [640, 256]
 title = "Strukton"
 group = "Focus Design"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 end = 215.0
 ending = "loop"
 area = [320, 200]
@@ -12811,7 +12811,7 @@ area = [320, 256]
 title = "Supercool"
 group = "Supergroup"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 end = 290.0
 ending = "loop"
@@ -12847,7 +12847,7 @@ area = [224, 268]
 title = "Supergrisen"
 group = "Logic Design"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [320, 256]
 
@@ -12873,7 +12873,7 @@ area = [640, 256]
 title = "Superkewl"
 group = "Supergroup"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 end = 250.0
 ending = "loop"
@@ -14156,7 +14156,7 @@ area = [320, 255]
 title = "Szopenduck"
 group = "Przyjaciele Stefana B."
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 
 [demozoo.6580]

@@ -1007,7 +1007,7 @@ area = [640, 256]
 title = "We Are Huge"
 group = "Giants"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 end = 125.9
 ending = "exit"
 area = [320, 284]
@@ -1912,7 +1912,7 @@ area = [656, 264]
 title = "Wer Braucht Torus Eigentlich?"
 group = "Bluebox Cinematique Gmbh"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [640, 256]
 
@@ -3445,6 +3445,7 @@ title = "World of Confusion"
 group = "Vomit"
 source = "script"
 machine = "a1200"
+disks = ["VOMIT-WorldOfConfusA.adf", "VOMIT-WorldOfConfusB.dms"]
 
 [demozoo.88611]
 title = "World of Confusion"

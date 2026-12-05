@@ -467,7 +467,7 @@ area = [320, 200]
 title = "Faking it Oldschool"
 group = "Paradontax"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [320, 200]
 
@@ -1479,6 +1479,7 @@ title = "Feel Thirsty"
 group = "PureLamers"
 source = "ai"
 result = "unknown"
+run = "FeelThirsty/Run_AllSystems_AHI_DBM"
 note = "The AHI/DBM launcher reaches the screen-mode requester and then stays black. The rendering or audio initialization failure remains unresolved."
 
 [demozoo.95396]
@@ -2759,7 +2760,7 @@ area = [320, 256]
 title = "First Demo"
 group = "Model"
 source = "ai"
-machine = "a500_2mb_chip"
+machine = "a1200"
 area = [320, 270]
 
 [demozoo.22198]
@@ -5549,6 +5550,7 @@ area = [320, 259]
 title = "FlipTrOo"
 group = "Therapy"
 source = "script"
+machine = "a1200"
 end = 141.7
 ending = "exit"
 area = [704, 268]
@@ -5727,6 +5729,7 @@ title = "Flow"
 group = "Kangooroo"
 source = "ai"
 result = "unsupported"
+run = "kng-flow_uncr.exe"
 note = "requires PowerPC board (powerpc.library)"
 
 [demozoo.118352]
@@ -5743,7 +5746,7 @@ area = [640, 256]
 title = "Flower"
 group = "Dole"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 
 [demozoo.9851]
 title = "Flower Power"
@@ -6078,6 +6081,7 @@ area = [704, 264]
 title = "Footsteps"
 group = "Suburban Base"
 source = "script"
+machine = "a1200"
 area = [736, 272]
 
 [demozoo.249053]
@@ -7227,9 +7231,7 @@ area = [640, 536]
 title = "Friends"
 group = "Keso"
 source = "script"
-machine = "a1200"
-end = 209.7
-ending = "exit"
+machine = "a1200_fast"
 area = [320, 255]
 
 [demozoo.219601]
@@ -7683,7 +7685,7 @@ area = [320, 254]
 title = "Fuck Off"
 group = "Hard Boyling Boys"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200_fast"
 area = [320, 256]
 
 [demozoo.241306]
@@ -8011,7 +8013,7 @@ area = [640, 259]
 title = "Fulligrin"
 group = "Traktor"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200"
 runs_best_on = "a1200_060"
 end = 15.7
 ending = "still"

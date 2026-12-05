@@ -508,7 +508,7 @@ area = [640, 256]
 title = "Capsule"
 group = "Appendix"
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 run = "Start.exe"
 area = [640, 197]
@@ -542,7 +542,7 @@ area = [306, 256]
 title = "Carbon"
 group = "Tulou"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 end = 249.9
 ending = "exit"
 area = [320, 256]
@@ -1249,6 +1249,7 @@ area = [352, 288]
 title = "Chaos"
 group = "Fi-Re Crew"
 source = "script"
+machine = "a1200"
 area = [320, 128]
 
 [demozoo.248129]
@@ -1379,14 +1380,12 @@ area = [640, 270]
 title = "Cheap Demo"
 group = "Phoenix"
 source = "script"
-events = [{ at = 60.0, key = "lmb" }]
 area = [345, 279]
 
 [demozoo.227992]
 title = "Cheap Demo Release 2"
 group = "Phoenix"
 source = "script"
-events = [{ at = 60.0, key = "lmb" }]
 area = [345, 279]
 
 [demozoo.223726]
@@ -1486,7 +1485,7 @@ area = [320, 256]
 title = "Checkerboard Madness"
 group = "Void"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 run = "CBMadness"
 area = [320, 256]
 
@@ -4145,8 +4144,7 @@ note = "the sweep only reached disk 1 of 2"
 title = "Conqueror"
 group = "Depth"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 area = [320, 200]
 
 [demozoo.263753]
@@ -7620,6 +7618,7 @@ title = "Cubic Dream"
 group = "Tristar and Red Sector Inc."
 source = "ai"
 result = "crashes-later"
+disks = ["TRSI-CubicDream-A.DMS", "TRSI-CubicDream-B.DMS"]
 note = "Both stock A1200 and a1200_030 reach the dragon crest, then raise #8000000a by ~45s."
 
 [demozoo.277033]
@@ -7729,7 +7728,7 @@ area = [320, 255]
 title = "Cute Little Monster"
 group = "Outlaws"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 area = [640, 256]
 
 [demozoo.222140]

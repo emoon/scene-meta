@@ -2881,7 +2881,7 @@ area = [320, 256]
 title = "Adrenalin"
 group = "Nerve Axis"
 source = "script"
-runs_best_on = "a1200_060"
+machine = "a1200"
 area = [320, 256]
 
 [demozoo.27958]
@@ -3411,7 +3411,6 @@ area = [320, 256]
 title = "Akira"
 group = "Balance"
 source = "script"
-events = [{ at = 85.0, key = "lmb" }]
 area = [644, 278]
 
 [demozoo.212064]
@@ -4577,6 +4576,7 @@ title = "Amiga Ruled"
 group = "Division Zero"
 source = "ai"
 result = "unknown"
+run = "div0-amigaruled/Div0-AmigaRuled"
 note = "The bundled Div0-AmigaRuled launcher starts the loader. The 68060 stalls there, including with JIT disabled."
 
 [demozoo.27859]
@@ -8477,7 +8477,7 @@ area = [320, 281]
 title = "Anty Ceskie Demo"
 group = "Sieg Heil!"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 runs_best_on = "a1200_060"
 run = "sh!-acd.main"
 end = 22.0
@@ -9937,8 +9937,7 @@ area = [320, 250]
 title = "Aulun Baulund"
 group = "Focus Design"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 end = 207.6
 ending = "exit"
 area = [320, 200]
@@ -10256,7 +10255,6 @@ area = [320, 268]
 title = "Axel's 20th Demo"
 group = "Axel Retro-Software"
 source = "script"
-events = [{ at = 45.0, key = "lmb" }]
 area = [640, 268]
 
 [demozoo.234798]

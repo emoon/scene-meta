@@ -212,6 +212,7 @@ title = "Zdzich"
 group = "Roger / Kylo / Booshman"
 source = "ai"
 result = "unknown"
+run = "zdzich/start"
 note = "The slideshow plays when its directory is copied to RAM:Zdzich before ScalaMMPlayer starts. The packaged launcher and current entry fields do not perform that staging."
 
 [demozoo.247810]

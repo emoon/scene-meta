@@ -1359,7 +1359,7 @@ area = [325, 223]
 title = "Harre Krishna Homeboys"
 group = "Resolution"
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 area = [640, 259]
 
 [demozoo.225627]
@@ -1446,7 +1446,7 @@ area = [414, 280]
 title = "Hate"
 group = "Fanatic"
 source = "ai"
-machine = "a1200_060"
+machine = "a1200_fast"
 run = "Hate.exe"
 assign = { Hate = "Demo:" }
 area = [640, 512]
@@ -1970,6 +1970,7 @@ title = "Heat"
 group = "Stone Arts"
 source = "ai"
 result = "unsupported"
+run = "dIsAsteR!.exe"
 note = "Confirmed: standalone StoneArts-Heat40k (37,924 bytes, HUNK) is hidden by MAX_VARIANTS=3; passes full 180s gate when cap is raised in memory."
 
 [demozoo.152798]
@@ -2020,8 +2021,7 @@ area = [320, 266]
 title = "Heavy Cargo"
 group = "Focus Design"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 area = [320, 180]
 aspect = "16:9"
 
@@ -2206,6 +2206,7 @@ title = "Hello World"
 group = "Pure Nooobz"
 source = "ai"
 result = "unknown"
+run = "Hello_World/Hello_World"
 note = "Hello_World/Hello_World runs mpega asynchronously (needs mpega.library, absent from the tested Workbench setup) and then '/' to ascend to the archive root for Karate, which fails because player.py mounts Hello_World/ as the HD root."
 
 [demozoo.294589]
@@ -3928,6 +3929,7 @@ area = [320, 200]
 title = "Hot Download"
 group = "Katharsis"
 source = "script"
+machine = "a500_512k"
 end = 14.6
 ending = "still"
 area = [320, 200]

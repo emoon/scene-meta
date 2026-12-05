@@ -228,7 +228,7 @@ area = [320, 200]
 title = "ochFrommaDeVar"
 group = "Browallia / dIS / Balder"
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 run = "ochFrommaDeVar.nukleus.jrp02"
 end = 45.0
@@ -396,6 +396,7 @@ area = [352, 281]
 title = "Odyssey Preview"
 group = "Alcatraz"
 source = "script"
+machine = "a1200_060"
 area = [320, 256]
 
 [demozoo.257090]
@@ -1215,7 +1216,7 @@ area = [320, 232]
 title = "One Screen for Bonkers"
 group = "Tulou"
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [640, 256]
 
@@ -2337,6 +2338,7 @@ title = "Outsider"
 group = "Outsiders"
 source = "ai"
 result = "unknown"
+run = "outsider"
 note = "Use the included outsider launcher to see the logo. The short silent sequence returns cleanly, with too few changing frames to pass the current gate."
 
 [demozoo.268585]

@@ -23,8 +23,7 @@ area = [320, 256]
 title = "G-Spot"
 group = "Loveboat"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 end = 256.7
 ending = "exit"
 area = [624, 200]
@@ -1964,6 +1963,7 @@ title = "GodsInTheGarden"
 group = "PureLamers"
 source = "ai"
 result = "unknown"
+run = "GodsInTheGarden/Run_AmigaWithCustomChip"
 note = "The native custom-chip launcher reaches screen selection and then goes black. Running the engine alone leaves out the production script."
 
 [demozoo.24876]
@@ -3089,8 +3089,7 @@ area = [330, 266]
 title = "Grid 2"
 group = "Nature"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 run = "Nature-Grid2final.uncr"
 end = 494.0
 ending = "exit"
@@ -3479,7 +3478,7 @@ area = [320, 268]
 title = "Guess Who"
 group = "Tronix"
 source = "script"
-runs_best_on = "a1200_060"
+machine = "a500_512k"
 end = 63.2
 ending = "exit"
 area = [320, 256]
@@ -3684,6 +3683,7 @@ area = [640, 380]
 title = "Guru Panic"
 group = "Kongoman"
 source = "script"
+machine = "a500_512k"
 
 [demozoo.18020]
 title = "Guru64"

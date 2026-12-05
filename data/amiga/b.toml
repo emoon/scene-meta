@@ -636,8 +636,7 @@ area = [352, 320]
 title = "Badabing"
 group = "Focus Design"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 area = [320, 200]
 
 [demozoo.25679]
@@ -1229,7 +1228,6 @@ area = [327, 267]
 title = "Basic Instinct BBS"
 group = "Suspiria / Scoopex"
 source = "script"
-machine = "a500_ks12_512k"
 runs_best_on = "a1200_060"
 area = [320, 256]
 
@@ -1498,7 +1496,7 @@ area = [400, 285]
 title = "BayPack"
 group = "Dekadence"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [320, 200]
 
@@ -2248,6 +2246,7 @@ title = "Beam Riders"
 group = "Haujobb / Ghostown"
 source = "script"
 machine = "a1200_030"
+run = "BeamRiders/Beam Riders"
 end = 302.0
 ending = "exit"
 area = [320, 180]
@@ -2785,6 +2784,7 @@ area = [344, 163]
 title = "Best Before 2000"
 group = "ITB"
 source = "script"
+machine = "a1200"
 end = 116.1
 ending = "exit"
 area = [320, 256]
@@ -2902,7 +2902,7 @@ area = [704, 256]
 title = "Beut"
 group = "Phase Truce"
 source = "script"
-machine = "a1200"
+machine = "a1200_030"
 area = [320, 256]
 
 [demozoo.229371]
@@ -3891,7 +3891,7 @@ area = [640, 200]
 title = "Bizarre Love Triangle"
 group = "Haujobb / Depth / Tristar and Red Sector Inc."
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 end = 324.5
 ending = "exit"
@@ -4306,6 +4306,7 @@ title = "Blastromiga"
 group = "nujack / Altraz"
 source = "script"
 machine = "a1200"
+run = "Blastromiga/Blastromiga"
 
 [demozoo.159767]
 title = "Blaszczykowski"
@@ -5229,6 +5230,7 @@ title = "Blurya"
 group = "Phibrizzo"
 source = "ai"
 result = "unknown"
+run = "Blurya"
 note = "Both native executables reach the same static white screen on A1200/060 KS3.1. The tested floppy boot also lacks animation."
 
 [demozoo.229633]
@@ -5699,7 +5701,6 @@ title = "Bol Boller"
 group = "Depth"
 source = "ai"
 machine = "a1200"
-events = [{ at = 18.0, key = "p" }, { at = 18.2, key = "r" }, { at = 18.4, key = "e" }, { at = 18.6, key = "t" }, { at = 18.8, key = "e" }, { at = 19.0, key = "e" }, { at = 19.2, key = "n" }]
 run = "Depth.BolBoller.exe"
 area = [640, 512]
 
@@ -5867,6 +5868,7 @@ title = "Bong"
 group = "Contraz"
 source = "script"
 machine = "a1200_fast"
+run = "ctz-bong.runme"
 end = 61.7
 ending = "exit"
 area = [320, 256]
@@ -6041,6 +6043,7 @@ area = [768, 268]
 title = "Boogietown"
 group = "Rave Network Overscan / Ghostown"
 source = "script"
+machine = "a1200"
 runs_best_on = "a1200_060"
 run = "boogietown.exe"
 area = [320, 200]
@@ -6154,6 +6157,7 @@ title = "Booring Trip"
 group = "Fresh"
 source = "ai"
 result = "unsupported"
+run = "freshwos/demo"
 note = "requires PowerPC / WarpOS (powerpc.library, chunkyppc.library)"
 
 [demozoo.24234]
@@ -7214,7 +7218,7 @@ area = [640, 528]
 title = "Borntro"
 group = "Selfesteem"
 source = "script"
-machine = "a500_2mb_chip"
+machine = "a1200"
 area = [320, 256]
 
 [demozoo.239485]
@@ -7976,6 +7980,7 @@ title = "Breathtaker"
 group = "Virtual Dreams"
 source = "script"
 machine = "a1200_fast"
+run = "BreathTaker!"
 end = 222.3
 ending = "exit"
 area = [312, 160]

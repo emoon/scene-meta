@@ -25,7 +25,6 @@ title = "T.I.L.T."
 group = "Fun Factory"
 source = "script"
 machine = "a1200"
-events = [{ at = 30.0, key = "lmb" }]
 area = [656, 256]
 
 [demozoo.224462]
@@ -278,7 +277,6 @@ area = [320, 256]
 title = "Tangalanga Remix"
 group = "El Traductor"
 source = "script"
-run = "1"
 area = [320, 268]
 
 [demozoo.5338]
@@ -1307,7 +1305,7 @@ area = [352, 280]
 title = "Testiclo"
 group = "The Magic Guild / Cadaver"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200"
 runs_best_on = "a1200_060"
 area = [336, 280]
 
@@ -1506,7 +1504,7 @@ area = [320, 256]
 [demozoo.313960]
 title = "Texture Demo 5"
 source = "script"
-machine = "a500_ks12"
+machine = "a1200"
 end = 16.8
 ending = "loop"
 area = [320, 256]
@@ -2035,6 +2033,7 @@ area = [704, 564]
 title = "The Beginning"
 group = "Unreal"
 source = "script"
+machine = "a500_ks12"
 area = [640, 266]
 
 [demozoo.221432]
@@ -2453,8 +2452,7 @@ area = [704, 280]
 title = "The Comet"
 group = "Focus Design"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 area = [320, 200]
 
 [demozoo.8589]
@@ -2881,7 +2879,7 @@ area = [640, 256]
 title = "The Earth Buildings"
 group = "Tulou / Traktor"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 area = [320, 256]
 
@@ -3057,8 +3055,7 @@ area = [320, 256]
 title = "The End Of Time"
 group = "Nature"
 source = "script"
-machine = "a1200_fast"
-runs_best_on = "a1200_060"
+machine = "a1200_030"
 end = 271.7
 ending = "loop"
 area = [320, 200]
@@ -5094,7 +5091,7 @@ area = [640, 256]
 title = "The Pest"
 group = "Gothic"
 source = "script"
-machine = "a500_1mb"
+machine = "a1200"
 area = [320, 256]
 
 [demozoo.210015]
@@ -5213,8 +5210,7 @@ area = [624, 180]
 title = "The Prophecy Returns"
 group = "Nah-Kolor"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 area = [640, 180]
 aspect = "16:9"
 
@@ -5265,6 +5261,7 @@ area = [368, 288]
 title = "The Punishment"
 group = "Syntex"
 source = "script"
+machine = "a500_2mb_chip"
 end = 45.8
 ending = "exit"
 area = [640, 266]
@@ -5959,6 +5956,7 @@ title = "The Squirt"
 group = "3 Amigos"
 source = "script"
 machine = "a1200_060"
+run = "TheSquirt/start_08mb"
 end = 342.8
 ending = "still"
 area = [704, 256]
@@ -8139,7 +8137,6 @@ title = "TLU-4K"
 group = "Tulou"
 source = "script"
 machine = "a1200_fast"
-events = [{ at = 90.0, key = "lmb" }]
 end = 90.2
 ending = "exit"
 area = [320, 256]
@@ -8245,6 +8242,7 @@ group = "Sensible"
 source = "script"
 machine = "a1200_060"
 events = [{ at = 40.0, key = "ramiga_o" }]
+run = "Start"
 end = 345.0
 ending = "still"
 area = [640, 256]
@@ -10056,6 +10054,7 @@ title = "Trick or Treat"
 group = "Prophecy"
 source = "ai"
 result = "unsupported"
+run = "TrickorTreat.exe"
 note = "The launcher expects the archive at DH1:demos/halloween. That directory layout plays cleanly in a scratch boot and cannot be staged using the current metadata fields."
 
 [demozoo.288216]
@@ -10827,6 +10826,7 @@ area = [320, 284]
 title = "Turmoil"
 group = "Zymosis"
 source = "script"
+machine = "a1200_060"
 end = 114.3
 ending = "loop"
 area = [320, 178]

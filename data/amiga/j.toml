@@ -2006,6 +2006,7 @@ title = "Juusto"
 group = "Artificial People"
 source = "script"
 machine = "a1200_060"
+run = "juusto/juusto"
 area = [320, 200]
 
 [demozoo.21513]

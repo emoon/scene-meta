@@ -588,6 +588,7 @@ area = [365, 280]
 title = "Xenon 2 Intro"
 group = "Quartet"
 source = "script"
+machine = "a500_512k"
 end = 49.3
 ending = "exit"
 area = [320, 256]
