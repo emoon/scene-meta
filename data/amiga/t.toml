@@ -277,6 +277,7 @@ area = [320, 256]
 title = "Tangalanga Remix"
 group = "El Traductor"
 source = "script"
+run = "1"
 area = [320, 268]
 
 [demozoo.5338]
@@ -8242,7 +8243,6 @@ group = "Sensible"
 source = "script"
 machine = "a1200_060"
 events = [{ at = 40.0, key = "ramiga_o" }]
-run = "Start"
 end = 345.0
 ending = "still"
 area = [640, 256]

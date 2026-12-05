@@ -136,40 +136,58 @@ class HdfBuilderTest(unittest.TestCase):
         img = hdf.build_hdf(self._tree({"\xc4": b"1", "\xe4": b"2"}))
         self.assertGreater(len(img), 0)
 
-    def test_bitmap_extension_blocks_chain_beyond_25_pages(self):
-        # Shrink bitmap page capacity and ext-block fan-out to exercise
-        # multi-ext-block chaining without allocating a >52 MB image.
-        with mock.patch.object(hdf, "BITS_PER_BMPAGE", 32), \
-                mock.patch.object(hdf, "ROOT_BMPAGES", 2), \
-                mock.patch.object(hdf, "BMPAGES_PER_EXT", 3):
-            img = hdf.build_hdf(self._tree({"a": b"hello"}))
-        part = img[hdf.LOWCYL * hdf.BLOCKS_PER_CYL * hdf.BSIZE:]
-        numblocks = len(part) // hdf.BSIZE
-        rootblock = (hdf.RESERVED + numblocks - 1) // 2
-        root = part[rootblock * hdf.BSIZE:(rootblock + 1) * hdf.BSIZE]
-        # Verify root checksum and bm_ext pointer.
-        self.assertEqual(sum(struct.unpack(">128I", root)) & 0xFFFFFFFF, 0)
-        bm_ext = _u32(root, hdf.ROOT_BMEXT)
-        self.assertGreater(bm_ext, 0)
-        # Walk ext chain and collect all bitmap page pointers.
+    def _walk_bm_exts(self, part, root):
         pages = [_u32(root, hdf.ROOT_BMPAGE0 + i * 4) for i in range(2)]
         ext_blocks = []
-        cur = bm_ext
+        cur = _u32(root, hdf.ROOT_BMEXT)
         while cur:
             ext_blocks.append(cur)
             eb = part[cur * hdf.BSIZE:(cur + 1) * hdf.BSIZE]
-            for i in range(3):
-                p = _u32(eb, i * 4)
-                if p:
-                    pages.append(p)
-            cur = _u32(eb, 3 * 4)
-        expected_pages = ((numblocks - hdf.RESERVED) + 31) // 32
-        self.assertEqual(len(pages), expected_pages)
-        self.assertGreaterEqual(len(ext_blocks), 2)
-        # Every bitmap page has a valid checksum at offset 0.
-        for p in pages:
+            pages += [p for i in range(4) if (p := _u32(eb, i * 4))]
+            cur = _u32(eb, 4 * 4)
+        return pages, ext_blocks
+
+    def _assert_allocated_in_bitmap(self, part, pages, blocks):
+        for pi, p in enumerate(pages):
             bm = part[p * hdf.BSIZE:(p + 1) * hdf.BSIZE]
             self.assertEqual(sum(struct.unpack(">128I", bm)) & 0xFFFFFFFF, 0)
+            for blk in blocks:
+                bit_idx = blk - hdf.RESERVED - pi * 32
+                if 0 <= bit_idx < 32:
+                    word = _u32(bm, 4 + (bit_idx // 32) * 4)
+                    self.assertEqual((word >> (bit_idx % 32)) & 1, 0)
+
+    def test_bitmap_extension_blocks_chain_beyond_25_pages(self):
+        # Normal small image leaves ROOT_BMEXT == 0.
+        small = hdf.build_hdf(self._tree({"a": b"x"}))
+        spart = small[hdf.LOWCYL * hdf.BLOCKS_PER_CYL * hdf.BSIZE:]
+        sroot = (hdf.RESERVED + len(spart) // hdf.BSIZE - 1) // 2
+        self.assertEqual(_u32(spart[sroot * hdf.BSIZE:(sroot + 1) * hdf.BSIZE], hdf.ROOT_BMEXT), 0)
+
+        # Unmocked _partition_geometry handles >25 bitmap pages (~52+ MB).
+        cyls, nblks, nbm, nbmext = hdf._partition_geometry(26 * hdf.BITS_PER_BMPAGE)
+        self.assertGreater(nbm, hdf.ROOT_BMPAGES)
+        self.assertGreaterEqual(nbmext, 1)
+        self.assertEqual(nblks, cyls * hdf.BLOCKS_PER_CYL)
+
+        for ffs in (True, False):
+            with mock.patch.object(hdf, "BITS_PER_BMPAGE", 32), \
+                    mock.patch.object(hdf, "ROOT_BMPAGES", 2), \
+                    mock.patch.object(hdf, "BMPAGES_PER_EXT", 4):
+                img = hdf.build_hdf(self._tree({"a": b"hello" * 200}), ffs=ffs)
+            part = img[hdf.LOWCYL * hdf.BLOCKS_PER_CYL * hdf.BSIZE:]
+            numblocks = len(part) // hdf.BSIZE
+            rootblock = (hdf.RESERVED + numblocks - 1) // 2
+            root = part[rootblock * hdf.BSIZE:(rootblock + 1) * hdf.BSIZE]
+            self.assertEqual(sum(struct.unpack(">128I", root)) & 0xFFFFFFFF, 0)
+            self.assertGreater(_u32(root, hdf.ROOT_BMEXT), 0)
+            pages, ext_blocks = self._walk_bm_exts(part, root)
+            expected_pages = ((numblocks - hdf.RESERVED) + 31) // 32
+            self.assertEqual(len(pages), expected_pages)
+            self.assertEqual(len(set(pages)), expected_pages)
+            self.assertTrue(set(pages).isdisjoint(ext_blocks))
+            self.assertGreaterEqual(len(ext_blocks), 2)
+            self._assert_allocated_in_bitmap(part, pages, [rootblock] + pages + ext_blocks)
 
 
 if __name__ == "__main__":

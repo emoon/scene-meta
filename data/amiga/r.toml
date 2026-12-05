@@ -3441,6 +3441,7 @@ source = "ai"
 machine = "a500_2mb_chip"
 boot = "floppy"
 events = [{ at = 22.0, key = "1" }, { at = 22.3, key = "return" }]
+run = "film"
 area = [640, 256]
 
 [demozoo.210960]

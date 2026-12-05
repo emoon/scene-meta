@@ -321,10 +321,21 @@ class PickExeTest(unittest.TestCase):
         self.assertEqual(media.sniff(d4 / "fallen_angels"), "exe")
         # Valid hunk exe with trailing byte(s) / appended data (size % 4 != 0).
         valid_hunk = struct.pack(">IIIIIIII", 0x3F3, 0, 1, 0, 0, 1, 0x3E9, 1) + b"\x4e\x75\x00\x00" + struct.pack(">I", 0x3F2)
+        # Multi-hunk with extended memory flags ((word >> 30) == 3 -> 8-byte entry).
+        ext_hunk = struct.pack(">IIIIIIIIII", 0x3F3, 0, 2, 0, 1, 0xC0000001, 0x00000002, 1, 0x3EA, 1) + b"\x00" * 5
+        # Invalid block type after valid header, and truncated hunk size table.
+        bad_blk = struct.pack(">IIIIIII", 0x3F3, 0, 1, 0, 0, 1, 0x1234) + b"\x00"
+        trunc_tbl = struct.pack(">IIIIII", 0x3F3, 0, 50, 0, 49, 1) + b"\x00" * 5
         d5 = self.tree({"exe.bus2": valid_hunk + b"\x0a",
-                        "analogy.exe": valid_hunk + b"X" * 102})
+                        "analogy.exe": valid_hunk + b"X" * 102,
+                        "multi.exe": ext_hunk,
+                        "bad_blk": bad_blk,
+                        "trunc_tbl": trunc_tbl})
         self.assertEqual(media.sniff(d5 / "exe.bus2"), "exe")
         self.assertEqual(media.sniff(d5 / "analogy.exe"), "exe")
+        self.assertEqual(media.sniff(d5 / "multi.exe"), "exe")
+        self.assertIsNone(media.sniff(d5 / "bad_blk"))
+        self.assertIsNone(media.sniff(d5 / "trunc_tbl"))
 
     def test_fold_case_dirs_and_merge_disk_dirs(self):
         d = self.tree({"YACS/engine": EXE, "yacs/yacs": b"engine\n"})
@@ -437,6 +448,12 @@ class UnpackTest(unittest.TestCase):
         self.addCleanup(lambda: __import__("shutil").rmtree(dest2))
         self.assertIsNone(media.unpack(noext, dest2))
         self.assertTrue((dest2 / "Creep.exe").is_file())
+        # Extensionless non-LHA fails without falling back to lha.
+        notlha = dest / "GARBAGE"
+        notlha.write_bytes(b"not an archive at all")
+        dest3 = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(dest3))
+        self.assertEqual(media.unpack(notlha, dest3), "unpack-error:CalledProcessError")
 
     def test_latin1_names_become_utf8(self):
         # Prince Dakkar: lha writes the Amiga's Latin-1 "tlu-pdva.exé" as a

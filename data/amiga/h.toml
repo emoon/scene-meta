@@ -1970,7 +1970,6 @@ title = "Heat"
 group = "Stone Arts"
 source = "ai"
 result = "unsupported"
-run = "dIsAsteR!.exe"
 note = "Confirmed: standalone StoneArts-Heat40k (37,924 bytes, HUNK) is hidden by MAX_VARIANTS=3; passes full 180s gate when cap is raised in memory."
 
 [demozoo.152798]

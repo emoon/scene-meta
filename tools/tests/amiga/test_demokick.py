@@ -251,21 +251,89 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             long_doc = "a" * 32 + ".txt"
             long_asset = "b" * 32 + ".mp3"
             long_exe = "c" * 32 + ".exe"
+            long_dir = "d" * 35
+            long_nested = "e" * 35 + ".bin"
             (root / long_doc).write_bytes(b"readme")
             (root / long_asset).write_bytes(b"audio")
             (root / long_exe).write_bytes(b"exe")
+            (root / long_dir).mkdir()
+            (root / long_dir / long_nested).write_bytes(b"nested")
             renames = demokick._shorten_long_names(root)
-            renamed_olds = {old for old, _ in renames}
-            self.assertEqual(renamed_olds, {long_doc, long_asset, long_exe})
-            for _, new in renames:
+            renamed = dict(renames)
+            self.assertEqual(set(renamed), {long_doc, long_asset, long_exe, long_dir, long_nested})
+            for new in renamed.values():
                 self.assertLessEqual(len(new.encode("latin-1")), 30)
-                self.assertTrue((root / new).exists())
+            self.assertTrue((root / renamed[long_dir] / renamed[long_nested]).is_file())
 
     def test_run_timeout_scales_for_030_and_060(self):
         self.assertEqual(demokick._run_timeout(machines.BY_NAME["a500"], 9000), 240)
         self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_fast"], 9000), 240)
         self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_030"], 9000), 480)
         self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_060"], 9000), 480)
+        self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_060_ks31"], 9000), 480)
+
+    def test_stage_hd_command_none_and_longest_prefix_substitution(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            src = tmp / "src"
+            src.mkdir()
+            prefix = "p" * 32
+            longer = prefix + ".exe"
+            (src / prefix).write_bytes(b"data")
+            (src / longer).write_bytes(b"\x00\x00\x03\xf3" + b"\x00" * 32)
+            v = media.Variant("hd", [], root=str(src), command=f'"{longer}"\n')
+            ready = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
+            staged = tmp / "s1" / "hd"
+            staged.parent.mkdir()
+            _, renames = demokick._stage_hd(staged, ready, assign=())
+            renamed = dict(renames)
+            ss = (staged / "s" / "startup-sequence").read_text(encoding="latin-1")
+            self.assertIn(f'"{renamed[longer]}"\n', ss)
+            # Also exercise command=None path in _stage_hd.
+            v_nocmd = media.Variant("hd", [], root=str(src), command=None)
+            ready_nc = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v_nocmd)
+            staged2 = tmp / "s2" / "hd"
+            staged2.parent.mkdir()
+            hdf_path, renames_nc = demokick._stage_hd(staged2, ready_nc, assign=())
+            self.assertTrue(hdf_path.is_file())
+            self.assertEqual(set(dict(renames_nc)), {prefix, longer})
+
+    def test_run_once_propagates_shortened_renames_and_scaled_timeout(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = pathlib.Path(t) / "src"
+            src.mkdir()
+            long_exe = "VeryLongDemoExecutableNameOver30Bytes.exe"
+            (src / long_exe).write_bytes(b"\x00\x00\x03\xf3" + b"\x00" * 32)
+            v = media.Variant("hd", [], root=str(src), command=f'"{long_exe}"\n')
+            m = machines.BY_NAME["a1200_060"]
+            ready = player.Ready({"title": "T", "machine": "a1200_060"}, m, v)
+            opts = demokick._RunOpts("/rom.rom", 9000, 1, False, True, False, 250)
+            seen = {}
+
+            def fake_invoke(argv, tmpdir, timeout):
+                seen["timeout"] = timeout
+                return "", "", 0, False
+
+            fake_log = RunLog([], [], 0, False, "")
+            with mock.patch.object(demokick, "_bare", return_value=(0x2000, 0)), \
+                    mock.patch.object(demokick.emulator, "_invoke", side_effect=fake_invoke), \
+                    mock.patch.object(demokick.emulator, "_parse", return_value=fake_log):
+                log, *_ = demokick._run_once(ready, 9000, [], opts)
+            self.assertEqual(seen["timeout"], 480)
+            self.assertEqual(len(log.shortened), 1)
+            self.assertEqual(log.shortened[0][0], long_exe)
+            # Verify play_one / _build_detail serializes shortened into detail["shortened"].
+            with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                    mock.patch.object(demokick, "_run_once",
+                                      return_value=(log, None, 0, 0, None)):
+                res = demokick.play_one(1, ready.entry, "a1200_060", "/rom.rom")
+            self.assertEqual(res.detail["shortened"], [[log.shortened[0][0], log.shortened[0][1]]])
+            plain_log = RunLog([], [], 0, False, "")
+            with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                    mock.patch.object(demokick, "_run_once",
+                                      return_value=(plain_log, None, 0, 0, None)):
+                res2 = demokick.play_one(1, ready.entry, "a1200_060", "/rom.rom")
+            self.assertEqual(res2.detail["shortened"], [])
 
     def test_stage_hd_stages_sysdirs_assigns_shortened_exe_and_stack(self):
         with tempfile.TemporaryDirectory() as t:
@@ -293,6 +361,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             ss = (staged / "s" / "startup-sequence").read_text(encoding="latin-1")
             self.assertIn('Assign >NIL: DATA: "Demo:"\n', ss)
             self.assertIn("Stack 131072\n", ss)
+            self.assertIn(f'"{renames[0][1]}"\n', ss)
             self.assertNotIn(long_exe.lower(), ss)
 
     def test_stage_hd_translates_hdf_value_error_to_cannot_play(self):

@@ -2246,7 +2246,6 @@ title = "Beam Riders"
 group = "Haujobb / Ghostown"
 source = "script"
 machine = "a1200_030"
-run = "BeamRiders/Beam Riders"
 end = 302.0
 ending = "exit"
 area = [320, 180]

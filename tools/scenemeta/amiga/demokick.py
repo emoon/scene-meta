@@ -154,7 +154,7 @@ def _write_startup_sequence(root, machine, command, assign):
     s.mkdir(exist_ok=True)
     cmd = command.removeprefix(f"{workbench.GO_ON}\n")
     renames = _shorten_long_names(root)
-    for old, new in renames:
+    for old, new in sorted(renames, key=lambda pair: len(pair[0]), reverse=True):
         cmd = re.sub(re.escape(old), lambda _: new, cmd, flags=re.I)
     prefix = workbench.assign_lines(assign, cmd="Assign")
     if machine.aga and machine.fast_ram:
@@ -426,10 +426,13 @@ def _with_guru_peeks(cmds):
     return out
 
 
+_SLOW_TIMEOUT_MACHINES = frozenset(("a1200_030", "a1200_060", "a1200_060_ks31"))
+
+
 def _run_timeout(machine, run_frames):
     """Wall-clock timeout (seconds), doubled for heavier 68030/68060 presets."""
     base = 60 + run_frames // 50
-    return base * 2 if machine.name in ("a1200_030", "a1200_060") else base
+    return base * 2 if machine.name in _SLOW_TIMEOUT_MACHINES else base
 
 
 def _run_once(ready, run_frames, acts, opts):

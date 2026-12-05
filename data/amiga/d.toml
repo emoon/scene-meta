@@ -2098,7 +2098,6 @@ title = "Delta"
 group = "Embassy"
 source = "script"
 machine = "a1200_fast"
-run = "delta-embassy.asm98/start"
 
 [demozoo.238955]
 title = "Delta Force"

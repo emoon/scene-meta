@@ -2158,7 +2158,7 @@ title = "Vittuliukaste -Vittu, pakko kai tää on julkasta ku tuli tehtyä-"
 group = "Poro"
 source = "ai"
 machine = "a1200_060"
-note = "Use a1200_030 to reach the ending text, with crashes-later for the confirmed divide-by-zero."
+note = "Divide-by-zero (vec5) on 68020/030; runs cleanly through the end on a1200_060."
 
 [demozoo.247637]
 title = "Vitun Munkit"

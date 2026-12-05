@@ -3675,6 +3675,7 @@ title = "Megademo"
 group = "Abyss"
 source = "script"
 machine = "a500_1mb"
+run = "2"
 end = 215.7
 ending = "loop"
 area = [320, 256]
@@ -10337,7 +10338,6 @@ title = "Myster & Tremor The Demor"
 group = "Embassy"
 source = "script"
 machine = "a1200_fast"
-run = "execute.me"
 
 [demozoo.158491]
 title = "Mysterious"
