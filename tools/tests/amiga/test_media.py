@@ -319,6 +319,12 @@ class PickExeTest(unittest.TestCase):
         ovl = media.HUNK_MAGIC + b"\0" * 24 + b"\x00\x00\x03\xf5" + b"\0" * 30
         d4 = self.tree({"fallen_angels": ovl})
         self.assertEqual(media.sniff(d4 / "fallen_angels"), "exe")
+        # Valid hunk exe with trailing byte(s) / appended data (size % 4 != 0).
+        valid_hunk = struct.pack(">IIIIIIII", 0x3F3, 0, 1, 0, 0, 1, 0x3E9, 1) + b"\x4e\x75\x00\x00" + struct.pack(">I", 0x3F2)
+        d5 = self.tree({"exe.bus2": valid_hunk + b"\x0a",
+                        "analogy.exe": valid_hunk + b"X" * 102})
+        self.assertEqual(media.sniff(d5 / "exe.bus2"), "exe")
+        self.assertEqual(media.sniff(d5 / "analogy.exe"), "exe")
 
     def test_fold_case_dirs_and_merge_disk_dirs(self):
         d = self.tree({"YACS/engine": EXE, "yacs/yacs": b"engine\n"})
@@ -424,6 +430,13 @@ class UnpackTest(unittest.TestCase):
         self.assertEqual(sorted(n.name for n in dest.iterdir()),
                          ["Creep.exe", "creep.txt", "file_id.diz", "readit",
                           "tHE-dUNGEON"])
+        # Extensionless LHA (e.g. joined split parts) also falls back to lha.
+        noext = dest / "EM"
+        noext.write_bytes(archive.read_bytes())
+        dest2 = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(dest2))
+        self.assertIsNone(media.unpack(noext, dest2))
+        self.assertTrue((dest2 / "Creep.exe").is_file())
 
     def test_latin1_names_become_utf8(self):
         # Prince Dakkar: lha writes the Amiga's Latin-1 "tlu-pdva.exé" as a

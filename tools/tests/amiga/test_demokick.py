@@ -245,22 +245,27 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             demokick.play_one(1, entry, "a1200", "/rom.rom", frames=9000)
         self.assertEqual(seen["run_frames"], player.frames_of(entry))
 
-    def test_shorten_long_names_skips_runtime_assets_and_shortens_docs(self):
+    def test_shorten_long_names_shortens_all_over_30_byte_entries(self):
         with tempfile.TemporaryDirectory() as t:
             root = pathlib.Path(t)
             long_doc = "a" * 32 + ".txt"
-            long_asset = "b" * 32 + ".dat"
+            long_asset = "b" * 32 + ".mp3"
             long_exe = "c" * 32 + ".exe"
             (root / long_doc).write_bytes(b"readme")
-            (root / long_asset).write_bytes(b"asset")
+            (root / long_asset).write_bytes(b"audio")
             (root / long_exe).write_bytes(b"exe")
-            renames = demokick._shorten_long_names(root, command=f'"{long_exe}"\n')
+            renames = demokick._shorten_long_names(root)
             renamed_olds = {old for old, _ in renames}
-            self.assertIn(long_doc, renamed_olds)
-            self.assertIn(long_exe, renamed_olds)
-            # Runtime data asset > 30 bytes is NOT silently renamed.
-            self.assertNotIn(long_asset, renamed_olds)
-            self.assertTrue((root / long_asset).exists())
+            self.assertEqual(renamed_olds, {long_doc, long_asset, long_exe})
+            for _, new in renames:
+                self.assertLessEqual(len(new.encode("latin-1")), 30)
+                self.assertTrue((root / new).exists())
+
+    def test_run_timeout_scales_for_030_and_060(self):
+        self.assertEqual(demokick._run_timeout(machines.BY_NAME["a500"], 9000), 240)
+        self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_fast"], 9000), 240)
+        self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_030"], 9000), 480)
+        self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_060"], 9000), 480)
 
     def test_stage_hd_stages_sysdirs_assigns_shortened_exe_and_stack(self):
         with tempfile.TemporaryDirectory() as t:
@@ -279,7 +284,9 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             ready = player.Ready({"title": "T"}, m, v)
             staged = tmp / "staged" / "hd"
             staged.parent.mkdir()
-            hdf_path = demokick._stage_hd(staged, ready, assign=(("DATA", "Demo:"),))
+            hdf_path, renames = demokick._stage_hd(staged, ready, assign=(("DATA", "Demo:"),))
+            self.assertEqual(len(renames), 1)
+            self.assertEqual(renames[0][0], long_exe)
             self.assertTrue(hdf_path.is_file())
             self.assertEqual(hdf_path.read_bytes()[:4], b"RDSK")
             self.assertTrue((staged / "fonts" / "demo.font").is_file())
@@ -293,8 +300,8 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             tmp = pathlib.Path(t)
             src = tmp / "src"
             src.mkdir()
-            (src / "demo.exe").write_bytes(b"exe")
-            (src / ("x" * 35 + ".dat")).write_bytes(b"asset")
+            (src / "Demo.dat").write_bytes(b"1")
+            (src / "demo.dat").write_bytes(b"2")
             v = media.Variant("hd", [], root=str(src), command='"demo.exe"\n')
             ready = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
             staged = tmp / "staged" / "hd"

@@ -135,10 +135,41 @@ class HdfBuilderTest(unittest.TestCase):
         # Non-ASCII Latin-1 uppercase/lowercase are distinct under ASCII-only folding.
         img = hdf.build_hdf(self._tree({"\xc4": b"1", "\xe4": b"2"}))
         self.assertGreater(len(img), 0)
-        # Exceeding MAX_BITMAP_PAGES raises ValueError instead of corrupting bitmap.
-        with mock.patch.object(hdf, "MAX_BITMAP_PAGES", 0):
-            with self.assertRaisesRegex(ValueError, "bitmap pages"):
-                hdf.build_hdf(self._tree({"a": b"x"}))
+
+    def test_bitmap_extension_blocks_chain_beyond_25_pages(self):
+        # Shrink bitmap page capacity and ext-block fan-out to exercise
+        # multi-ext-block chaining without allocating a >52 MB image.
+        with mock.patch.object(hdf, "BITS_PER_BMPAGE", 32), \
+                mock.patch.object(hdf, "ROOT_BMPAGES", 2), \
+                mock.patch.object(hdf, "BMPAGES_PER_EXT", 3):
+            img = hdf.build_hdf(self._tree({"a": b"hello"}))
+        part = img[hdf.LOWCYL * hdf.BLOCKS_PER_CYL * hdf.BSIZE:]
+        numblocks = len(part) // hdf.BSIZE
+        rootblock = (hdf.RESERVED + numblocks - 1) // 2
+        root = part[rootblock * hdf.BSIZE:(rootblock + 1) * hdf.BSIZE]
+        # Verify root checksum and bm_ext pointer.
+        self.assertEqual(sum(struct.unpack(">128I", root)) & 0xFFFFFFFF, 0)
+        bm_ext = _u32(root, hdf.ROOT_BMEXT)
+        self.assertGreater(bm_ext, 0)
+        # Walk ext chain and collect all bitmap page pointers.
+        pages = [_u32(root, hdf.ROOT_BMPAGE0 + i * 4) for i in range(2)]
+        ext_blocks = []
+        cur = bm_ext
+        while cur:
+            ext_blocks.append(cur)
+            eb = part[cur * hdf.BSIZE:(cur + 1) * hdf.BSIZE]
+            for i in range(3):
+                p = _u32(eb, i * 4)
+                if p:
+                    pages.append(p)
+            cur = _u32(eb, 3 * 4)
+        expected_pages = ((numblocks - hdf.RESERVED) + 31) // 32
+        self.assertEqual(len(pages), expected_pages)
+        self.assertGreaterEqual(len(ext_blocks), 2)
+        # Every bitmap page has a valid checksum at offset 0.
+        for p in pages:
+            bm = part[p * hdf.BSIZE:(p + 1) * hdf.BSIZE]
+            self.assertEqual(sum(struct.unpack(">128I", bm)) & 0xFFFFFFFF, 0)
 
 
 if __name__ == "__main__":

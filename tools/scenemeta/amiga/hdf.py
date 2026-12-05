@@ -31,6 +31,7 @@ BLK_HASHTAB = 24
 ROOT_HTSIZE_OFF = 12
 ROOT_BMFLAG = 312
 ROOT_BMPAGE0 = 316
+ROOT_BMEXT = 416
 HDR_BYTESIZE = 324
 HDR_NAMELEN = 432
 HDR_NEXTHASH = 496
@@ -53,7 +54,8 @@ SECS = 32
 BLOCKS_PER_CYL = HEADS * SECS  # 64 (32 KiB per cylinder)
 LOWCYL = 1
 RESERVED = 2
-MAX_BITMAP_PAGES = 25
+ROOT_BMPAGES = 25
+BMPAGES_PER_EXT = 127
 BITS_PER_BMPAGE = (BSIZE - 4) * 8  # 4064
 
 
@@ -300,6 +302,7 @@ def _write_tree(img, dir_block, entries, alloc, ffs):
 class _RootInfo:
     bitmap0: int
     nbitmap: int
+    bmext0: int
     volname: str
 
 
@@ -316,8 +319,10 @@ def _write_root_block(part, rootblock, heads, info):
     for b, h in enumerate(heads):
         _putl(root, BLK_HASHTAB + b * 4, h)
     _putl(root, ROOT_BMFLAG, 0xFFFFFFFF)
-    for i in range(info.nbitmap):
+    for i in range(min(info.nbitmap, ROOT_BMPAGES)):
         _putl(root, ROOT_BMPAGE0 + i * 4, info.bitmap0 + i)
+    if info.nbitmap > ROOT_BMPAGES:
+        _putl(root, ROOT_BMEXT, info.bmext0)
     _putname(root, HDR_NAMELEN, info.volname)
     _putl(root, HDR_SECTYPE, ST_ROOT)
     _block_checksum(root)
@@ -344,39 +349,62 @@ def _write_bitmap_pages(part, bitmap0, nbitmap, layout):
         part[bm_blk * BSIZE:(bm_blk + 1) * BSIZE] = bm
 
 
+def _write_bitmap_exts(part, info, nbmext):
+    for ei in range(nbmext):
+        ext = bytearray(BSIZE)
+        start = ROOT_BMPAGES + ei * BMPAGES_PER_EXT
+        end = min(info.nbitmap, start + BMPAGES_PER_EXT)
+        for j, pi in enumerate(range(start, end)):
+            _putl(ext, j * 4, info.bitmap0 + pi)
+        if ei + 1 < nbmext:
+            _putl(ext, BMPAGES_PER_EXT * 4, info.bmext0 + ei + 1)
+        eb_blk = info.bmext0 + ei
+        part[eb_blk * BSIZE:(eb_blk + 1) * BSIZE] = ext
+
+
+def _partition_geometry(used_blocks):
+    """Return ``(part_cyls, numblocks, nbitmap, nbmext)`` fitting ``used_blocks``."""
+    base = used_blocks + RESERVED + 1 + 64
+    part_cyls = max(4, (base + BLOCKS_PER_CYL - 1) // BLOCKS_PER_CYL)
+    while True:
+        numblocks = part_cyls * BLOCKS_PER_CYL
+        nbitmap = ((numblocks - RESERVED) + BITS_PER_BMPAGE - 1) // BITS_PER_BMPAGE
+        extra = max(0, nbitmap - ROOT_BMPAGES)
+        nbmext = (extra + BMPAGES_PER_EXT - 1) // BMPAGES_PER_EXT if extra else 0
+        if base + nbitmap + nbmext <= numblocks:
+            return part_cyls, numblocks, nbitmap, nbmext
+        part_cyls += 1
+
+
 def build_hdf(srcdir, volname="Demo", ffs=True):
     """Build a conforming RDB .hdf image (bytes) from ``srcdir``.
 
-    Sizes the partition automatically to fit ``srcdir`` with headroom.
-    Raises ``ValueError`` if a filename or ``volname`` exceeds 30 bytes, on
-    ASCII case-insensitive filename collisions, or if the tree exceeds the
-    25-bitmap-page limit (~50 MB).
+    Sizes the partition automatically to fit ``srcdir`` with headroom, using
+    bitmap extension blocks when the partition exceeds 25 bitmap pages (~52 MB).
+    Raises ``ValueError`` if a filename or ``volname`` exceeds 30 bytes or on
+    ASCII case-insensitive filename collisions.
     """
     if len(volname.encode("latin-1", errors="replace")) > 30:
         raise ValueError(f"volume name exceeds 30-byte Amiga limit: {volname!r}")
     entries = _read_tree(srcdir)
-    used_blocks = _count_blocks(entries, ffs)
-    # Partition blocks needed: reserved(2) + root(1) + bitmap pages + data + headroom
-    min_blocks = used_blocks + RESERVED + 1 + MAX_BITMAP_PAGES + 64
-    part_cyls = max(4, (min_blocks + BLOCKS_PER_CYL - 1) // BLOCKS_PER_CYL)
+    part_cyls, numblocks, nbitmap, nbmext = _partition_geometry(_count_blocks(entries, ffs))
     cyls = LOWCYL + part_cyls
-    numblocks = part_cyls * BLOCKS_PER_CYL
-    nbitmap = ((numblocks - RESERVED) + BITS_PER_BMPAGE - 1) // BITS_PER_BMPAGE
-    if nbitmap > MAX_BITMAP_PAGES:
-        raise ValueError(
-            f"partition requires {nbitmap} bitmap pages (max {MAX_BITMAP_PAGES})")
     rootblock = (RESERVED + numblocks - 1) // 2
     bitmap0 = rootblock + 1
+    bmext0 = bitmap0 + nbitmap if nbmext else 0
     dostype = DOSTYPE_FFS if ffs else DOSTYPE_OFS
 
     part = bytearray(numblocks * BSIZE)
     _putl(part, 0, dostype)  # id-only boot block
 
-    alloc = _Alloc(bitmap0 + nbitmap, numblocks, rootblock)
+    alloc = _Alloc(bitmap0 + nbitmap + nbmext, numblocks, rootblock)
     heads = _write_tree(part, rootblock, entries, alloc, ffs)
-    _write_root_block(part, rootblock, heads, _RootInfo(bitmap0, nbitmap, volname))
+    root_info = _RootInfo(bitmap0, nbitmap, bmext0, volname)
+    _write_root_block(part, rootblock, heads, root_info)
     free_set = set(alloc.free[alloc.idx:])
     _write_bitmap_pages(part, bitmap0, nbitmap, _BitmapLayout(numblocks, free_set))
+    if nbmext:
+        _write_bitmap_exts(part, root_info, nbmext)
 
     rdb = bytearray(LOWCYL * BLOCKS_PER_CYL * BSIZE)
     rdb[0:BSIZE] = _rdsk_block(cyls)

@@ -128,25 +128,11 @@ def _pick_short_name(name, used):
         idx += 1
 
 
-_SHORTENABLE_DOC_EXTS = frozenset({
-    ".txt", ".readme", ".nfo", ".diz", ".info", ".doc", ".guide",
-    ".asc", ".ans", ".md", ".htm", ".html",
-})
-
-
-def _can_auto_shorten(path, command):
-    """Only auto-shorten doc files or names directly referenced in ``command``.
-    Leaving >30-byte runtime data assets unrenamed surfaces an explicit HDF
-    error instead of silently breaking the demo's file lookups."""
-    if path.is_file() and path.suffix.lower() in _SHORTENABLE_DOC_EXTS:
-        return True
-    return bool(command and path.name.lower() in command.lower())
-
-
-def _shorten_long_names(root, command=None):
-    """Rename eligible host files/dirs exceeding the 30-byte Amiga OFS/FFS limit.
+def _shorten_long_names(root):
+    """Rename host files/dirs exceeding the 30-byte Amiga OFS/FFS limit.
     Returns ``[(old_name, new_name), ...]`` so startup-sequence commands
-    referencing a renamed executable can be updated."""
+    referencing a renamed executable can be updated and callers can log
+    what was renamed."""
     renames = []
     for dirpath, dirnames, filenames in os.walk(root, topdown=False):
         d = pathlib.Path(dirpath)
@@ -154,12 +140,9 @@ def _shorten_long_names(root, command=None):
         for name in sorted(filenames + dirnames):
             if len(name.encode("latin-1", errors="replace")) <= 30:
                 continue
-            p = d / name
-            if not _can_auto_shorten(p, command):
-                continue
             cand = _pick_short_name(name, used)
             used.add(cand.lower())
-            p.rename(d / cand)
+            (d / name).rename(d / cand)
             renames.append((name, cand))
     return renames
 
@@ -170,7 +153,8 @@ def _write_startup_sequence(root, machine, command, assign):
         raise CannotPlay("no place for startup-sequence: file named S")
     s.mkdir(exist_ok=True)
     cmd = command.removeprefix(f"{workbench.GO_ON}\n")
-    for old, new in _shorten_long_names(root, command=cmd):
+    renames = _shorten_long_names(root)
+    for old, new in renames:
         cmd = re.sub(re.escape(old), lambda _: new, cmd, flags=re.I)
     prefix = workbench.assign_lines(assign, cmd="Assign")
     if machine.aga and machine.fast_ram:
@@ -178,33 +162,33 @@ def _write_startup_sequence(root, machine, command, assign):
     startup = s / "startup-sequence"
     workbench.unlink_case_clash(s, startup)
     startup.write_text(prefix + cmd, encoding="latin-1", errors="replace")
+    return renames
 
 
 def _stage_hd(root, ready, assign, ffs=True):
-    """Stage ``ready.variant.root`` into ``root`` and return the path to a built
-    RDB HDF image in ``root.parent / 'dh0.hdf'``."""
+    """Stage ``ready.variant.root`` into ``root`` and return ``(hdf_path, renames)``."""
     shutil.copytree(ready.variant.root, root, symlinks=False)
     workbench.stage_sysdirs(root, ready.variant.sysdirs)
     workbench.prepare_libraries(root, all_libs=True, ks1=not ready.machine.aga)
     workbench.stage_devs(root, all_libs=True)
     if ready.variant.command is not None:
-        _write_startup_sequence(root, ready.machine, ready.variant.command, assign)
+        renames = _write_startup_sequence(root, ready.machine, ready.variant.command, assign)
     else:
-        _shorten_long_names(root)
+        renames = _shorten_long_names(root)
     hdf_path = root.parent / "dh0.hdf"
     try:
         hdf.write_hdf(root, hdf_path, volname="Demo", ffs=ffs)
     except ValueError as e:
         raise CannotPlay(f"hdf build failed: {e}") from None
-    return hdf_path
+    return hdf_path, renames
 
 
 def _hd_lines(ready, tmp, assign, ffs):
     lines = ["nr_floppies=0\n"]
     lines += [f"floppy{i}type=-1\n" for i in range(emulator.MAX_DRIVES)]
-    hdf_path = _stage_hd(tmp / "hd", ready, assign, ffs=ffs)
+    hdf_path, renames = _stage_hd(tmp / "hd", ready, assign, ffs=ffs)
     lines.append(f'hardfile2=rw,DH0:"{hdf_path}",0,0,0,512,0,,ide0_mainboard\n')
-    return lines
+    return lines, renames
 
 
 def _uae_config(ready, tmp, opts, assign=()):
@@ -216,9 +200,11 @@ def _uae_config(ready, tmp, opts, assign=()):
     ]
     if ready.variant.kind == "floppy":
         media_lines, copies = emulator.floppy_uae_lines(ready.variant, tmp, drives)
+        renames = []
     else:
-        media_lines, copies = _hd_lines(ready, tmp, assign, opts.ffs), []
-    return "".join(lines + media_lines), copies
+        media_lines, renames = _hd_lines(ready, tmp, assign, opts.ffs)
+        copies = []
+    return "".join(lines + media_lines), copies, renames
 
 
 def ready_demokick(prod, entry, default):
@@ -440,17 +426,23 @@ def _with_guru_peeks(cmds):
     return out
 
 
+def _run_timeout(machine, run_frames):
+    """Wall-clock timeout (seconds), doubled for heavier 68030/68060 presets."""
+    base = 60 + run_frames // 50
+    return base * 2 if machine.name in ("a1200_030", "a1200_060") else base
+
+
 def _run_once(ready, run_frames, acts, opts):
     """Execute one Demokick Amiberry batch run and parse all telemetry."""
     assign = tuple((ready.entry.get("assign") or {}).items())
     drives = ready.entry.get("drives", 1)
     eb, syscop = _bare(ready.machine, ready.variant.kind, opts.rom_path,
                        no_jit=opts.no_jit)
-    timeout = 60 + run_frames // 50
+    timeout = _run_timeout(ready.machine, run_frames)
     alert_peek = f"peek {eb + emulator.LAST_ALERT:x} 4"
     with tempfile.TemporaryDirectory(prefix="demokick-") as t:
         tmp = pathlib.Path(t)
-        text, disks = _uae_config(ready, tmp, opts, assign=assign)
+        text, disks, renames = _uae_config(ready, tmp, opts, assign=assign)
         cfg = tmp / "machine.uae"
         cfg.write_text(text)
         shots = tmp / "shots"
@@ -479,6 +471,7 @@ def _run_once(ready, run_frames, acts, opts):
         log.park_pc = PARK_PC
         log.park_ok = _is_clean_park(db_res, dos_lastrc)
         log.fast_boot = (ready.variant.kind == "hd")
+        log.shortened = renames
         return log, guru, sseq_retry, dos_lastrc, db_res
 
 
@@ -580,6 +573,7 @@ def _build_detail(out, ready, acts, took):
         "has_assign": bool(ready.entry.get("assign")),
         "has_events": bool(acts),
         "run": ready.entry.get("run"),
+        "shortened": [[o, n] for o, n in getattr(out.log, "shortened", ())],
     }
 
 

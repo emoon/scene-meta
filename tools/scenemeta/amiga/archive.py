@@ -7,6 +7,7 @@ import pathlib
 import re
 import shlex
 import shutil
+import struct
 import subprocess
 import zipfile
 
@@ -50,6 +51,33 @@ def is_ffs(boot):
     return boot[:3] == b"DOS" and len(boot) > 3 and boot[3] & 1 == 1
 
 
+_HUNK_BLOCK_TYPES = frozenset((0x3E8, 0x3E9, 0x3EA, 0x3EB, 0x3F1, 0x3F2))
+
+
+def _skip_hunk_sizes(head, count):
+    """Advance past ``count`` hunk size entries starting at offset 20."""
+    off = 20
+    for _ in range(count):
+        if off + 4 > len(head):
+            return None
+        word = struct.unpack_from(">I", head, off)[0]
+        off += 8 if (word >> 30) == 3 else 4
+    return off
+
+
+def _valid_hunk_header(head):
+    """True when ``head`` begins with a structurally valid HUNK_HEADER."""
+    if len(head) < 28 or head[:8] != HUNK_MAGIC + b"\0\0\0\0":
+        return False
+    table_size, first, last = struct.unpack_from(">III", head, 8)
+    if not (0 <= first <= last < table_size):
+        return False
+    off = _skip_hunk_sizes(head, last - first + 1)
+    if off is None or off + 4 > len(head):
+        return False
+    return (struct.unpack_from(">I", head, off)[0] & 0x3FFFFFFF) in _HUNK_BLOCK_TYPES
+
+
 def _sniff_hunk(path):
     size = path.stat().st_size
     if size < 28:
@@ -58,9 +86,12 @@ def _sniff_hunk(path):
         return "exe"
     try:
         with open(path, "rb") as f:
-            return "exe" if b"\x00\x00\x03\xf5" in f.read(65536) else None
+            head = f.read(65536)
     except OSError:
         return None
+    if _valid_hunk_header(head) or b"\x00\x00\x03\xf5" in head:
+        return "exe"
+    return None
 
 
 def _sniff_header(path, head):
@@ -120,6 +151,16 @@ def _strip_symlinks(top):
                 os.unlink(p)
 
 
+def _is_lha(path):
+    if path.suffix.lower() in (".lha", ".lzh"):
+        return True
+    try:
+        with open(path, "rb") as f:
+            return f.read(5)[2:5] in (b"-lh", b"-lz")
+    except OSError:
+        return False
+
+
 def _extract_archive(archive, dest):
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive, metadata_encoding="latin-1") as z:
@@ -130,7 +171,7 @@ def _extract_archive(archive, dest):
                         "-o", str(dest), str(archive)],
                        check=True, capture_output=True, timeout=120)
     except subprocess.CalledProcessError:
-        if archive.suffix.lower() not in (".lha", ".lzh"):
+        if not _is_lha(archive):
             raise
         _rmtree(dest)
         dest.mkdir(parents=True)
