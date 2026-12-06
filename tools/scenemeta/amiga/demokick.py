@@ -198,6 +198,35 @@ def _nested_subdir(root, parent, child):
     return workbench.subdir(base, child) if base.is_dir() else base / child
 
 
+def _copy_missing_item(item, dst, existing):
+    low = item.name.lower()
+    target = existing.get(low, dst / item.name)
+    if item.is_dir():
+        if not target.is_file():
+            _copy_missing_tree(item, target)
+    elif item.is_file() and low not in existing:
+        shutil.copy2(item, target)
+
+
+def _copy_missing_tree(src, dst):
+    """Recursively copy files from ``src`` into ``dst`` without overwriting existing
+    names (case-insensitive, matching AmigaDOS)."""
+    if not src.is_dir() or dst is None:
+        return
+    dst.mkdir(parents=True, exist_ok=True)
+    existing = {p.name.lower(): p for p in dst.iterdir()}
+    for item in src.iterdir():
+        _copy_missing_item(item, dst, existing)
+
+
+def _stage_fonts(root, boot_dir=None):
+    """Stage standard Workbench Fonts/ for AGA HD boots (matches SYS:Fonts)."""
+    boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
+    if not boot.is_dir():
+        return
+    _copy_missing_tree(boot / "Fonts", workbench.subdir(root, "fonts"))
+
+
 def _stage_datatypes(root, boot_dir=None):
     """Stage V39+ AddDataTypes, Devs/DataTypes, and Classes/DataTypes for AGA HD boots."""
     boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
@@ -215,6 +244,7 @@ def _stage_hd(root, ready, assign, ffs=True):
     workbench.prepare_libraries(root, all_libs=True, ks1=not ready.machine.aga)
     workbench.stage_devs(root, all_libs=True)
     if ready.machine.aga:
+        _stage_fonts(root)
         reqs = ready.entry.get("requires")
         if reqs and "workbench" in reqs:
             _stage_datatypes(root)

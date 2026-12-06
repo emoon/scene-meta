@@ -320,6 +320,24 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             self.assertEqual((root / "devs" / "datatypes" / "ilbm").read_bytes(), b"DEMO-OWN")
             self.assertEqual((root / "libs" / "datatypes" / "ilbm.datatype").read_bytes(), b"DT-CLS")
 
+    def test_stage_fonts_copies_recursively_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            boot = tmp / "boot"
+            (boot / "Fonts" / "topaz").mkdir(parents=True)
+            (boot / "Fonts" / "topaz.font").write_bytes(b"BOOT-TOPAZ")
+            (boot / "Fonts" / "topaz" / "11").write_bytes(b"BOOT-11")
+            (boot / "Fonts" / "ruby").mkdir(parents=True)
+            (boot / "Fonts" / "ruby" / "8").write_bytes(b"BOOT-RUBY8")
+            root = tmp / "hd"
+            (root / "Fonts" / "Topaz").mkdir(parents=True)
+            (root / "Fonts" / "topaz.font").write_bytes(b"DEMO-TOPAZ")
+            (root / "Fonts" / "Topaz" / "11").write_bytes(b"DEMO-11")
+            demokick._stage_fonts(root, boot_dir=boot)
+            self.assertEqual((root / "Fonts" / "topaz.font").read_bytes(), b"DEMO-TOPAZ")
+            self.assertEqual((root / "Fonts" / "Topaz" / "11").read_bytes(), b"DEMO-11")
+            self.assertEqual((root / "Fonts" / "ruby" / "8").read_bytes(), b"BOOT-RUBY8")
+
     def test_stage_hd_gates_datatypes_on_requires_workbench(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = pathlib.Path(t)
@@ -327,16 +345,19 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             src.mkdir()
             (src / "demo").write_bytes(b"\x00\x00\x03\xf3" + b"\x00" * 32)
             v = media.Variant("hd", [], root=str(src), command="demo\n")
-            with mock.patch.object(demokick, "_stage_datatypes") as m_dt:
+            with mock.patch.object(demokick, "_stage_datatypes") as m_dt, \
+                    mock.patch.object(demokick, "_stage_fonts") as m_fonts:
                 r_plain = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
                 (tmp / "s1").mkdir()
                 demokick._stage_hd(tmp / "s1" / "hd", r_plain, assign=())
                 m_dt.assert_not_called()
+                m_fonts.assert_called_once_with(tmp / "s1" / "hd")
                 r_wb = player.Ready({"title": "T", "requires": ["workbench"]},
                                     machines.BY_NAME["a1200"], v)
                 (tmp / "s2").mkdir()
                 demokick._stage_hd(tmp / "s2" / "hd", r_wb, assign=())
                 m_dt.assert_called_once_with(tmp / "s2" / "hd")
+                self.assertEqual(m_fonts.call_count, 2)
 
     def test_run_once_propagates_shortened_renames_and_scaled_timeout(self):
         with tempfile.TemporaryDirectory() as t:
