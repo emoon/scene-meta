@@ -14,6 +14,9 @@ KINDS = ("collection", "standalone", "separate-disks", "menu", "boot_fresh")
 # download offers.
 BOOTS = ("floppy", "hd")
 
+# OS/software environments required beyond a bare Kickstart ROM.
+REQUIRES = ("workbench",)
+
 # The shape of the area a production draws into, when it is not the
 # screen's.
 ASPECT_16_9 = "16:9"

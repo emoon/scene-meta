@@ -65,6 +65,16 @@ def _texts(v):
         return "must be a list of non-empty strings"
 
 
+def _requires(v):
+    msg = "must be a non-empty list of " + ", ".join(schema.REQUIRES)
+    if not isinstance(v, list) or not v:
+        return msg
+    if any(x not in schema.REQUIRES for x in v):
+        return msg
+    if len(set(v)) != len(v):
+        return "must not contain duplicates"
+
+
 def _assign(v):
     if not isinstance(v, dict) or not v or any(_text(x) for x in v.values()):
         return "must be a table of name = path"
@@ -142,6 +152,7 @@ SETTINGS = {
     "boot_disk": _number_from(1),
     "boot_file": _text,
     "assign": _assign,
+    "requires": _requires,
     "start": _finite_seconds,
     "end": _finite_seconds,
     "ending": _one_of(schema.ENDINGS),

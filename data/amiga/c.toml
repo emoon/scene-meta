@@ -405,6 +405,7 @@ group = "Outsiders"
 source = "script"
 machine = "a1200_060"
 run = "start"
+requires = ["workbench"]
 area = [320, 240]
 
 [demozoo.269063]
@@ -3248,6 +3249,7 @@ machine = "a1200_060"
 events = [{ at = 40.0, key = "ramiga_o" }]
 run = "colorz/START.EXE"
 assign = { VER = "Demo:" }
+requires = ["workbench"]
 area = [640, 256]
 
 [demozoo.214333]
@@ -3967,6 +3969,7 @@ group = "Division Zero"
 source = "script"
 machine = "a1200_060"
 run = "div0-ConceptA"
+requires = ["workbench"]
 end = 504.3
 ending = "still"
 area = [640, 256]

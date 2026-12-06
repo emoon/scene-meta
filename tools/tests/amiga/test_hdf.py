@@ -189,6 +189,19 @@ class HdfBuilderTest(unittest.TestCase):
             self.assertGreaterEqual(len(ext_blocks), 2)
             self._assert_allocated_in_bitmap(part, pages, [rootblock] + pages + ext_blocks)
 
+    def test_header_blocks_carry_nonzero_datestamp(self):
+        img = hdf.build_hdf(self._tree({"sub/f.txt": b"hi"}))
+        part = img[hdf.LOWCYL * hdf.BLOCKS_PER_CYL * hdf.BSIZE:]
+        numblocks = len(part) // hdf.BSIZE
+        rootblock = (hdf.RESERVED + numblocks - 1) // 2
+        root = part[rootblock * hdf.BSIZE:(rootblock + 1) * hdf.BSIZE]
+        sub_blk = _u32(root, hdf.BLK_HASHTAB + hdf.ofs_hash("sub") * 4)
+        sub = part[sub_blk * hdf.BSIZE:(sub_blk + 1) * hdf.BSIZE]
+        self.assertEqual(_u32(sub, hdf.HDR_DAYS), hdf.DEFAULT_DAYS)
+        f_blk = _u32(sub, hdf.BLK_HASHTAB + hdf.ofs_hash("f.txt") * 4)
+        fh = part[f_blk * hdf.BSIZE:(f_blk + 1) * hdf.BSIZE]
+        self.assertEqual(_u32(fh, hdf.HDR_DAYS), hdf.DEFAULT_DAYS)
+
 
 if __name__ == "__main__":
     unittest.main()

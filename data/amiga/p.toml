@@ -3473,6 +3473,7 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "phonkey.exe"
+requires = ["workbench"]
 end = 144.9
 ending = "still"
 area = [640, 256]
@@ -4891,6 +4892,7 @@ source = "ai"
 machine = "a1200_060_ks31"
 events = [{ at = 20, key = "ramiga_o" }]
 run = "PointsSO"
+requires = ["workbench"]
 area = [640, 256]
 
 [demozoo.5911]
@@ -5928,6 +5930,7 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "Prase Party Story"
+requires = ["workbench"]
 end = 257.1
 ending = "still"
 area = [640, 256]

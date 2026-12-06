@@ -87,6 +87,7 @@ appears once per platform, as a key or as a cross-reference.
 | `run` | the file to start, when the obvious one is wrong or ambiguous: an executable, or the download's launcher script (see below) |
 | `boot_disk`, `boot_file` | the disk (1-based) and file to boot, when not the first |
 | `assign` | AmigaDOS assigns, e.g. `{ Killer = "SYS:" }` |
+| `requires` | OS/software environments required beyond a bare Kickstart ROM, e.g. `["workbench"]` when the production needs Workbench disk components (`C:AddDataTypes`, `DEVS:DataTypes`, `Classes:DataTypes`, etc.) |
 | `start` | optional time the production itself begins, when long after power-on |
 | `end` | time by which the production has shown everything, only when known |
 | `ending` | `exit`, `loop`, `still`, or `interactive` (waits for input, with no end) |

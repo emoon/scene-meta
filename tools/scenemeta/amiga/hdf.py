@@ -33,7 +33,9 @@ ROOT_BMFLAG = 312
 ROOT_BMPAGE0 = 316
 ROOT_BMEXT = 416
 HDR_BYTESIZE = 324
+HDR_DAYS = 420
 HDR_NAMELEN = 432
+DEFAULT_DAYS = 4000  # non-zero AmigaOS DateStamp (CompareDates vs {0,0,0})
 HDR_NEXTHASH = 496
 HDR_PARENT = 500
 HDR_EXTENSION = 504
@@ -226,6 +228,7 @@ def _write_file(img, hdr_block, name, parent, content, alloc, next_hash, ffs):
     for i, blk in enumerate(groups[0]):
         _putl(fh, BLK_HASHTAB + (HTSIZE - 1 - i) * 4, blk)
     _putl(fh, HDR_BYTESIZE, len(content))
+    _putl(fh, HDR_DAYS, DEFAULT_DAYS)
     _putname(fh, HDR_NAMELEN, name)
     _putl(fh, HDR_NEXTHASH, next_hash)
     _putl(fh, HDR_EXTENSION, exts[0] if exts else 0)
@@ -289,6 +292,7 @@ def _write_tree(img, dir_block, entries, alloc, ffs):
                 _putl(d, BLK_HDRKEY, hdr)
                 for b, h in enumerate(child_heads):
                     _putl(d, BLK_HASHTAB + b * 4, h)
+                _putl(d, HDR_DAYS, DEFAULT_DAYS)
                 _putname(d, HDR_NAMELEN, name)
                 _putl(d, HDR_NEXTHASH, next_hash)
                 _putl(d, HDR_PARENT, dir_block)

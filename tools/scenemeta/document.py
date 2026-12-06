@@ -10,8 +10,8 @@ import re
 # follow ``machine``.
 _HEAD = ("title", "group", "source", "demozoo", "csdb", "machine", "runs_best_on")
 _TAIL = ("boot", "kind", "result", "disks", "events", "run",
-         "boot_disk", "boot_file", "assign", "start", "end", "ending",
-         "area", "aspect", "note")
+         "boot_disk", "boot_file", "assign", "requires", "start", "end",
+         "ending", "area", "aspect", "note")
 _VARIANT_HEAD = ("file", "sha256", "machine", "runs_best_on")
 
 _HEADER = re.compile(r"\[(demozoo|csdb)\.(\d+)\]\s*(#.*)?")

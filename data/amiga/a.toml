@@ -5598,6 +5598,7 @@ source = "script"
 machine = "a1200_060"
 events = [{ at = 40.0, key = "ramiga_o" }]
 run = "karate"
+requires = ["workbench"]
 area = [640, 256]
 
 [demozoo.222614]
@@ -8540,6 +8541,7 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = ">>> START <<<"
+requires = ["workbench"]
 end = 194.0
 ending = "still"
 area = [640, 256]
@@ -8689,6 +8691,7 @@ group = "Outsiders"
 source = "script"
 machine = "a1200_060"
 run = "start"
+requires = ["workbench"]
 end = 198.3
 ending = "still"
 area = [640, 256]
@@ -9143,6 +9146,7 @@ group = "AmiGanS / ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "AW06invite"
+requires = ["workbench"]
 end = 166.9
 ending = "still"
 area = [640, 256]

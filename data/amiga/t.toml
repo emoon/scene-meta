@@ -4226,6 +4226,7 @@ group = "Mankind"
 source = "script"
 machine = "a1200_060"
 run = "LifeAtTheFarm"
+requires = ["workbench"]
 end = 260.8
 ending = "still"
 area = [640, 256]

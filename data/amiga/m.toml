@@ -228,6 +228,7 @@ group = "Outsiders"
 source = "script"
 machine = "a1200_060"
 run = "start"
+requires = ["workbench"]
 area = [320, 240]
 
 [demozoo.228360]

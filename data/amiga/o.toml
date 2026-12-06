@@ -2178,6 +2178,7 @@ source = "ai"
 machine = "a1200_060_ks31"
 boot = "hd"
 run = "rundemo"
+requires = ["workbench"]
 area = [320, 240]
 
 [demozoo.233630]
@@ -2492,6 +2493,7 @@ group = "Madwizards"
 source = "script"
 machine = "a1200_060"
 run = "mwi-ove9.exe"
+requires = ["workbench"]
 area = [640, 480]
 
 [demozoo.96643]

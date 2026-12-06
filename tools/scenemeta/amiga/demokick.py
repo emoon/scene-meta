@@ -165,12 +165,59 @@ def _write_startup_sequence(root, machine, command, assign):
     return renames
 
 
+def _ci_has(directory, name):
+    low = name.lower()
+    return directory.is_dir() and any(p.name.lower() == low for p in directory.iterdir())
+
+
+def _copy_missing_file(src, dst_dir):
+    if not src.is_file() or dst_dir is None:
+        return
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    if not _ci_has(dst_dir, src.name):
+        shutil.copy2(src, dst_dir / src.name)
+
+
+def _copy_missing_files(src, dst):
+    """Copy top-level files from ``src`` into ``dst`` without overwriting existing
+    names (case-insensitive, matching AmigaDOS)."""
+    if not src.is_dir() or dst is None:
+        return
+    dst.mkdir(parents=True, exist_ok=True)
+    existing = {p.name.lower() for p in dst.iterdir()}
+    for item in src.iterdir():
+        if item.is_file() and item.name.lower() not in existing:
+            shutil.copy2(item, dst / item.name)
+            existing.add(item.name.lower())
+
+
+def _nested_subdir(root, parent, child):
+    base = workbench.subdir(root, parent)
+    if base is None:
+        return None
+    return workbench.subdir(base, child) if base.is_dir() else base / child
+
+
+def _stage_datatypes(root, boot_dir=None):
+    """Stage V39+ AddDataTypes, Devs/DataTypes, and Classes/DataTypes for AGA HD boots."""
+    boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
+    if not boot.is_dir():
+        return
+    _copy_missing_file(boot / "C" / "AddDataTypes", workbench.subdir(root, "c"))
+    _copy_missing_files(boot / "Devs" / "DataTypes", _nested_subdir(root, "devs", "DataTypes"))
+    _copy_missing_files(boot / "Classes" / "DataTypes", _nested_subdir(root, "libs", "datatypes"))
+
+
 def _stage_hd(root, ready, assign, ffs=True):
     """Stage ``ready.variant.root`` into ``root`` and return ``(hdf_path, renames)``."""
     shutil.copytree(ready.variant.root, root, symlinks=False)
     workbench.stage_sysdirs(root, ready.variant.sysdirs)
     workbench.prepare_libraries(root, all_libs=True, ks1=not ready.machine.aga)
     workbench.stage_devs(root, all_libs=True)
+    if ready.machine.aga:
+        reqs = ready.entry.get("requires")
+        if reqs and "workbench" in reqs:
+            _stage_datatypes(root)
     if ready.variant.command is not None:
         renames = _write_startup_sequence(root, ready.machine, ready.variant.command, assign)
     else:

@@ -62,6 +62,7 @@ group = "Outsiders"
 source = "script"
 machine = "a1200_060"
 run = "notelka/notelka"
+requires = ["workbench"]
 end = 124.4
 ending = "still"
 area = [640, 256]
@@ -109,6 +110,7 @@ machine = "a1200_060"
 events = [{ at = 40.0, key = "ramiga_o" }]
 run = "Naintro/Run_AllSystems_AHI_DBM"
 assign = { VER = "Demo:" }
+requires = ["workbench"]
 area = [640, 256]
 
 [demozoo.32003]
@@ -196,6 +198,7 @@ group = "Ubik / Kiero"
 source = "script"
 machine = "a1200_060"
 run = "nameless.exe"
+requires = ["workbench"]
 area = [640, 256]
 
 [demozoo.130246]
@@ -7244,6 +7247,7 @@ source = "script"
 machine = "a1200_060"
 run = "nOtITLE-pARTYvERSION/rundemo"
 assign = { VER = "Demo:" }
+requires = ["workbench"]
 end = 286.9
 ending = "still"
 area = [640, 512]

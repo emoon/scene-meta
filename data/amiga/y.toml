@@ -132,6 +132,7 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "YACS/yacs"
+requires = ["workbench"]
 end = 111.9
 ending = "still"
 area = [640, 256]

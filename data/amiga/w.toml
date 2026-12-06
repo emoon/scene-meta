@@ -247,6 +247,7 @@ group = "Outsiders / Russian Prestige"
 source = "script"
 machine = "a1200_060"
 run = "start"
+requires = ["workbench"]
 area = [320, 256]
 
 [demozoo.225119]
@@ -881,6 +882,7 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "WayneDemoV0.8/320x256"
+requires = ["workbench"]
 end = 99.5
 ending = "still"
 area = [640, 256]
@@ -2061,6 +2063,7 @@ group = "Mankind"
 source = "script"
 machine = "a1200_060"
 run = "WhatYouSay!"
+requires = ["workbench"]
 end = 181.6
 ending = "still"
 area = [640, 256]

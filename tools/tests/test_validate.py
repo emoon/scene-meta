@@ -108,6 +108,16 @@ class ValidateTest(unittest.TestCase):
                        'area = [320, 200]\naspect = "4:3"\n')
         self.assertEqual(got, ["[demozoo.5] aspect must be one of 16:9"])
 
+    def test_requires_vocabulary(self):
+        base = '[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nrequires = %s\n'
+        self.assertEqual(self.one(base % '["workbench"]'), [])
+        self.assertEqual(self.one(base % '[]'),
+                         ["[demozoo.5] requires must be a non-empty list of workbench"])
+        self.assertEqual(self.one(base % '["bogus"]'),
+                         ["[demozoo.5] requires must be a non-empty list of workbench"])
+        self.assertEqual(self.one(base % '["workbench", "workbench"]'),
+                         ["[demozoo.5] requires must not contain duplicates"])
+
     def test_unknown_field(self):
         got = self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nemulator = "x"\n')
         self.assertEqual(got, ["[demozoo.5] unknown field emulator"])

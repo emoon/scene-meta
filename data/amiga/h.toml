@@ -1015,6 +1015,7 @@ group = "Mankind"
 source = "script"
 machine = "a1200_060"
 run = "HappyRoad/HappyRoad!"
+requires = ["workbench"]
 
 [demozoo.24436]
 title = "HappyDemo"
@@ -2163,6 +2164,7 @@ group = "ArtWay"
 source = "script"
 machine = "a1200_060"
 run = "ByteFest"
+requires = ["workbench"]
 end = 180.6
 ending = "still"
 area = [640, 256]
@@ -2836,6 +2838,7 @@ group = "Outsiders"
 source = "script"
 machine = "a1200_060"
 run = "HiFatal"
+requires = ["workbench"]
 end = 41.2
 ending = "still"
 area = [640, 256]

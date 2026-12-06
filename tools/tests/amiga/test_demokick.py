@@ -298,6 +298,46 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             self.assertTrue(hdf_path.is_file())
             self.assertEqual(set(dict(renames_nc)), {prefix, longer})
 
+    def test_stage_datatypes_copies_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            boot = tmp / "boot"
+            (boot / "C").mkdir(parents=True)
+            (boot / "Devs" / "DataTypes").mkdir(parents=True)
+            (boot / "Classes" / "DataTypes").mkdir(parents=True)
+            (boot / "C" / "AddDataTypes").write_bytes(b"ADT")
+            (boot / "Devs" / "DataTypes" / "ILBM").write_bytes(b"ILBM-BOOT")
+            (boot / "Classes" / "DataTypes" / "ilbm.datatype").write_bytes(b"DT-CLS")
+            root = tmp / "hd"
+            (root / "c").mkdir(parents=True)
+            (root / "c" / "adddatatypes").write_bytes(b"DEMO-ADT")
+            (root / "devs" / "datatypes").mkdir(parents=True)
+            (root / "devs" / "datatypes" / "ilbm").write_bytes(b"DEMO-OWN")
+            demokick._stage_datatypes(root, boot_dir=boot)
+            self.assertEqual([p.name for p in (root / "c").iterdir()], ["adddatatypes"])
+            self.assertEqual((root / "c" / "adddatatypes").read_bytes(), b"DEMO-ADT")
+            self.assertEqual([p.name for p in (root / "devs" / "datatypes").iterdir()], ["ilbm"])
+            self.assertEqual((root / "devs" / "datatypes" / "ilbm").read_bytes(), b"DEMO-OWN")
+            self.assertEqual((root / "libs" / "datatypes" / "ilbm.datatype").read_bytes(), b"DT-CLS")
+
+    def test_stage_hd_gates_datatypes_on_requires_workbench(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            src = tmp / "src"
+            src.mkdir()
+            (src / "demo").write_bytes(b"\x00\x00\x03\xf3" + b"\x00" * 32)
+            v = media.Variant("hd", [], root=str(src), command="demo\n")
+            with mock.patch.object(demokick, "_stage_datatypes") as m_dt:
+                r_plain = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
+                (tmp / "s1").mkdir()
+                demokick._stage_hd(tmp / "s1" / "hd", r_plain, assign=())
+                m_dt.assert_not_called()
+                r_wb = player.Ready({"title": "T", "requires": ["workbench"]},
+                                    machines.BY_NAME["a1200"], v)
+                (tmp / "s2").mkdir()
+                demokick._stage_hd(tmp / "s2" / "hd", r_wb, assign=())
+                m_dt.assert_called_once_with(tmp / "s2" / "hd")
+
     def test_run_once_propagates_shortened_renames_and_scaled_timeout(self):
         with tempfile.TemporaryDirectory() as t:
             src = pathlib.Path(t) / "src"
