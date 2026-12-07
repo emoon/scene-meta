@@ -87,10 +87,48 @@ SOFTWARE_FAILURE_MASK = tuple(int(row, 16) for row in (
     "3c3c301c6c3e603c00603e0c0c3e603c18",
     "3c3c301c6c3e603c00603e0c0c3e603c18",
 ))
+# Kickstart 1.x recoverable alert: "Recoverable Alert." on line 1 (8px/char).
+RECOVERABLE_ALERT_BOX = (114, 56, 258, 70)
+RECOVERABLE_ALERT_MASK = tuple(int(row, 16) for row in (
+    "fc00000000000000e0380000183800000800",
+    "fc00000000000000e0380000183800000800",
+    "6600000000000000601800003c1800001800",
+    "6600000000000000601800003c1800001800",
+    "663c3c3c663cec3c6c183c003c183cec3e00",
+    "663c3c3c663cec3c6c183c003c183cec3e00",
+    "7c6666666666760676186600661866761800",
+    "7c6666666666760676186600661866761800",
+    "6c7e6066667e661e66187e007e187e661800",
+    "6c7e6066667e661e66187e007e187e661800",
+    "666066663c60606666186000c31860601a18",
+    "666066663c60606666186000c31860601a18",
+    "e33c3c3c183cf03b3c3c3c00c33c3cf00c18",
+    "e33c3c3c183cf03b3c3c3c00c33c3cf00c18",
+))
+# Kickstart 1.x standalone dead-end alert: "Software Failure." on line 1 (10px/char).
+SOFTWARE_FAILURE_WIDE_BOX = (116, 56, 286, 70)
+SOFTWARE_FAILURE_WIDE_MASK = tuple(int(row, 16) for row in (
+    "1f0000f0100000000000001fe000301c00000000000",
+    "1f0000f0100000000000001fe000301c00000000000",
+    "31800198300000000000000c6000000c00000000000",
+    "31800198300000000000000c6000000c00000000000",
+    "3807c1807c618f87707c000c03e0700c18c7707c000",
+    "3807c1807c618f87707c000c03e0700c18c7707c000",
+    "0e0c63c0306d80c398c6000f8030300c18c398c6000",
+    "0e0c63c0306d80c398c6000f8030300c18c398c6000",
+    "038c6180306d87c318fe000c01f0300c18c318fe000",
+    "038c6180306d87c318fe000c01f0300c18c318fe000",
+    "318c6180323318c300c0000c0630300c18c300c00c0",
+    "318c6180323318c300c0000c0630300c18c300c00c0",
+    "1f07c3c01c330f67807c001f03d8781e0f67807c0c0",
+    "1f07c3c01c330f67807c001f03d8781e0f67807c0c0",
+))
+# Each group requires all of its templates so parody boxes carrying only
+# "Guru Meditation #" on line 2 (e.g. 329777) are rejected.
 GURU_TEMPLATES = (
-    (GURU_BOX, GURU_MASK),
-    (GURU_WIDE_BOX, GURU_WIDE_MASK),
-    (SOFTWARE_FAILURE_BOX, SOFTWARE_FAILURE_MASK),
+    ((SOFTWARE_FAILURE_BOX, SOFTWARE_FAILURE_MASK),),
+    ((RECOVERABLE_ALERT_BOX, RECOVERABLE_ALERT_MASK), (GURU_BOX, GURU_MASK)),
+    ((SOFTWARE_FAILURE_WIDE_BOX, SOFTWARE_FAILURE_WIDE_MASK), (GURU_WIDE_BOX, GURU_WIDE_MASK)),
 )
 
 # Kickstart 1.x's other alert above a screen, for a task that crashed: its
@@ -243,9 +281,10 @@ def _says(rows, area, mask):
 
 
 def _says_guru(rows):
-    """Recognize exec's words at both pixel widths, independent of the
+    """Recognize exec's alert headers at both pixel widths, independent of the
     border blink, the background colour, and the screen underneath."""
-    return any(_says(rows, area, mask) for area, mask in GURU_TEMPLATES)
+    return any(all(_says(rows, area, mask) for area, mask in group)
+               for group in GURU_TEMPLATES)
 
 
 ALERT_MAX_ROWS = 140  # all alert boxes sit within y < 134

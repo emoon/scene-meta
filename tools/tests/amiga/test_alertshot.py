@@ -124,6 +124,26 @@ class AlertScreenTest(unittest.TestCase):
         img = make_rgb(w, h, lambda y: red_text if 20 <= y < 25 else sky_row)
         self.assertEqual("", alertshot.box(img))
 
+    def test_parody_guru_box_without_exec_header_is_not_a_guru(self):
+        # 329777 Efter Plugget: "Not enough memory." + "Guru Meditation #00010000.48454C50".
+        self.assertEqual("", alertshot.box(png("parody_guru_329777.png")))
+        # Wide "Guru Meditation #" on line 2 alone (blank line 1) is also rejected.
+        x0, y0, x1, y1 = alertshot.GURU_WIDE_BOX
+        w, h = 752, 140
+        width = x1 - x0
+
+        def draw_row(y):
+            if not (y0 <= y < y1):
+                return bytes(3 * w)
+            mask = alertshot.GURU_WIDE_MASK[y - y0]
+            mid = b"".join(
+                bytes([240, 0, 0]) if (mask >> (width - 1 - i)) & 1 else b"\0\0\0"
+                for i in range(width)
+            )
+            return bytes(3 * x0) + mid + bytes(3 * (w - x1))
+
+        self.assertEqual("", alertshot.box(make_rgb(w, h, draw_row)))
+
 
 class TaskHeldTest(unittest.TestCase):
     def test_requester_on_the_wb_palette(self):

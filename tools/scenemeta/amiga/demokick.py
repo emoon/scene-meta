@@ -315,6 +315,13 @@ DB_STEP_RUN = 11
 EXTENDED_LOAD_FRAMES = 17000
 NO_JIT_EXTENDED_LOAD_FRAMES = 25000
 ACTIVE_DMA_WINDOW = 1000
+DEFAULT_INTERVAL = 251  # odd/prime avoids 25 Hz (period-2) strobe aliasing
+EARLY_PROBE_FRAMES = 300
+EARLY_PROBE_LONG_FRAMES = 550
+EARLY_PROBE_INTERVAL = 25
+EXIT_CRASH_HD_MARGIN_S = 15.0
+EXIT_CRASH_FLOPPY_MARGIN_S = 5.0
+EXIT_CRASH_MIN_RATIO = 0.85
 
 
 def _peek_hex(stdout, cmd, min_chars):
@@ -378,12 +385,10 @@ def _guru_kind(vec):
     return "invalid"
 
 
-def _parse_guru(stdout):
-    """Parse Demokick's GURU_REC ($6A4..$6B7) from Amiberry NDJSON stdout."""
-    hexstr = _peek_hex(stdout, "peek 6a4 20", 40)
-    if not hexstr:
+def _decode_guru_hex(hexstr):
+    if len(hexstr) < 40:
         return None
-    magic, vec, pc, sr, addr = struct.unpack(">5I", bytes.fromhex(hexstr))
+    magic, vec, pc, sr, addr = struct.unpack(">5I", bytes.fromhex(hexstr[:40]))
     if magic != GURU_MAGIC:
         return None
     return {
@@ -394,6 +399,31 @@ def _parse_guru(stdout):
         "sr": f"{sr:04x}",
         "addr": f"{addr:08x}",
     }
+
+
+def _parse_guru_onset(stdout):
+    """Return ``(guru, first_frame)`` from Demokick's ``GURU_REC`` peeks."""
+    guru = first_frame = last_frame = None
+    for rec in emulator._records(stdout):
+        res = rec.get("result")
+        if not res:
+            continue
+        cmd = rec.get("cmd")
+        if cmd == "status":
+            last_frame = res.get("frame")
+            continue
+        parsed = _decode_guru_hex(res.get("hex", "")) if cmd == "peek 6a4 20" else None
+        if parsed is None:
+            continue
+        guru = parsed
+        if first_frame is None:
+            first_frame = last_frame
+    return guru, first_frame
+
+
+def _parse_guru(stdout):
+    """Parse Demokick's GURU_REC ($6A4..$6B7) from Amiberry NDJSON stdout."""
+    return _parse_guru_onset(stdout)[0]
 
 
 def _format_guru(guru):
@@ -490,7 +520,7 @@ class _RunOpts:
     patient: bool = False
     ffs: bool = True
     no_jit: bool = False
-    interval: int = 250
+    interval: int = DEFAULT_INTERVAL
 
 
 @dataclasses.dataclass(frozen=True)
@@ -506,6 +536,7 @@ class _AttemptOutcome:
     run_frames: int
     extended: bool
     jit_retried: bool = False
+    crash_frame: object = None
 
 
 def _with_guru_peeks(cmds):
@@ -567,13 +598,16 @@ def _run_once(ready, run_frames, acts, opts):
         syscops, syscops2 = _system_coppers(syscop, syscop2, dos_cop)
         log = emulator._parse(ran, shots, names, eb, alert_peek, syscops)
         log.system_copper2 = syscops2
-        guru = _parse_guru(ran[0])
+        guru, guru_frame = _parse_guru_onset(ran[0])
+        if guru is not None and guru_frame is not None:
+            guru["frame"] = guru_frame
         sseq_retry = _parse_sseq_retry(ran[0])
         dos_lastrc = _parse_dos_lastrc(ran[0])
         db_res = _parse_db_results(ran[0])
         log.park_pc = PARK_PC
         log.park_ok = _is_clean_park(db_res, dos_lastrc)
         log.fast_boot = (ready.variant.kind == "hd")
+        log.stdout_bytes = db_res["stdout_bytes"] if db_res else 0
         log.shortened = renames
         return log, guru, sseq_retry, dos_lastrc, db_res
 
@@ -598,30 +632,84 @@ def _resolve_guru(v, guru):
     return verdict_str, crash
 
 
+def _exit_crash_min_frame(entry, kind):
+    if entry.get("ending") != "exit":
+        return None
+    end = entry.get("end")
+    if not isinstance(end, (int, float)) or end <= 0:
+        return None
+    margin = EXIT_CRASH_HD_MARGIN_S if kind == "hd" else EXIT_CRASH_FLOPPY_MARGIN_S
+    return max(end - margin, end * EXIT_CRASH_MIN_RATIO) * machines.FPS
+
+
+def _is_post_end_exit_crash(ready, verdict_str, crash, crash_frame):
+    """True when an ``ending = "exit"`` demo played to its recorded end and
+    only trapped in its exit/teardown sequence."""
+    if verdict_str != "works-then-crash":
+        return False
+    if not crash or crash_frame is None:
+        return False
+    if crash == "timeout" or crash.startswith("emulator-exit:"):
+        return False
+    min_frame = _exit_crash_min_frame(ready.entry, ready.variant.kind)
+    return min_frame is not None and crash_frame >= min_frame
+
+
+_EARLY_PROBE_WINDOWS = (EARLY_PROBE_FRAMES, EARLY_PROBE_LONG_FRAMES)
+
+
+def _early_probe_window(out, opts, has_inserts):
+    if has_inserts or opts.interval <= EARLY_PROBE_INTERVAL:
+        return 0
+    if out.verdict_obj.verdict != "no-activity" or out.crash is not None:
+        return 0
+    if not out.log.park_ok:
+        return 0
+    return next((w for s, w in zip(out.log.samples, _EARLY_PROBE_WINDOWS)
+                 if s.pc == PARK_PC), 0)
+
+
+def _probe_early_park(ready, acts, opts, fallback):
+    probe_frames = _early_probe_window(fallback, opts, False)
+    probe_opts = dataclasses.replace(opts, interval=EARLY_PROBE_INTERVAL)
+    log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
+        ready, probe_frames, acts, probe_opts)
+    v = verdict.classify_early_park(log)
+    if v is None or guru is not None:
+        return fallback
+    return _AttemptOutcome(
+        log, v, v.verdict, None, None, sseq_retry,
+        dos_lastrc, db_res, probe_frames, False)
+
+
 def _can_retry_no_jit(machine, opts):
     return not opts.no_jit and _has_jit(machine)
 
 
+def _run_attempt(ready, run_frames, acts, opts):
+    log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
+        ready, run_frames, acts, opts)
+    expected = max(1, (run_frames + opts.interval - 1) // opts.interval)
+    v = verdict.classify(log, expected)
+    verdict_str, crash = _resolve_guru(v, guru)
+    crash_frame = v.crash_frame if v.crash_frame is not None else (guru.get("frame") if guru else None)
+    if _is_post_end_exit_crash(ready, verdict_str, crash, crash_frame):
+        verdict_str, crash, crash_frame = "works", None, None
+    return _AttemptOutcome(
+        log, v, verdict_str, crash, guru, sseq_retry,
+        dos_lastrc, db_res, run_frames, False, crash_frame=crash_frame)
+
+
 def _run_with_extensions(ready, acts, opts, base_frames):
     has_inserts = any(what == "insert" for _, what, _ in acts)
-    run_frames = base_frames
+    out = _run_attempt(ready, base_frames, acts, opts)
+    if _early_probe_window(out, opts, has_inserts):
+        return _probe_early_park(ready, acts, opts, out)
     max_frames = _extended_load_limit(ready.machine, opts)
-    extended = False
-    for attempt in range(2):
-        log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
-            ready, run_frames, acts, opts)
-        expected = max(1, (run_frames + opts.interval - 1) // opts.interval)
-        v = verdict.classify(log, expected)
-        verdict_str, crash = _resolve_guru(v, guru)
-        out = _AttemptOutcome(
-            log, v, verdict_str, crash, guru, sseq_retry,
-            dos_lastrc, db_res, run_frames, extended)
-        can_extend = attempt == 0 and not has_inserts
-        if can_extend and _should_extend_outcome(out, max_frames):
-            extended = True
-            run_frames = max_frames
-            continue
-        return out
+    if not has_inserts and _should_extend_outcome(out, max_frames):
+        return dataclasses.replace(
+            _run_attempt(ready, max_frames, acts, opts), extended=True)
+    return out
 
 
 def _execute_attempts(ready, acts, opts):
@@ -676,7 +764,7 @@ def _build_detail(out, ready, acts, took):
         "alive": out.verdict_obj.alive,
         "verdict": out.verdict_str,
         "crash": out.crash,
-        "crash_frame": out.verdict_obj.crash_frame,
+        "crash_frame": out.crash_frame,
         "guru": out.guru,
         "dos_lastrc": out.dos_lastrc,
         "sseq_retry": out.sseq_retry,
@@ -700,7 +788,7 @@ def _build_detail(out, ready, acts, took):
 
 def play_one(prod_id, entry, default, rom_path, *, frames=None,
              seed=emulator.DEFAULT_SEED, patient=False, ffs=True,
-             no_jit=False, interval=250):
+             no_jit=False, interval=DEFAULT_INTERVAL):
     """Run one production entry under Demokick and return a ``TestResult``."""
     t0 = time.monotonic()
     title = entry.get("title", "")

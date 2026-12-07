@@ -22,6 +22,8 @@ DMA_COPPER = 0x280       # DMAEN + COPEN
 DMA_BITPLANES = 0x300   # DMAEN + BPLEN
 WORKS_ALIVE = 8      # alive samples (x 250 frames = 40 s of activity)
 SHORT_ALIVE = 3      # alive samples that make a short run more than a flicker
+CONSOLE_SHORT_ALIVE = 6    # changing console samples for a paced text-only clean exit
+CONSOLE_SHORT_STDOUT = 500  # minimum DOS stdout bytes for a text-only clean exit
 ENDED_QUIET = 8      # trailing quiet samples that mean the demo stopped
 REBOOTS = 2          # RESETs that may mean a reboot loop
 
@@ -337,11 +339,12 @@ def _is_short_works(log, flags, alive_before, ended):
     return ended is not None or all(flags[-SHORT_ALIVE:])
 
 
-def _had_custom_prepark_frame(log):
+def _had_custom_prepark_frame(log, idle_pc=0):
     last_shot = log.samples[-1].shot
     return any(
-        _custom_copper(s, log.system_copper, log.system_copper2)
-        and bitplane_dma(s.dmacon, s.bpl_active)
+        not _at_idle(s.pc, idle_pc)
+        and _custom_copper(s, log.system_copper, log.system_copper2)
+        and (bitplane_dma(s.dmacon, s.bpl_active) or s.color_raster)
         and bool(s.shot) and s.shot != last_shot
         for s in log.samples[:-1])
 
@@ -351,26 +354,72 @@ def _had_alive_custom_copper(log, flags):
                for f, s in zip(flags, log.samples))
 
 
+def _had_prepark_audio(log, idle_pc):
+    return any(not _at_idle(s.pc, idle_pc) and audio_on(s.dmacon)
+               for s in log.samples[:-1])
+
+
+def _clean_park_activity(log, alive_before, clean_park):
+    if _had_custom_prepark_frame(log, clean_park):
+        return True
+    if alive_before >= 2 and any(audio_on(s.dmacon) for s in log.samples):
+        return True
+    return alive_before >= CONSOLE_SHORT_ALIVE and log.stdout_bytes >= CONSOLE_SHORT_STDOUT
+
+
 def _parked_demo_activity(log, flags, alive_before, clean_park):
     if alive_before >= 1 and _had_alive_custom_copper(log, flags):
         return True
-    if not clean_park:
-        return False
-    if _had_custom_prepark_frame(log):
-        return True
-    return alive_before >= 2 and any(audio_on(s.dmacon) for s in log.samples)
+    return bool(clean_park) and _clean_park_activity(log, alive_before, clean_park)
+
+
+def _live_prepark_custom_count(log, flags, idle_pc):
+    return sum(
+        1 for f, s in zip(flags, log.samples)
+        if f and not _at_idle(s.pc, idle_pc)
+        and _custom_copper(s, log.system_copper, log.system_copper2))
 
 
 def _is_clean_exit_short(log, flags, alive_before):
-    """Ultra-short custom-copper or audio intro that exited cleanly back to
-    ROM/CLI (or Demokick's clean script-exit park PC)."""
+    """Ultra-short custom-copper, audio, or paced-console intro that exited
+    cleanly back to ROM/CLI (or Demokick's clean script-exit park PC)."""
     clean_park = log.park_pc if log.park_ok else 0
     last = log.samples[-1]
     if not _at_idle(last.pc, clean_park):
         return False
-    if not _is_system_display(last, log.system_copper, log.system_copper2):
+    if _is_system_display(last, log.system_copper, log.system_copper2):
+        return _parked_demo_activity(log, flags, alive_before, clean_park)
+    # Clean Demokick exit leaving a custom/AMOS copper list (238080, 238320):
+    # require live custom-copper animation while running before parking.
+    return (bool(clean_park) and last.pc == clean_park
+            and _live_prepark_custom_count(log, flags, clean_park) >= 1)
+
+
+def _early_park_eligible(log):
+    if not log.samples or not log.system_copper:
         return False
-    return _parked_demo_activity(log, flags, alive_before, clean_park)
+    if not log.park_pc or not log.park_ok:
+        return False
+    return log.samples[-1].pc == log.park_pc and crash_signal(log)[0] is None
+
+
+def _early_park_active(log, flags):
+    if _is_system_display(log.samples[-1], log.system_copper, log.system_copper2):
+        return (_had_prepark_audio(log, log.park_pc)
+                or _had_custom_prepark_frame(log, log.park_pc))
+    return _live_prepark_custom_count(log, flags, log.park_pc) >= 2
+
+
+def classify_early_park(log):
+    """Classify a fine-interval early-frame probe for a sub-10s clean exit.
+
+    Ignores WORKS_ALIVE and console-only output because dense sampling would
+    otherwise count brief OS boot/decrunch flashes as sustained activity.
+    """
+    if not _early_park_eligible(log):
+        return None
+    flags = alive_flags(log.samples, log.system_copper, log.system_copper2)
+    return Verdict("works-short", sum(flags)) if _early_park_active(log, flags) else None
 
 
 def _static_sample_ok(s, log, last_resets):

@@ -101,6 +101,7 @@ class RunLog:
     park_pc: int = 0           # Demokick DOS script-exit park address ($500), or 0
     park_ok: bool = False      # True when boot counters confirm a clean park (rc < 5)
     fast_boot: bool = False    # True on fast HD boots that can settle before sample 0
+    stdout_bytes: int = 0      # DOS stdout byte count (Demokick DB_RESULTS)
 
 
 MAX_DRIVES = 4
