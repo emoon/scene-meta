@@ -4305,12 +4305,9 @@ area = [320, 241]
 [demozoo.285365]
 title = "Amiga 500 Chatbot"
 group = "Toolkitman"
-source = "script"
-machine = "a1200_fast"
-run = "AMIGA500CHATBOT"
-end = 16.8
-ending = "still"
-area = [640, 256]
+source = "ai"
+result = "unsupported"
+note = "AMOS Pro program requires Workbench 3.1 with narrator.device, interactive keyboard Q&A, and DH1:AMIGA500/ layout (Kickstart hits 'Please insert volume DH1')"
 
 [demozoo.140851]
 title = "Amiga 89 Demo I"
@@ -9576,8 +9573,8 @@ area = [736, 256]
 [demozoo.210458]
 title = "ASynChronize"
 group = "Pulse"
-source = "script"
-machine = "a500_1mb"
+source = "ai"
+machine = "a1200"
 runs_best_on = "a1200_060"
 end = 65.0
 ending = "loop"

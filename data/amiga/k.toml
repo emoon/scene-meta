@@ -1470,9 +1470,8 @@ area = [672, 254]
 [demozoo.5120]
 title = "Knitfellas"
 group = "Focus Design"
-source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+source = "ai"
+machine = "a1200_060"
 area = [320, 200]
 
 [demozoo.184461]

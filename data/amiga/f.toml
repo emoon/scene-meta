@@ -8374,8 +8374,8 @@ area = [320, 256]
 title = "Future"
 group = "Gods"
 source = "ai"
-machine = "a1200"
-area = [320, 263]
+result = "crashes-later"
+note = "Software Failure 80000004 (exc:vec4@1daeec) at ~170s across all AGA presets; crashes during startup (vec11/vec3/vec4) on all A500 presets"
 
 [demozoo.179520]
 title = "Future Balls"

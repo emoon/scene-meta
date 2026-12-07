@@ -1227,8 +1227,8 @@ area = [327, 267]
 [demozoo.196011]
 title = "Basic Instinct BBS"
 group = "Suspiria / Scoopex"
-source = "script"
-runs_best_on = "a1200_060"
+source = "ai"
+machine = "a1200_060"
 area = [320, 256]
 
 [demozoo.195697]
@@ -5702,6 +5702,7 @@ group = "Depth"
 source = "ai"
 machine = "a1200"
 run = "Depth.BolBoller.exe"
+events = [{ at = 25.0, key = "p" }, { at = 25.5, key = "r" }, { at = 26.0, key = "e" }, { at = 26.5, key = "t" }, { at = 27.0, key = "e" }, { at = 27.5, key = "e" }, { at = 28.0, key = "n" }]
 area = [640, 512]
 
 [demozoo.18879]

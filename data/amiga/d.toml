@@ -1598,11 +1598,11 @@ area = [352, 256]
 [demozoo.7236]
 title = "Deep"
 group = "CNCD / Parallax"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
 runs_best_on = "a1200_060"
-disks = ["g95_pcd1.dms", "g95_pcd2.dms"]
-events = [{ at = 62.6, disk = 2 }]
+boot = "hd"
+run = "dEEP"
 end = 314.6
 ending = "exit"
 area = [640, 256]
@@ -1618,9 +1618,9 @@ area = [336, 256]
 [demozoo.90015]
 title = "Deep - The Psilocybin Mix"
 group = "CNCD / Parallax"
-source = "script"
-machine = "a1200"
-run = "Music2"
+source = "ai"
+machine = "a1200_fast"
+run = "dEEPMiX"
 end = 249.4
 ending = "exit"
 area = [640, 256]

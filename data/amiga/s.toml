@@ -465,8 +465,8 @@ area = [320, 256]
 [demozoo.7178]
 title = "Salvation Mind"
 group = "Moment 22"
-source = "script"
-machine = "a500_1mb"
+source = "ai"
+machine = "a1200_fast"
 runs_best_on = "a1200_060"
 end = 151.9
 ending = "loop"
@@ -10092,12 +10092,9 @@ area = [640, 256]
 [demozoo.40848]
 title = "Sroka"
 group = "World Federation of Mad Snickers"
-source = "script"
-machine = "a1200_fast"
-boot = "floppy"
-end = 391.4
-ending = "exit"
-area = [320, 259]
+source = "ai"
+result = "broken"
+note = "Garbled output and Address Error (exc:vec3) at ~50s across all tested A500 and A1200 HD and floppy presets"
 
 [demozoo.120755]
 title = "srorriM"
@@ -12795,9 +12792,9 @@ area = [320, 200]
 [demozoo.227674]
 title = "Superave"
 group = "Creations of the Mind"
-source = "script"
+source = "ai"
 machine = "a1200"
-events = [{ at = 30.0, key = "lmb" }]
+events = [{ at = 60.0, key = "lmb" }]
 end = 460.0
 ending = "loop"
 area = [704, 568]
@@ -13926,9 +13923,9 @@ area = [640, 256]
 [demozoo.23778]
 title = "Sympslide 2000"
 group = "Talpa"
-source = "script"
-machine = "a1200_fast"
-area = [640, 256]
+source = "ai"
+result = "unsupported"
+note = "System Request 'Failed to open' missing third-party libraries (muimaster/gadtoolsbox/rtgmaster/cybergraphics) on Kickstart"
 
 [demozoo.7717]
 title = "Symptom"

@@ -80,8 +80,8 @@ area = [320, 256]
 [demozoo.39947]
 title = "Nadia"
 group = "Floppy"
-source = "script"
-machine = "a1200_060"
+source = "ai"
+machine = "a1200_060_ks31"
 run = "FLP-Nadia.exe"
 end = 242.4
 ending = "still"

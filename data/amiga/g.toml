@@ -3542,9 +3542,9 @@ area = [320, 240]
 [demozoo.5325]
 title = "Gulf War"
 group = "Dominators"
-source = "script"
-machine = "a500_1mb"
-area = [320, 263]
+source = "ai"
+result = "crashes-later"
+note = "Guru Meditation #00000004 (exc:vec4@35914) at ~131s across all tested A500 presets (and fails on A1200)"
 
 [demozoo.213042]
 title = "Gulf War"

@@ -209,9 +209,9 @@ area = [320, 256]
 [demozoo.18076]
 title = "JamJam"
 group = "Incal"
-source = "script"
-machine = "a1200_060"
-area = [640, 256]
+source = "ai"
+result = "broken"
+note = "incal-jamjam.zip has DOS 8.3-truncated filenames (SAMENTRO.1, BLOEDARS.1, LUTSCHMU.1) and hits Software Failure #80000008 on Kickstart"
 
 [demozoo.181]
 title = "Jammin"

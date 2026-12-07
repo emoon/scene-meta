@@ -730,8 +730,8 @@ area = [640, 256]
 [demozoo.393528]
 title = "ParacetaMAZE"
 group = "Capsule"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_ks31"
 area = [640, 256]
 
 [demozoo.250180]
@@ -4202,8 +4202,8 @@ area = [320, 256]
 [demozoo.263288]
 title = "Planet Earth"
 group = "Tresoree"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 end = 199.6
 ending = "exit"
 area = [320, 255]
@@ -5121,8 +5121,8 @@ area = [319, 255]
 [demozoo.342071]
 title = "Pome is Here"
 group = "Pome"
-source = "script"
-machine = "a500_ks12"
+source = "ai"
+machine = "a500_ks12_512k"
 area = [320, 256]
 
 [demozoo.263176]
@@ -7705,9 +7705,9 @@ area = [335, 258]
 [demozoo.178669]
 title = "Purple"
 group = "Deathless"
-source = "script"
-machine = "a500_1mb"
-run = "MainPart.exe"
+source = "ai"
+machine = "a1200_fast"
+run = "Ghent-Purple"
 end = 56.4
 ending = "exit"
 area = [640, 256]

@@ -332,11 +332,9 @@ area = [640, 256]
 [demozoo.310325]
 title = "Rage OS"
 group = "AttentionWhore"
-source = "script"
-end = 295.7
-ending = "loop"
-area = [320, 180]
-aspect = "16:9"
+source = "ai"
+result = "crashes-later"
+note = "Hits illegal-instruction exception (exc:vec4) at ~166s across all tested A500 and A1200 presets on both Kickstart and Demokick"
 
 [demozoo.27789]
 title = "Raggy"
@@ -2035,10 +2033,9 @@ area = [320, 247]
 [demozoo.5328]
 title = "Reductio Ad Absurdum"
 group = "Noice"
-source = "script"
-machine = "a500_ks12_512k"
-events = [{ at = 120.0, key = "rmb" }]
-area = [352, 272]
+source = "ai"
+result = "broken"
+note = "Truncated NOICE-ReductioAdabsurdum.DMS hits exc:vec4@7ffc8 on Kickstart across all tested A500 presets"
 
 [demozoo.228020]
 title = "Redundancy Intro"
