@@ -26,6 +26,7 @@ It also puts GO_ON there, for a script to run first.
 
 import os
 import pathlib
+import re
 import shutil
 import struct
 
@@ -218,6 +219,127 @@ def stage_sysdirs(root, sysdirs):
         if src.is_dir() and low not in have:
             shutil.copytree(src, root / src.name, dirs_exist_ok=True)
             have.add(low)
+
+
+_ASSIGN_SUBDIR_RE = re.compile(
+    rb"([a-z][a-z0-9_.-]{1,20}):([a-z0-9_.-]{1,30})/([a-z0-9_.-]{1,30})")
+_SYS_SUBDIRS = frozenset(("c", "l", "libs", "devs", "fonts", "s"))
+_MAX_SCAN_BYTES = 2_000_000
+
+
+def _demo_assign_vols(assigns):
+    if not assigns:
+        return set()
+    items = assigns.items() if isinstance(assigns, dict) else assigns
+    return {name.rstrip(":").lower() for name, path in items
+            if path.rstrip("/").lower() == "demo:"}
+
+
+_HUNK_MAGIC = b"\x00\x00\x03\xf3"
+_GOOD_TEXT_BYTES = bytes(
+    b for b in range(256)
+    if (b >= 32 and b != 127) or b in (9, 10, 12, 13, 27))
+
+
+def _is_text_payload(raw):
+    if not raw or raw.startswith(_HUNK_MAGIC):
+        return False
+    body = raw.rstrip(b"\x00\r\n")
+    return bool(body) and not body.translate(None, _GOOD_TEXT_BYTES)
+
+
+def _apply_replacements(text, patterns):
+    for pat, new in patterns:
+        text = pat.sub(lambda _, r=new: r, text)
+    return text
+
+
+def _rewrite_file_refs(path, needles, patterns):
+    raw = _safe_read(path)
+    low = raw.lower()
+    if not any(n in low for n in needles) or not _is_text_payload(raw):
+        return
+    text = raw.decode("latin-1")
+    updated = _apply_replacements(text, patterns)
+    if updated != text:
+        path.write_bytes(updated.encode("latin-1"))
+
+
+def _safe_read(path):
+    try:
+        return path.read_bytes()
+    except OSError:
+        return b""
+
+
+def _copy_if_absent(src, dst_dir):
+    dst_dir.mkdir(exist_ok=True)
+    dst = dst_dir / src.name
+    if not dst.exists():
+        shutil.copy2(src, dst)
+
+
+def rewrite_shortened_refs(root, renames):
+    """Update shortened filenames inside staged text, JSON, and script files."""
+    if not renames:
+        return
+    pairs = sorted(renames, key=lambda pair: len(pair[0]), reverse=True)
+    needles = [old.encode("latin-1", errors="replace").lower() for old, _ in pairs]
+    patterns = [(re.compile(re.escape(old), re.I), new) for old, new in pairs]
+    for dirpath, _, filenames in os.walk(root):
+        d = pathlib.Path(dirpath)
+        for fname in filenames:
+            _rewrite_file_refs(d / fname, needles, patterns)
+
+
+def _is_scannable_file(path):
+    if path.name.lower().endswith(".info"):
+        return False
+    try:
+        return 0 < path.stat().st_size <= _MAX_SCAN_BYTES
+    except OSError:
+        return False
+
+
+def _iter_scannable_files(root):
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d.lower() not in _SYS_SUBDIRS]
+        base = pathlib.Path(dirpath)
+        for fname in filenames:
+            p = base / fname
+            if _is_scannable_file(p):
+                yield p
+
+
+def _iter_subdir_refs(data, vols, blocked):
+    for m in _ASSIGN_SUBDIR_RE.finditer(data):
+        vol = m.group(1).decode("latin-1")
+        sub = m.group(2).decode("latin-1")
+        if vol in vols and sub not in blocked:
+            yield sub, m.group(3).decode("latin-1")
+
+
+def _scan_assigned_subdir_refs(root, vols, root_files, blocked):
+    needed = {}
+    for p in _iter_scannable_files(root):
+        for sub, leaf in _iter_subdir_refs(_safe_read_lower(p), vols, blocked):
+            if leaf in root_files:
+                needed.setdefault((sub, leaf), root_files[leaf])
+    return needed
+
+
+def stage_assigned_subdirs(root, assigns):
+    """Mirror root files into missing ``<subdir>/<file>`` paths referenced under
+    an assigned ``Demo:`` volume (e.g. ``DH1:demo/mod.gabbahv5``)."""
+    vols = _demo_assign_vols(assigns)
+    if not vols or not root.is_dir():
+        return
+    entries = list(root.iterdir())
+    blocked = {p.name.lower() for p in entries} | _SYS_SUBDIRS | {".", ".."}
+    root_files = {p.name.lower(): p for p in entries if p.is_file()}
+    needed = _scan_assigned_subdir_refs(root, vols, root_files, blocked)
+    for (sub, _), src in sorted(needed.items()):
+        _copy_if_absent(src, root / sub)
 
 
 def require_libs(libs_dir=None):
@@ -450,10 +572,7 @@ def prepare_wb_boot(sys_root, command, boot_dir=None, assigns=()):
 
 
 def _safe_read_lower(path):
-    try:
-        return path.read_bytes().lower()
-    except OSError:
-        return b""
+    return _safe_read(path).lower()
 
 
 def _wanted_files(root, avail):

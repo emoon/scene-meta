@@ -167,6 +167,21 @@ class HdConfigTest(unittest.TestCase):
             ss = (tmp / "hd" / "S" / "Startup-Sequence").read_text(encoding="latin-1")
             self.assertEqual(ss, f"{emulator.FPU_ON}\ndemo\n")
 
+    def test_hd_staging_mirrors_assigned_subdir_refs(self):
+        with tempfile.TemporaryDirectory() as t:
+            tree, tmp = pathlib.Path(t) / "tree", pathlib.Path(t) / "run"
+            tree.mkdir()
+            tmp.mkdir()
+            (tree / "abuse").write_bytes(
+                b"\x00\x00\x03\xf3" + b"\x00" * 16 + b"DH1:demo/mod.gabbahv5\x00")
+            (tree / "mod.gabbahv5").write_bytes(b"MODDATA")
+            v = media.Variant("hd", [], root=str(tree), command='"abuse"\n')
+            boot = pathlib.Path(t) / "no-boot"
+            with mock.patch.object(emulator.config, "A1200_BOOT", boot):
+                emulator._uae_config(
+                    machines.BY_NAME["a1200"], v, tmp, assign=(("DH1", "Demo:"),))
+            self.assertEqual((tmp / "hd" / "demo" / "mod.gabbahv5").read_bytes(), b"MODDATA")
+
 
 class ScriptTest(unittest.TestCase):
     def script(self, frames=1000, **kw):

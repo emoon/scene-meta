@@ -2527,9 +2527,9 @@ area = [320, 256]
 [demozoo.45917]
 title = "WILD"
 group = "Nevermind"
-source = "script"
+source = "ai"
 machine = "a1200"
-run = "Wild_Engine"
+run = "Wild_Engine 1"
 end = 273.3
 ending = "exit"
 area = [640, 512]

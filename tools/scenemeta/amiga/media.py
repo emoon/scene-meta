@@ -49,6 +49,7 @@ from .launcher import (
     _DOC_EXTS,
     _SYSTEM_DIRS,
     _archive_root,
+    _exe_command,
     _inferred_assigns,
     _info_default_tool,
     _is_script,
@@ -56,8 +57,10 @@ from .launcher import (
     _named_after,
     _named_script,
     _pick_exe,
+    _pick_exe_run,
     _preferred_launcher,
-    _ramos_script,
+    _q,
+    _run_cmd,
     _startup_script,
 )
 
@@ -247,11 +250,6 @@ def variants(prod_id, title="", run=None, *, disk_order=()):
     return out[:MAX_VARIANTS], found.problems
 
 
-def _q(name):
-    """Double-quote an AmigaDOS command/argument, escaping ``*`` and ``"``."""
-    return f'"{workbench.amigados_quote(name)}"'
-
-
 def _is_missing_sysdir(p, have):
     low = p.name.lower()
     return p.is_dir() and low in ("fonts", "libs", "devs") and low not in have
@@ -342,15 +340,6 @@ def _project_icon(tree, title=""):
     return cands[0][3] if cands else None
 
 
-def _exe_command(exe):
-    """Startup-sequence command line for ``exe`` (pairing RAMOS with its ``.amos`` file)."""
-    amos = _ramos_script(exe)
-    if amos is None:
-        return f"{_q(exe.name)}\n"
-    amos_arg = _q(amos.name) if any(c in amos.name for c in ' *"') else amos.name
-    return f"{_q(exe.name)} {amos_arg}\n"
-
-
 def _named_tree_variant(tree, run):
     proj = _named_project(tree, run)
     if proj is not None:
@@ -375,15 +364,15 @@ def _tree_variant(tree, title="", run=None):
         named_v = _named_tree_variant(tree, run)
         if named_v is not None:
             return named_v
-    exe, note = _pick_exe(tree, title, run)
+    exe, args, note = _pick_exe_run(tree, title, run)
     if exe is None:
         return _boot_only_variant(tree, _startup_script(tree))
     if not run:
         lp = _preferred_launcher(tree, title, exe)
         if lp is not None:
             return _script_variant(lp, _rel(lp, tree), f"runs script {_rel(lp, tree)}")
-    return Variant("hd", [], root=str(exe.parent), command=_exe_command(exe),
-                   note=note, run=exe.name, choice=bool(note),
+    return Variant("hd", [], root=str(exe.parent), command=_exe_command(exe, args),
+                   note=note, run=run if args else exe.name, choice=bool(note or args),
                    sysdirs=_ancestor_sysdirs(tree, exe.parent))
 
 
@@ -610,16 +599,16 @@ def merged_variant(disks, prod_id, title, run=None):
         rel = _rel(script, root)
         return _script_variant(script, run or rel,
                                f"{MERGED_NOTE}; runs script {rel}")
-    exe, note = _pick_exe(root, title, run)
+    exe, args, note = _pick_exe_run(root, title, run)
     if exe is None:
         return None
     rel = _rel(exe, root)
-    return Variant("hd", [], root=str(exe.parent), command=f"{_q(exe.name)}\n",
+    return Variant("hd", [], root=str(exe.parent), command=_run_cmd(exe.name, args) + "\n",
                    note=f"{MERGED_NOTE}; runs {rel}" + (f" ({note})" if note else ""),
-                   run=rel, choice=True)
+                   run=run if args else rel, choice=True)
 
 
-def _patch_launch_adf(adf, patched, box, rel):
+def _patch_launch_adf(adf, patched, box, cmd_line):
     shutil.copyfile(adf, patched)
     setup_bin = box / "scenemeta-setup"
     setup_bin.write_bytes(workbench.setup_exe())
@@ -634,9 +623,9 @@ def _patch_launch_adf(adf, patched, box, rel):
         try:
             xdf("delete", workbench.SETUP, check=False)
             xdf("write", str(setup_bin), workbench.SETUP)
-            script.write_text(f"{workbench.SETUP}\n{_q(rel)}\n", encoding="latin-1")
+            script.write_text(f"{workbench.SETUP}\n{cmd_line}\n", encoding="latin-1")
         except (OSError, subprocess.SubprocessError):
-            script.write_text(f"{_q(rel)}\n", encoding="latin-1")
+            script.write_text(f"{cmd_line}\n", encoding="latin-1")
         xdf("delete", "s/startup-sequence", check=False)
         xdf("write", str(script), "s/startup-sequence")
         xdf("boot", "install")
@@ -660,19 +649,19 @@ def launch_variant(disks, prod_id, only_unbootable=False, run=None, title=""):
     tree = _unpack_disk(adf, box)
     if tree is None:
         return None
-    exe, note = _pick_exe(tree, title=title, run=run)
+    exe, args, note = _pick_exe_run(tree, title=title, run=run)
     if exe is None:
         return None
     rel = _rel(exe, tree)
     patched = work / "launch" / f"{adf.stem}-launch.adf"
     patched.parent.mkdir(parents=True, exist_ok=True)
-    if not _patch_launch_adf(adf, patched, box, rel):
+    if not _patch_launch_adf(adf, patched, box, _run_cmd(rel, args)):
         return None
     why = "disk 1 not bootable" if not bootable(data) else "launched"
     return Variant("floppy", [str(patched)] + list(disks[1:]),
                    note=f"{why}; {LAUNCH_NOTE} {vol}:{rel}"
                         + (f" ({note})" if note else ""),
-                   run=rel, choice=True)
+                   run=run if args else rel, choice=True)
 
 
 def floppy_variant(v, prod_id):

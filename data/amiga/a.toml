@@ -2365,8 +2365,9 @@ area = [320, 256]
 [demozoo.95401]
 title = "Abuse"
 group = "Dahlia / Monolith Resistor"
-source = "script"
+source = "ai"
 machine = "a1200"
+assign = { DH1 = "Demo:" }
 
 [demozoo.212247]
 title = "Abused"

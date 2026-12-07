@@ -131,9 +131,8 @@ def _pick_short_name(name, used):
 
 def _shorten_long_names(root):
     """Rename host files/dirs exceeding the 30-byte Amiga OFS/FFS limit.
-    Returns ``[(old_name, new_name), ...]`` so startup-sequence commands
-    referencing a renamed executable can be updated and callers can log
-    what was renamed."""
+    Updates references inside staged text/JSON/script files and returns
+    ``[(old_name, new_name), ...]``."""
     renames = []
     for dirpath, dirnames, filenames in os.walk(root, topdown=False):
         d = pathlib.Path(dirpath)
@@ -145,6 +144,7 @@ def _shorten_long_names(root):
             used.add(cand.lower())
             (d / name).rename(d / cand)
             renames.append((name, cand))
+    workbench.rewrite_shortened_refs(root, renames)
     return renames
 
 
@@ -242,6 +242,7 @@ def _stage_hd(root, ready, assign, ffs=True):
     """Stage ``ready.variant.root`` into ``root`` and return ``(hdf_path, renames)``."""
     shutil.copytree(ready.variant.root, root, symlinks=False)
     workbench.stage_sysdirs(root, ready.variant.sysdirs)
+    workbench.stage_assigned_subdirs(root, assign)
     workbench.prepare_libraries(root, all_libs=True, ks1=not ready.machine.aga)
     workbench.stage_devs(root, all_libs=True)
     if ready.machine.aga:
@@ -312,7 +313,7 @@ DB_ERR = 0xDEAD0000
 DB_VALID_MAGICS = frozenset((DB_MAGIC, PB_MAGIC, HB_MAGIC))
 DB_STEP_RUN = 11
 
-EXTENDED_LOAD_FRAMES = 17000
+EXTENDED_LOAD_FRAMES = 22000
 NO_JIT_EXTENDED_LOAD_FRAMES = 25000
 ACTIVE_DMA_WINDOW = 1000
 DEFAULT_INTERVAL = 251  # odd/prime avoids 25 Hz (period-2) strobe aliasing

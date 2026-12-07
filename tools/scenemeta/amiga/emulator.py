@@ -201,6 +201,7 @@ def _hd_uae_lines(machine, variant, tmp, assign):
     root = tmp / "hd"
     shutil.copytree(variant.root, root, symlinks=False)
     workbench.stage_sysdirs(root, variant.sysdirs)
+    workbench.stage_assigned_subdirs(root, assign)
     if _use_wb_boot(machine):
         sys_root = tmp / "sys"
         workbench.prepare_libraries(root)

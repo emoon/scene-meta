@@ -3748,10 +3748,10 @@ area = [352, 258]
 [demozoo.97452]
 title = "Megademo $B"
 group = "Gunnars Farvebio"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
 runs_best_on = "a1200_060"
-run = "4mb.exe"
+run = "megademo/RENDMIG.FLAGERMUS"
 end = 297.9
 ending = "exit"
 area = [1288, 259]

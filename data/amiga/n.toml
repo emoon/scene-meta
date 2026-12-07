@@ -105,10 +105,10 @@ area = [243, 228]
 [demozoo.265989]
 title = "NaIntro 2004"
 group = "WoodTower"
-source = "script"
+source = "ai"
 machine = "a1200_060"
 events = [{ at = 40.0, key = "ramiga_o" }]
-run = "Naintro/Run_AllSystems_AHI_DBM"
+run = "Karate s=s/D.dbm b=s/L"
 assign = { VER = "Demo:" }
 requires = ["workbench"]
 area = [640, 256]

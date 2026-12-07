@@ -5,6 +5,7 @@ import pathlib
 import re
 import struct
 
+from . import workbench
 from .archive import _norm, _rel, _script_text, _walk_files, sniff
 
 _DATA_EXTS = {".dat", ".data", ".bin", ".ovl"}
@@ -167,6 +168,73 @@ def _pick_exe(tree, title="", run=None, exclude=()):
     exe = cands[0]
     note = f"{len(cands)} executables, picked {exe.name}" if len(cands) > 1 else ""
     return exe, note
+
+
+def _quoted_run_split(run):
+    if not run.startswith('"'):
+        return None
+    end = run.find('"', 1)
+    if end <= 1 or not run[end + 1:end + 2].isspace():
+        return None
+    rest = run[end + 1:].strip()
+    return (run[1:end], rest) if rest else None
+
+
+def _run_splits(run):
+    """Candidate ``(target, args)`` pairs when ``run`` may carry CLI args."""
+    if not run or any(c in run for c in "\r\n"):
+        return []
+    quoted = _quoted_run_split(run)
+    out = [quoted] if quoted else []
+    for m in reversed(list(re.finditer(r"\s+", run))):
+        target, args = run[:m.start()], run[m.end():].strip()
+        if target and args:
+            out.append((target, args))
+    return out
+
+
+def _exe_matches_name(exe, tree, target):
+    return exe is not None and target in (exe.name, _rel(exe, tree))
+
+
+def _matches_exe(tree, target, excl):
+    return any(_is_exe_candidate(p, tree, target, excl)
+               and target in (p.name, _rel(p, tree))
+               for p in _walk_files(tree))
+
+
+def _q(name):
+    """Double-quote an AmigaDOS command/argument, escaping ``*`` and ``"``."""
+    return f'"{workbench.amigados_quote(name)}"'
+
+
+def _run_cmd(target, args=""):
+    return f"{_q(target)} {args}" if args else _q(target)
+
+
+def _exe_command(exe, args=""):
+    """Startup-sequence command line for ``exe`` (pairing RAMOS with its ``.amos`` file)."""
+    if args:
+        return f"{_q(exe.name)} {args}\n"
+    amos = _ramos_script(exe)
+    if amos is None:
+        return f"{_q(exe.name)}\n"
+    amos_arg = _q(amos.name) if any(c in amos.name for c in ' *"') else amos.name
+    return f"{_q(exe.name)} {amos_arg}\n"
+
+
+def _pick_exe_run(tree, title="", run=None, exclude=()):
+    """Resolve ``run`` to ``(exe, args, note)``, matching literal filenames
+    with spaces before splitting trailing CLI arguments."""
+    exe, note = _pick_exe(tree, title, run, exclude)
+    if not run or _exe_matches_name(exe, tree, run):
+        return exe, "", note
+    excl = set(exclude)
+    for target, args in _run_splits(run):
+        if _matches_exe(tree, target, excl):
+            matched, m_note = _pick_exe(tree, title, target, exclude)
+            return matched, args, m_note
+    return exe, "", note
 
 
 def _named_after(name, title):

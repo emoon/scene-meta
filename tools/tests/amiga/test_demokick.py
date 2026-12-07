@@ -266,6 +266,58 @@ class AdaptUaeAndJitTest(unittest.TestCase):
                 self.assertLessEqual(len(new.encode("latin-1")), 30)
             self.assertTrue((root / renamed[long_dir] / renamed[long_nested]).is_file())
 
+    def test_shorten_long_names_rewrites_text_refs_and_skips_binaries(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            long_tex = "circle-texture_alpha_circle-texture.pcx"
+            prefix = "a" * 32
+            longer = prefix + ".pcx"
+            (root / "data").mkdir()
+            (root / "data" / long_tex).write_bytes(b"pcx")
+            (root / "data" / prefix).write_bytes(b"raw")
+            (root / "data" / longer).write_bytes(b"pcx2")
+            # JSON with trailing NUL before LF (matches 277287 scene.json).
+            scene = (root / "data" / "scene.json")
+            scene.write_bytes(
+                f'{{"emissive": "data/{long_tex.upper()}", "a": "{longer}", "b": "{prefix}"}}\x00\n'
+                .encode("latin-1"))
+            (root / "s").mkdir()
+            sseq = root / "s" / "startup-sequence"
+            sseq.write_text(f"show data/{long_tex}\n", encoding="latin-1")
+            # Amiga HUNK exe and NUL-containing binary must not be touched.
+            hunk = root / "demo.exe"
+            hunk_raw = media.HUNK_MAGIC + b"\x00" * 16 + long_tex.encode("latin-1")
+            hunk.write_bytes(hunk_raw)
+            blob = root / "data.bin"
+            blob_raw = b"\x01\x00" + long_tex.encode("latin-1") + b"\x00\x02"
+            blob.write_bytes(blob_raw)
+
+            renames = dict(demokick._shorten_long_names(root))
+            short = renames[long_tex]
+            self.assertNotEqual(renames[longer], renames[prefix] + ".pcx")
+            self.assertEqual(
+                scene.read_bytes(),
+                f'{{"emissive": "data/{short}", "a": "{renames[longer]}", "b": "{renames[prefix]}"}}\x00\n'
+                .encode("latin-1"))
+            self.assertEqual(sseq.read_text(encoding="latin-1"), f"show data/{short}\n")
+            self.assertEqual(hunk.read_bytes(), hunk_raw)
+            self.assertEqual(blob.read_bytes(), blob_raw)
+
+    def test_stage_hd_mirrors_assigned_subdir_refs(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            src = tmp / "src"
+            src.mkdir()
+            (src / "abuse").write_bytes(
+                media.HUNK_MAGIC + b"\0" * 16 + b"DH1:demo/mod.gabbahv5\0")
+            (src / "mod.gabbahv5").write_bytes(b"MODDATA")
+            v = media.Variant("hd", [], root=str(src), command='"abuse"\n')
+            ready = player.Ready({"title": "Abuse"}, machines.BY_NAME["a1200"], v)
+            staged = tmp / "staged" / "hd"
+            staged.parent.mkdir()
+            demokick._stage_hd(staged, ready, assign=(("DH1", "Demo:"),))
+            self.assertEqual((staged / "demo" / "mod.gabbahv5").read_bytes(), b"MODDATA")
+
     def test_run_timeout_scales_for_030_and_060(self):
         self.assertEqual(demokick._run_timeout(machines.BY_NAME["a500"], 9000), 240)
         self.assertEqual(demokick._run_timeout(machines.BY_NAME["a1200_fast"], 9000), 240)

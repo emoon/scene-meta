@@ -243,3 +243,27 @@ class WorkbenchTest(unittest.TestCase):
     def test_assign_lines_escapes_amigados_quotes_and_stars(self):
         got = workbench.assign_lines({'Foo"Bar': 'Demo:a*b"c'})
         self.assertEqual(got, 'Assign >NIL: "Foo*"Bar:" "Demo:a**b*"c"\n')
+
+    def test_stage_assigned_subdirs_mirrors_missing_root_file_drawer(self):
+        root = self.dir()
+        (root / "abuse").write_bytes(
+            b"\x00\x00\x03\xf3\x00DH1:demo/mod.gabbahv5\x00DH1:libs/mod.gabbahv5\x00"
+            b"DH2:other/mod.gabbahv5\x00")
+        (root / "mod.gabbahv5").write_bytes(b"MOD")
+        # Non-Demo: assign or empty assign is a no-op.
+        workbench.stage_assigned_subdirs(root, ())
+        workbench.stage_assigned_subdirs(root, {"DH1": "Demo:sub"})
+        self.assertFalse((root / "demo").exists())
+
+        workbench.stage_assigned_subdirs(root, {"DH1": "Demo:"})
+        self.assertEqual((root / "demo" / "mod.gabbahv5").read_bytes(), b"MOD")
+        self.assertFalse((root / "libs").exists())
+        self.assertFalse((root / "other").exists())
+
+        # Existing subdir in root is not touched.
+        root2 = self.dir()
+        (root2 / "demo").mkdir()
+        (root2 / "abuse").write_bytes(b"DH1:demo/mod.gabbahv5\x00")
+        (root2 / "mod.gabbahv5").write_bytes(b"MOD")
+        workbench.stage_assigned_subdirs(root2, {"DH1": "Demo:"})
+        self.assertFalse((root2 / "demo" / "mod.gabbahv5").exists())

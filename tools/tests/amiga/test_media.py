@@ -56,6 +56,91 @@ class PickExeTest(unittest.TestCase):
         self.assertEqual(media._pick_exe(d, "Sheep Dictionary", "gone")[0].name,
                          "Dictionary")
 
+    def test_run_carries_cli_arguments_without_breaking_spaces_in_names(self):
+        d = self.tree({
+            "Wild_Engine": EXE,
+            "Naintro/Karate": EXE,
+            "Eternal Madness": EXE,
+            "My Demo": EXE,
+        })
+        v = media._tree_variant(d, "WILD", "Wild_Engine 1")
+        self.assertEqual(v.command, '"Wild_Engine" 1\n')
+        self.assertEqual((v.run, v.choice), ("Wild_Engine 1", True))
+        self.assertTrue(media.fits(v, {"run": "Wild_Engine 1"}, "hd"))
+
+        v2 = media._tree_variant(d, "NaIntro", "Karate s=s/D.dbm b=s/L")
+        self.assertEqual(v2.command, '"Karate" s=s/D.dbm b=s/L\n')
+        self.assertEqual((v2.root, v2.run, v2.choice),
+                         (str(d / "Naintro"), "Karate s=s/D.dbm b=s/L", True))
+
+        v3 = media._tree_variant(d, "NaIntro", "Naintro/Karate s=s/D.dbm b=s/L")
+        self.assertEqual(v3.command, '"Karate" s=s/D.dbm b=s/L\n')
+        self.assertEqual(v3.run, "Naintro/Karate s=s/D.dbm b=s/L")
+
+        # Literal filename containing spaces must still match verbatim.
+        v_space = media._tree_variant(d, "Eternal Madness", "Eternal Madness")
+        self.assertEqual(v_space.command, '"Eternal Madness"\n')
+        self.assertEqual(v_space.run, "Eternal Madness")
+
+        # Quoted and unquoted filenames with spaces plus trailing args.
+        v_q = media._tree_variant(d, "My Demo", '"My Demo" 1')
+        self.assertEqual(v_q.command, '"My Demo" 1\n')
+        self.assertEqual(v_q.run, '"My Demo" 1')
+        v_u = media._tree_variant(d, "My Demo", "My Demo 1")
+        self.assertEqual(v_u.command, '"My Demo" 1\n')
+
+        # Single-executable tree with args must still set choice=True.
+        single = self.tree({"Wild_Engine": EXE})
+        v_single = media._tree_variant(single, "WILD", "Wild_Engine 1")
+        self.assertEqual((v_single.note, v_single.choice, v_single.command),
+                         ("", True, '"Wild_Engine" 1\n'))
+        self.assertFalse(media.fits(v_single, {}, "hd"))
+        self.assertTrue(media.fits(v_single, {"run": "Wild_Engine 1"}, "hd"))
+
+        # Non-matching run with spaces or newlines must not fabricate args.
+        v_miss = media._tree_variant(d, "WILD", "missing 1")
+        self.assertFalse(media.fits(v_miss, {"run": "missing 1"}, "hd"))
+        v_nl = media._tree_variant(d, "WILD", "Wild_Engine\nEcho hi")
+        self.assertFalse(media.fits(v_nl, {"run": "Wild_Engine\nEcho hi"}, "hd"))
+
+    def test_launch_variant_passes_run_arguments_to_patched_disk(self):
+        d = self.tree({"disk.adf": b"DOS\0" + b"\0" * 1020})
+        tree = self.tree({"film": EXE})
+
+        def run_ok(cmd, **_):
+            return subprocess.CompletedProcess(cmd, 0)
+
+        def run_no_setup(cmd, **_):
+            if "write" in cmd and media.workbench.SETUP in cmd:
+                raise subprocess.CalledProcessError(1, cmd)
+            return subprocess.CompletedProcess(cmd, 0)
+
+        for side_effect, expected_ss in (
+            (run_ok, f'{media.workbench.SETUP}\n"film" 1\n'),
+            (run_no_setup, '"film" 1\n'),
+        ):
+            with self.subTest(expected=expected_ss), \
+                    unittest.mock.patch.object(media.config, "WORK", d / "work"), \
+                    unittest.mock.patch.object(media, "volume_name", return_value="hagen"), \
+                    unittest.mock.patch.object(media, "_unpack_disk", return_value=tree), \
+                    unittest.mock.patch.object(media.subprocess, "run", side_effect=side_effect):
+                box = d / "work" / "media" / "361828" / "disk" / "disk"
+                box.mkdir(parents=True, exist_ok=True)
+                v = media.launch_variant([str(d / "disk.adf")], 361828, run="film 1", title="RGB")
+                self.assertEqual((box / "startup-sequence").read_text(encoding="latin-1"),
+                                 expected_ss)
+                self.assertEqual((v.kind, v.run, v.choice), ("floppy", "film 1", True))
+                self.assertTrue(media.fits(v, {"boot": "floppy", "run": "film 1"}, "floppy"))
+
+    def test_merged_variant_passes_run_arguments(self):
+        d = self.tree({"disk.adf": b"DOS\0" + b"\0" * 1020})
+        disk_tree = self.tree({"sub/demo": EXE})
+        with unittest.mock.patch.object(media.config, "WORK", d / "work"), \
+                unittest.mock.patch.object(media, "_unpack_disk", return_value=disk_tree):
+            v = media.merged_variant([str(d / "disk.adf")], 99, "Demo", run="sub/demo 1")
+        self.assertEqual(v.command, '"demo" 1\n')
+        self.assertEqual(v.run, "sub/demo 1")
+
     def test_an_entry_may_name_a_launcher_script(self):
         # Megademo $c: Megademo$C.bat runs the five parts in turn.
         bat = b"intro.exe\nmdctrad.exe\nN\xc5.exe\n"
