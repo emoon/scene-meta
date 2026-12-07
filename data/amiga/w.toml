@@ -2991,8 +2991,8 @@ area = [320, 255]
 [demozoo.70673]
 title = "Wit Premium"
 group = "Freezers"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 end = 326.9
 ending = "loop"
 area = [762, 562]

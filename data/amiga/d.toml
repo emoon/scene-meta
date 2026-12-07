@@ -2096,8 +2096,9 @@ area = [320, 256]
 [demozoo.20964]
 title = "Delta"
 group = "Embassy"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_060"
+run = "delta-embassy.asm98/start"
 
 [demozoo.238955]
 title = "Delta Force"
@@ -4246,8 +4247,8 @@ area = [640, 256]
 [demozoo.254500]
 title = "Desperado"
 group = "Przyjaciele Stefana B."
-source = "script"
-machine = "a500_2mb_chip"
+source = "ai"
+machine = "a1200"
 area = [640, 266]
 
 [demozoo.223009]

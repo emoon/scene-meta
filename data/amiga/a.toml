@@ -3159,8 +3159,9 @@ area = [320, 268]
 [demozoo.308251]
 title = "AGA Point of Sale"
 group = "Digital"
-source = "script"
-machine = "a1200"
+source = "ai"
+result = "broken"
+note = "corrupt DMS archive (aga-pos-eng.dms fails header CRC check)"
 
 [demozoo.218872]
 title = "AGA Shade Bobs"

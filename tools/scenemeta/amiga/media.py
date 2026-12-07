@@ -489,15 +489,36 @@ def volume_name(adf_bytes):
     return root[433:433 + n].decode("latin-1") or None
 
 
-def _parse_xdftool_entry(line):
-    """Return ``(rel_path, is_dir)`` from an ``xdftool list`` line, or None."""
+def _parse_xdftool_line(line):
+    """Return ``(indent, name, is_dir)`` from an ``xdftool list`` line, or None."""
     m = _XDFTOOL_LIST_RE.match(line)
-    if m:
-        return m.group(1).strip("/"), m.group(2) == "DIR"
-    parts = line.split()
-    if len(parts) < 2:
+    if not m:
         return None
-    return parts[0].strip("/"), parts[1] == "DIR"
+    raw = m.group(1)
+    name = raw.strip().strip("/")
+    if not name or name in (".", ".."):
+        return None
+    return len(raw) - len(raw.lstrip(" ")), name, m.group(2) == "DIR"
+
+
+def _xdftool_file_paths(stdout):
+    """Yield relative file paths from ``xdftool list`` output."""
+    indents, dirs = [], []
+    for line in stdout.splitlines():
+        parsed = _parse_xdftool_line(line)
+        if not parsed:
+            continue
+        indent, name, is_dir = parsed
+        while indents and indents[-1] >= indent:
+            indents.pop()
+            dirs.pop()
+        if is_dir:
+            indents.append(indent)
+            dirs.append(name)
+            continue
+        rel = "/".join((*dirs, name))
+        if not rel.startswith("__BadBlocks"):
+            yield rel
 
 
 def _unpack_disk_per_file(adf, tree):
@@ -510,13 +531,7 @@ def _unpack_disk_per_file(adf, tree):
         shutil.rmtree(tree)
     tree.mkdir(parents=True)
     extracted = 0
-    for line in ls.stdout.splitlines():
-        parsed = _parse_xdftool_entry(line)
-        if not parsed:
-            continue
-        rel, is_dir = parsed
-        if is_dir or not rel or rel.startswith("__BadBlocks"):
-            continue
+    for rel in _xdftool_file_paths(ls.stdout):
         dst = tree / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         try:

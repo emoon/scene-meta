@@ -3310,8 +3310,8 @@ area = [640, 256]
 [demozoo.30630]
 title = "Coma"
 group = "Ephidrena"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_030"
 end = 32.8
 ending = "loop"
 area = [320, 256]

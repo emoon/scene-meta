@@ -10337,8 +10337,9 @@ area = [640, 258]
 [demozoo.151441]
 title = "Myster & Tremor The Demor"
 group = "Embassy"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+machine = "a1200_060"
+run = "execute.me"
 
 [demozoo.158491]
 title = "Mysterious"

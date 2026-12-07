@@ -2129,8 +2129,9 @@ area = [640, 512]
 [demozoo.312059]
 title = "Life is Short, Release More"
 group = "Neural / Rebels"
-source = "script"
-machine = "a1200_fast"
+source = "ai"
+result = "unsupported"
+note = "Vampire V4 (Apollo AC68080 / SAGA) 456B intro; requires Vampire-specific registers and instructions"
 
 [demozoo.33844]
 title = "Life Moments"
