@@ -313,6 +313,7 @@ DB_VALID_MAGICS = frozenset((DB_MAGIC, PB_MAGIC, HB_MAGIC))
 DB_STEP_RUN = 11
 
 EXTENDED_LOAD_FRAMES = 17000
+NO_JIT_EXTENDED_LOAD_FRAMES = 25000
 ACTIVE_DMA_WINDOW = 1000
 
 
@@ -441,16 +442,29 @@ def _active_cpu_precalc(log):
     return any(not verdict.in_rom(pc) and pc != PARK_PC for pc in tail_pcs)
 
 
+def _extended_load_limit(machine, opts):
+    if opts.no_jit and _has_jit(machine):
+        return NO_JIT_EXTENDED_LOAD_FRAMES
+    return EXTENDED_LOAD_FRAMES
+
+
 def _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res):
     """True when a run is still actively loading or precalculating at
     ``run_frames`` and merits a bounded extension."""
-    if v.verdict != "no-activity" or crash is not None:
+    out = _AttemptOutcome(log, v, v.verdict, crash, None, sseq_retry,
+                          None, db_res, run_frames, False)
+    return _should_extend_outcome(out, EXTENDED_LOAD_FRAMES)
+
+
+def _should_extend_outcome(out, max_frames):
+    if out.verdict_obj.verdict != "no-activity" or out.crash is not None:
         return False
-    if run_frames >= EXTENDED_LOAD_FRAMES or not log.samples:
+    if out.run_frames >= max_frames or not out.log.samples:
         return False
-    if log.samples[-1].pc == PARK_PC or sseq_retry > 0:
+    if out.log.samples[-1].pc == PARK_PC or out.sseq_retry > 0:
         return False
-    return _active_floppy_loader(log, run_frames, db_res) or _active_cpu_precalc(log)
+    return (_active_floppy_loader(out.log, out.run_frames, out.db_res)
+            or _active_cpu_precalc(out.log))
 
 
 @dataclasses.dataclass
@@ -491,6 +505,7 @@ class _AttemptOutcome:
     db_res: object
     run_frames: int
     extended: bool
+    jit_retried: bool = False
 
 
 def _with_guru_peeks(cmds):
@@ -583,11 +598,14 @@ def _resolve_guru(v, guru):
     return verdict_str, crash
 
 
-def _execute_attempts(ready, acts, opts):
+def _can_retry_no_jit(machine, opts):
+    return not opts.no_jit and _has_jit(machine)
+
+
+def _run_with_extensions(ready, acts, opts, base_frames):
     has_inserts = any(what == "insert" for _, what, _ in acts)
-    base_frames = player.frames_of(ready.entry, patient=opts.patient)
-    run_frames = max(opts.frames, base_frames) if opts.frames else base_frames
-    opts = _effective_opts(opts, ready.machine, ready.variant.kind)
+    run_frames = base_frames
+    max_frames = _extended_load_limit(ready.machine, opts)
     extended = False
     for attempt in range(2):
         log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
@@ -595,14 +613,28 @@ def _execute_attempts(ready, acts, opts):
         expected = max(1, (run_frames + opts.interval - 1) // opts.interval)
         v = verdict.classify(log, expected)
         verdict_str, crash = _resolve_guru(v, guru)
-        can_extend = attempt == 0 and not has_inserts
-        if can_extend and _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res):
-            extended = True
-            run_frames = EXTENDED_LOAD_FRAMES
-            continue
-        return _AttemptOutcome(
+        out = _AttemptOutcome(
             log, v, verdict_str, crash, guru, sseq_retry,
             dos_lastrc, db_res, run_frames, extended)
+        can_extend = attempt == 0 and not has_inserts
+        if can_extend and _should_extend_outcome(out, max_frames):
+            extended = True
+            run_frames = max_frames
+            continue
+        return out
+
+
+def _execute_attempts(ready, acts, opts):
+    base_frames = player.frames_of(ready.entry, patient=opts.patient)
+    run_frames = max(opts.frames, base_frames) if opts.frames else base_frames
+    opts = _effective_opts(opts, ready.machine, ready.variant.kind)
+    out = _run_with_extensions(ready, acts, opts, run_frames)
+    if out.crash is not None and _can_retry_no_jit(ready.machine, opts):
+        retry_opts = dataclasses.replace(opts, no_jit=True)
+        retry = _run_with_extensions(ready, acts, retry_opts, run_frames)
+        if not retry.log.timed_out:
+            return dataclasses.replace(retry, jit_retried=True)
+    return out
 
 
 def _park_reason(db_res, dos_lastrc):
@@ -639,6 +671,7 @@ def _build_detail(out, ready, acts, took):
     return {
         "frames": out.run_frames,
         "extended": out.extended,
+        "jit_retried": out.jit_retried,
         "samples": len(out.log.samples),
         "alive": out.verdict_obj.alive,
         "verdict": out.verdict_str,
@@ -813,6 +846,8 @@ def _prewarm_bare(items, default, rom_path, no_jit):
         floppy_no_jit = no_jit or _has_jit(m)
         _bare(m, "floppy", str(rom_path), no_jit=floppy_no_jit)
         _bare(m, "hd", str(rom_path), no_jit=no_jit)
+        if not no_jit and _has_jit(m):
+            _bare(m, "hd", str(rom_path), no_jit=True)
 
 
 def _reason_bucket(verdict_str, reason):

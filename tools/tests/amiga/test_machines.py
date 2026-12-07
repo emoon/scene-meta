@@ -124,6 +124,23 @@ class ConfigTest(unittest.TestCase):
                 self.assertIn("comp_flushmode=soft\n", text)
                 self.assertIn("compfpu=true\n", text)
 
+    def test_a1200_fast_and_ks31_use_32bit_68020(self):
+        a1200 = machines.uae_text(machines.BY_NAME["a1200"])
+        self.assertIn("cpu_type=68ec020\n", a1200)
+        self.assertIn("cpu_24bit_addressing=true\n", a1200)
+        for name in ("a1200_fast", "a1200_ks31"):
+            with self.subTest(machine=name):
+                text = machines.uae_text(machines.BY_NAME[name])
+                self.assertIn("cpu_type=68020\n", text)
+                self.assertIn("cpu_24bit_addressing=false\n", text)
+                self.assertIn("z3mem_size=8\n", text)
+                self.assertNotIn("cpu_type=68ec020\n", text)
+        for m in machines.LADDER:
+            if m.fast_ram:
+                text = machines.uae_text(m)
+                self.assertIn("cpu_24bit_addressing=false\n", text, m.name)
+                self.assertNotIn("cpu_type=68ec020\n", text, m.name)
+
 
 class StartTest(LadderTest):
     def test_a_known_machine_skips_the_rungs_below_it(self):

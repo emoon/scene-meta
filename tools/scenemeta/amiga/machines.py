@@ -37,6 +37,12 @@ chipmem_size=4
 bogomem_size=0
 """
 
+_A1200_32BIT = (
+    _A1200
+    .replace("cpu_type=68ec020", "cpu_type=68020")
+    .replace("cpu_24bit_addressing=true", "cpu_24bit_addressing=false")
+)
+
 # Fast CPUs are not cycle exact. Unimplemented 040/060 instructions are
 # emulated, standing in for the 68040/68060.library a real setup would load.
 # UAE's *_no_unimplemented=true is the opposite: they trap as on a bare 060,
@@ -130,9 +136,7 @@ LADDER = (
             False, "A500 68000, ECS Agnus, KS1.3, 2M chip"),
     Machine("a1200", "kick30.rom", _A1200,
             True, "A1200 68EC020, AGA, KS3.0, 2M chip"),
-    Machine("a1200_fast", "kick30.rom", _A1200.replace("cpu_24bit_addressing=true",
-                                                       "cpu_24bit_addressing=false")
-            + "z3mem_size=8\n",
+    Machine("a1200_fast", "kick30.rom", _A1200_32BIT + "z3mem_size=8\n",
             True, "A1200 68020, AGA, KS3.0, 2M chip + 8M fast"),
     # Paced to ~50 MHz Blizzard 1230-IV (~87k–107k instr/PAL-frame, ~5 MIPS)
     # rather than uncapped cpu_speed=max (~2.5–3x faster than real 030).
@@ -150,10 +154,7 @@ LADDER = (
     # Optional Kickstart 3.1 rungs (V40 graphics.library: WriteChunkyPixels /
     # LORESSDBL_KEY). Kept at the top of the ladder so existing KS3.0 entries
     # stay untouched; skipped when kick31.rom is absent.
-    Machine("a1200_ks31", "kick31.rom",
-            _A1200.replace("cpu_24bit_addressing=true",
-                           "cpu_24bit_addressing=false")
-            + "z3mem_size=8\n",
+    Machine("a1200_ks31", "kick31.rom", _A1200_32BIT + "z3mem_size=8\n",
             True, "A1200 68020, AGA, KS3.1, 2M chip + 8M fast",
             optional=True, aga_era=True),
     Machine("a1200_060_ks31", "kick31.rom",
