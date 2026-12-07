@@ -7928,11 +7928,9 @@ area = [346, 266]
 title = "Pågadata"
 group = "The Moose Brothers"
 source = "script"
-machine = "a1200_fast"
+result = "unknown"
 run = "motorAmiga68k"
-end = 509.3
-ending = "loop"
-area = [560, 145]
+note = "failed the gate: seed 1: crashed: alert:002c2310"
 
 [demozoo.102218]
 title = "Pójdz W Moje Lamiona"

@@ -3,7 +3,8 @@ import struct
 import unittest
 import zlib
 
-from scenemeta.amiga import alertshot
+from scenemeta.amiga import alertshot, verdict
+from scenemeta.amiga.emulator import NO_ALERT, RunLog, Sample
 
 DATA = pathlib.Path(__file__).parent / "data"
 
@@ -171,3 +172,72 @@ class TaskHeldTest(unittest.TestCase):
 
     def test_other_requester_is_not_it(self):
         self.assertEqual("", alertshot.box(png("asl_requester.png")))
+
+
+class InsertFloppyTest(unittest.TestCase):
+    def test_ks2_and_ks3_insert_floppy_screens_are_recognized(self):
+        for name in ("ks204_insert_floppy.png", "ks30_insert_floppy.png",
+                     "ks30_insert_floppy_2.png", "ks31_insert_floppy.png"):
+            with self.subTest(name=name):
+                self.assertEqual("insert-floppy", alertshot.box(png(name)))
+
+    def test_solid_purple_screen_without_copyright_text_is_not_insert_floppy(self):
+        w, h = 756, 420
+        purple = bytes(alertshot.KS_BOOT_BG) * w
+        self.assertEqual("", alertshot.box(make_rgb(w, h, lambda y: purple)))
+
+    def test_short_purple_screen_is_not_insert_floppy(self):
+        w, h = 756, 200
+        purple = bytes(alertshot.KS_BOOT_BG) * w
+        self.assertEqual("", alertshot.box(make_rgb(w, h, lambda y: purple)))
+
+
+def _floppy_sample(i, box="insert-floppy", **overrides):
+    fields = dict(
+        frame=(i + 1) * 250, pc=0xF84906, dmacon=0x3D0, bplcon0=0x8201,
+        resets=0, df0="", shot=f"s{i}", alert=NO_ALERT, box=box,
+        cop1lc=0xD28, bpl_active=True,
+    )
+    fields.update(overrides)
+    return Sample(**fields)
+
+
+class InsertFloppyVerdictTest(unittest.TestCase):
+    def test_ks3_animated_insert_floppy_is_no_activity(self):
+        boxes = [alertshot.box(png(name))
+                 for name in ("ks30_insert_floppy.png", "ks30_insert_floppy_2.png")]
+        self.assertEqual(boxes, ["insert-floppy", "insert-floppy"])
+        samples = [
+            _floppy_sample(i, box=boxes[i % 2], pc=0x64A if i % 5 == 0 else 0xF84906)
+            for i in range(24)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x1028)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.alive, got.crash), ("no-activity", 0, None))
+
+    def test_boot_flicker_then_insert_floppy_is_not_clean_exit(self):
+        samples = [
+            _floppy_sample(0, box="", pc=0x1000, cop1lc=0x1028, shot="boot"),
+            _floppy_sample(1, box="", pc=0x1000, cop1lc=0x30000, shot="f1"),
+            _floppy_sample(2, box="", pc=0x1000, cop1lc=0x1028, shot="f2"),
+        ] + [_floppy_sample(i, cop1lc=0x1028) for i in range(3, 23)]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x1028)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.crash), ("no-activity", None))
+
+    def test_insert_floppy_before_demo_starts_still_works(self):
+        samples = [_floppy_sample(i) for i in range(3)] + [
+            _floppy_sample(i, box="", pc=0x1000, dmacon=0x20F, shot="demo")
+            for i in range(3, 13)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x1028)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.crash), ("works", None))
+
+    def test_alert_followed_by_insert_floppy_stays_crash(self):
+        samples = [_floppy_sample(i, box="", shot="boot") for i in range(2)] + [
+            _floppy_sample(i, alert=0x80000003) for i in range(2, 12)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x1028)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.crash), ("crash", "alert:80000003"))

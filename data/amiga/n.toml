@@ -3820,9 +3820,8 @@ area = [640, 256]
 title = "New Stuff"
 group = "Goonies 2041"
 source = "script"
-machine = "a1200"
-events = [{ at = 30.0, key = "lmb" }]
-area = [560, 145]
+result = "unknown"
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.216561]
 title = "New Stuff"
@@ -6963,8 +6962,8 @@ area = [320, 216]
 title = "Northern Xposure BBS"
 group = "Fear"
 source = "script"
-machine = "a1200"
-area = [560, 145]
+result = "unknown"
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.249270]
 title = "Northro"

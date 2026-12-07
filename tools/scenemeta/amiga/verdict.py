@@ -3,9 +3,10 @@
 A sample is *alive* when audio DMA is on, or the screen changed since the
 previous sample and display DMA is on, or a visible CPU-driven color raster
 changes with display DMA off. Kickstart's own screens (insert-disk,
-a CLI saying "not enough memory") are static and silent, so a failed start
-never stays alive; a running demo does. A Guru Meditation box blinks, which
-changes the screen: it is never alive. A run *works* when it collects
+a CLI saying "not enough memory") never count as alive — Kickstart 1.x's are
+static, and Kickstart 2.x/3.x's animated insert-disk screen is recognized by
+``alertshot.box``. A Guru Meditation box blinks, which changes the screen: it
+is never alive. A run *works* when it collects
 WORKS_ALIVE alive samples before any crash signal. A run that played
 SHORT_ALIVE to WORKS_ALIVE-1, with sound or custom copper in it, and then
 ended quiet (or is still actively alive at the tail after a long precalc) is
@@ -33,6 +34,7 @@ ROM_END = 0xFFFFFF       # above this is Zorro III Fast RAM (0x40000000+)
 READ_CYL = 10            # a drive seen this far in was read, not just ID-checked
 
 _TRIGGERS = {"swap-poll": "poll", "swap-idle": "idle", "swap-reread": "reread"}
+CRASH_BOXES = frozenset(("guru", "task-held"))
 
 
 @dataclasses.dataclass
@@ -220,12 +222,12 @@ def alert_onset(samples, flags, i, seen=None):
 
 
 def box_onset(samples, flags, i):
-    """Is sample ``i`` where a Guru Meditation box first shows? The box
-    is also evidence when LastAlert's onset was followed by activity:
+    """Is sample ``i`` where a Guru Meditation or task-held box first shows?
+    The box is also evidence when LastAlert's onset was followed by activity:
     without recognizing the box, its blinks look like recovery. A demo
     that goes on playing after its own alert box (a prompt it draws with
     DisplayAlert) did not crash."""
-    if not samples[i].box:
+    if samples[i].box not in CRASH_BOXES:
         return False
     if i and samples[i - 1].box == samples[i].box:
         return False
@@ -380,12 +382,16 @@ def _live_prepark_custom_count(log, flags, idle_pc):
         and _custom_copper(s, log.system_copper, log.system_copper2))
 
 
+def _clean_exit_target(last, clean_park):
+    return not last.box and _at_idle(last.pc, clean_park)
+
+
 def _is_clean_exit_short(log, flags, alive_before):
     """Ultra-short custom-copper, audio, or paced-console intro that exited
     cleanly back to ROM/CLI (or Demokick's clean script-exit park PC)."""
     clean_park = log.park_pc if log.park_ok else 0
     last = log.samples[-1]
-    if not _at_idle(last.pc, clean_park):
+    if not _clean_exit_target(last, clean_park):
         return False
     if _is_system_display(last, log.system_copper, log.system_copper2):
         return _parked_demo_activity(log, flags, alive_before, clean_park)

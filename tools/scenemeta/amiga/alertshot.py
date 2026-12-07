@@ -1,5 +1,5 @@
-"""Is a screenshot a Guru Meditation, or the "Software error - task held"
-requester?
+"""Is a screenshot a Guru Meditation, a "Software error - task held"
+requester, or Kickstart 2.x/3.x's animated Insert-Floppy boot screen?
 
 exec's alert box is red text on a dark background in the top band of the screen, and it
 blinks: the screen changes every second or so with bitplanes on, which the
@@ -17,6 +17,11 @@ Kickstart 1.x's "Software error - task held" requester (Intuition's
 AutoRequest for a task that crashed) leaves LastAlert at -1 as well. It is
 a fixed window in the top-left corner whatever the palette, so its three
 lines of text are matched against a template mask.
+
+Kickstart 2.x/3.x's Insert-Floppy boot screen animates the floppy sliding
+into the drive, which also changes the screen continuously with bitplanes on.
+Its static purple backdrop and "Commodore-Amiga, Inc." line are matched
+against a template mask.
 """
 
 import collections
@@ -229,6 +234,36 @@ HELD_MASK = tuple(int(row, 16) for row in (
 ))
 
 
+# Kickstart 2.x/3.x animated Insert-Floppy boot screen: static purple (#441144)
+# top band and "Commodore-Amiga, Inc." in peach (#EEAA88). Identical across
+# KS 2.04, 3.0, and 3.1 (captured black-box from Amiberry).
+KS_BOOT_BG = (68, 17, 68)
+KS_BOOT_INK = (238, 170, 136)
+_KS_BOOT_BAND_X = (20, 730)
+_KS_BOOT_BAND_YS = (20, 130)
+_KS_BOOT_BG_ROW = bytes(KS_BOOT_BG) * (_KS_BOOT_BAND_X[1] - _KS_BOOT_BAND_X[0])
+INSERT_FLOPPY_BOX = (117, 384, 322, 400)
+INSERT_FLOPPY_MAX_ROWS = 400
+INSERT_FLOPPY_MASK = tuple(int(row, 16) for row in (
+    "07c00000000000300000000000f80003000000000001e0000000",
+    "07c00000000000300000000000f80003000000000001e0000000",
+    "0c0000000000003000000000018c0000000000000000c0000000",
+    "0c0000000000003000000000018c0000000000000000c0000000",
+    "1803e1cc730f83f0f87e0f80018c730303f0f8000000c1f81f00",
+    "1803e1cc730f83f0f87e0f80018c730303f0f8000000c1f81f00",
+    "180631fe7f98c6318c6318c7f9fc7f8306300c000000c18c3000",
+    "180631fe7f98c6318c6318c7f9fc7f8306300c000000c18c3000",
+    "180631b66d98c6318c601fc0018c6d830630fc000000c18c3000",
+    "180631b66d98c6318c601fc0018c6d830630fc000000c18c3000",
+    "0c0631866198c6318c601800018c618303f18c0c0000c18c3003",
+    "0c0631866198c6318c601800018c618303f18c0c0000c18c3003",
+    "07c3e186618f83f0f8600f80018c61818030fc0c0001e18c1f03",
+    "07c3e186618f83f0f8600f80018c61818030fc0c0001e18c1f03",
+    "0000000000000000000000000000000003e00018000000000000",
+    "0000000000000000000000000000000003e00018000000000000",
+))
+
+
 def _lum(pixel):
     return 3 * pixel[0] + 6 * pixel[1] + pixel[2]
 
@@ -287,12 +322,32 @@ def _says_guru(rows):
                for group in GURU_TEMPLATES)
 
 
+def _has_ks_boot_bg(rows):
+    x0, x1 = _KS_BOOT_BAND_X
+    if len(rows) <= max(_KS_BOOT_BAND_YS) or len(rows[0]) < 3 * x1:
+        return False
+    return all(rows[y][3 * x0:3 * x1] == _KS_BOOT_BG_ROW
+               for y in _KS_BOOT_BAND_YS)
+
+
+def _says_insert_floppy(png):
+    try:
+        decoded = _rows(png, max_rows=INSERT_FLOPPY_MAX_ROWS)
+        next(decoded)
+        rows = list(decoded)
+    except (ValueError, zlib.error, struct.error, StopIteration):
+        return False
+    crop = _crop(rows, INSERT_FLOPPY_BOX)
+    return bool(crop) and _reads(
+        crop, INSERT_FLOPPY_MASK, lambda px: px == KS_BOOT_INK, ALERT_MATCH)
+
+
 ALERT_MAX_ROWS = 140  # all alert boxes sit within y < 134
 
 
 def box(png):
-    """Which alert box the screenshot shows: "guru", "task-held" or "" for
-    none. A png it cannot read shows none."""
+    """Which system screen the screenshot shows: "guru", "task-held",
+    "insert-floppy", or "" for none. A png it cannot read shows none."""
     try:
         decoded = _rows(png, max_rows=ALERT_MAX_ROWS)
         next(decoded)  # height; matching uses the decoded rows
@@ -301,5 +356,8 @@ def box(png):
         return ""
     if _says_guru(rows):
         return "guru"
-    held = _task_held(rows) or _says(rows, HELD_ALERT_BOX, HELD_ALERT_MASK)
-    return "task-held" if held else ""
+    if _task_held(rows) or _says(rows, HELD_ALERT_BOX, HELD_ALERT_MASK):
+        return "task-held"
+    if _has_ks_boot_bg(rows) and _says_insert_floppy(png):
+        return "insert-floppy"
+    return ""

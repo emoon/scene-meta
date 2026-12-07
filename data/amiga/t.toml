@@ -10530,8 +10530,8 @@ area = [640, 276]
 title = "TST Boot Intro"
 group = "The Supply Team"
 source = "script"
-machine = "a1200_fast"
-area = [560, 145]
+result = "unknown"
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.215310]
 title = "TST Intro 1"
