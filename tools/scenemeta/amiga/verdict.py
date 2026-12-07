@@ -69,48 +69,55 @@ def _at_idle(pc, park_pc=0):
     return in_rom(pc) or (bool(park_pc) and pc == park_pc)
 
 
-def _is_system_copper(cop1lc, system_copper):
+def _is_system_copper(addr, system_copper):
     if not system_copper:
         return False
     if isinstance(system_copper, int):
-        return cop1lc == system_copper
-    return cop1lc in system_copper
+        return addr == system_copper
+    return addr in system_copper
 
 
-def _custom_copper(s, system_copper):
-    """True when the production replaced Kickstart's copper list (COP1LC):
-    CLI, Workbench, EasyRequest, and ASL screens all keep COP1LC at
-    GfxBase->copinit (``system_copper``), whereas custom-copper intros write
-    $dff080 directly (and may call WaitTOF(), leaving PC in ROM at VBLANK)."""
+def _is_system_display(s, system_copper, system_copper2=0):
+    if not _is_system_copper(s.cop1lc, system_copper):
+        return False
+    if system_copper2 and s.cop2lc:
+        return _is_system_copper(s.cop2lc, system_copper2)
+    return True
+
+
+def _custom_copper(s, system_copper, system_copper2=0):
+    """True when the production replaced the system copper list: either
+    COP1LC directly ($dff080), or COP2LC ($dff084 / LoadView LOFlist) when
+    ``system_copper2`` identifies the idle/console COP2LC targets."""
     if not system_copper or s.box:
         return False
-    if s.cop1lc == 0 or _is_system_copper(s.cop1lc, system_copper):
+    if s.cop1lc == 0 or _is_system_display(s, system_copper, system_copper2):
         return False
     return (s.dmacon & DMA_COPPER) == DMA_COPPER
 
 
-def _display_active(s, system_copper):
+def _display_active(s, system_copper, system_copper2=0):
     return (bitplane_dma(s.dmacon, s.bpl_active)
-            or _custom_copper(s, system_copper)
+            or _custom_copper(s, system_copper, system_copper2)
             or s.color_raster)
 
 
-def _sample_alive(s, prev_shot, system_copper):
+def _sample_alive(s, prev_shot, system_copper, system_copper2=0):
     if s.box:
         return False
     if audio_on(s.dmacon):
         return True
     changed = bool(prev_shot is not None and s.shot and s.shot != prev_shot)
-    return changed and _display_active(s, system_copper)
+    return changed and _display_active(s, system_copper, system_copper2)
 
 
-def _is_os_silent(s, alive, system_copper):
+def _is_os_silent(s, alive, system_copper, system_copper2=0):
     """Silent screen change on Kickstart's own copper list (CLI echo blips)."""
     if not alive or s.color_raster:
         return False
     if audio_on(s.dmacon):
         return False
-    return _is_system_copper(s.cop1lc, system_copper)
+    return _is_system_display(s, system_copper, system_copper2)
 
 
 def _drop_isolated_os_blips(flags, os_silent):
@@ -125,12 +132,12 @@ def _drop_isolated_os_blips(flags, os_silent):
             flags[i] = False
 
 
-def alive_flags(samples, system_copper=0):
+def alive_flags(samples, system_copper=0, system_copper2=0):
     flags, os_silent, prev = [], [], None
     for s in samples:
-        alive = _sample_alive(s, prev, system_copper)
+        alive = _sample_alive(s, prev, system_copper, system_copper2)
         flags.append(alive)
-        os_silent.append(_is_os_silent(s, alive, system_copper))
+        os_silent.append(_is_os_silent(s, alive, system_copper, system_copper2))
         prev = s.shot or prev
     _drop_isolated_os_blips(flags, os_silent)
     return flags
@@ -151,7 +158,7 @@ def progress(samples):
 def quiet_tail(log):
     """True when the run ends silent and still: finished, or waiting at a
     prompt (which may be its very first screen)."""
-    flags = alive_flags(log.samples, log.system_copper)
+    flags = alive_flags(log.samples, log.system_copper, log.system_copper2)
     return len(flags) >= ENDED_QUIET and not any(flags[-ENDED_QUIET:])
 
 
@@ -294,7 +301,7 @@ def _sample_crash(samples, flags):
 def crash_signal(log):
     """``(signal, frame)`` of the chronologically earliest crash, or ``(None, None)``."""
     ev_hit = _event_crash(log.events)
-    flags = alive_flags(log.samples, log.system_copper)
+    flags = alive_flags(log.samples, log.system_copper, log.system_copper2)
     samp_hit = _sample_crash(log.samples, flags)
     if ev_hit and samp_hit:
         return ev_hit if _earlier(ev_hit[1], samp_hit[1]) else samp_hit
@@ -315,41 +322,41 @@ def _ended_frame(samples, flags):
     return samples[last].frame
 
 
-def _has_demo_activity(samples, flags, system_copper):
-    if any(audio_on(s.dmacon) for s in samples):
+def _has_demo_activity(log, flags):
+    if any(audio_on(s.dmacon) for s in log.samples):
         return True
-    return any(_custom_copper(s, system_copper)
-               for f, s in zip(flags, samples) if f)
+    return any(_custom_copper(s, log.system_copper, log.system_copper2)
+               for f, s in zip(flags, log.samples) if f)
 
 
 def _is_short_works(log, flags, alive_before, ended):
     if alive_before < SHORT_ALIVE:
         return False
-    if not _has_demo_activity(log.samples, flags, log.system_copper):
+    if not _has_demo_activity(log, flags):
         return False
     return ended is not None or all(flags[-SHORT_ALIVE:])
 
 
-def _had_custom_prepark_frame(samples, system_copper):
-    last_shot = samples[-1].shot
+def _had_custom_prepark_frame(log):
+    last_shot = log.samples[-1].shot
     return any(
-        _custom_copper(s, system_copper)
+        _custom_copper(s, log.system_copper, log.system_copper2)
         and bitplane_dma(s.dmacon, s.bpl_active)
         and bool(s.shot) and s.shot != last_shot
-        for s in samples[:-1])
+        for s in log.samples[:-1])
 
 
-def _had_alive_custom_copper(samples, flags, system_copper):
-    return any(f and _custom_copper(s, system_copper)
-               for f, s in zip(flags, samples))
+def _had_alive_custom_copper(log, flags):
+    return any(f and _custom_copper(s, log.system_copper, log.system_copper2)
+               for f, s in zip(flags, log.samples))
 
 
 def _parked_demo_activity(log, flags, alive_before, clean_park):
-    if alive_before >= 1 and _had_alive_custom_copper(log.samples, flags, log.system_copper):
+    if alive_before >= 1 and _had_alive_custom_copper(log, flags):
         return True
     if not clean_park:
         return False
-    if _had_custom_prepark_frame(log.samples, log.system_copper):
+    if _had_custom_prepark_frame(log):
         return True
     return alive_before >= 2 and any(audio_on(s.dmacon) for s in log.samples)
 
@@ -361,13 +368,13 @@ def _is_clean_exit_short(log, flags, alive_before):
     last = log.samples[-1]
     if not _at_idle(last.pc, clean_park):
         return False
-    if not _is_system_copper(last.cop1lc, log.system_copper):
+    if not _is_system_display(last, log.system_copper, log.system_copper2):
         return False
     return _parked_demo_activity(log, flags, alive_before, clean_park)
 
 
-def _static_sample_ok(s, system_copper, last_resets):
-    if not _custom_copper(s, system_copper):
+def _static_sample_ok(s, log, last_resets):
+    if not _custom_copper(s, log.system_copper, log.system_copper2):
         return False
     if s.resets != last_resets:
         return False
@@ -375,11 +382,11 @@ def _static_sample_ok(s, system_copper, last_resets):
 
 
 def _has_visible_static_frame(log):
+    if log.last_shot and not rastershot.visible(log.last_shot):
+        return False
     if len({s.shot for s in log.samples if s.shot}) >= 2:
         return True
-    if not log.fast_boot or not log.last_shot:
-        return False
-    return rastershot.visible(log.last_shot)
+    return bool(log.fast_boot and log.last_shot)
 
 
 def _is_static_custom_copper(log):
@@ -396,7 +403,7 @@ def _is_static_custom_copper(log):
     if log.park_pc and last.pc == log.park_pc:
         return False
     tail = log.samples[-WORKS_ALIVE:]
-    if not all(_static_sample_ok(s, log.system_copper, last.resets) for s in tail):
+    if not all(_static_sample_ok(s, log, last.resets) for s in tail):
         return False
     return _has_visible_static_frame(log)
 
@@ -437,7 +444,7 @@ def _pick_verdict(log, flags, crash, alive_before):
 def classify(log, expected_samples):
     if not log.samples:
         return _classify_empty(log)
-    flags = alive_flags(log.samples, log.system_copper)
+    flags = alive_flags(log.samples, log.system_copper, log.system_copper2)
     crash, crash_frame = crash_signal(log)
     if _is_short_timeout(log, expected_samples, crash):
         crash, crash_frame = "timeout", log.samples[-1].frame
@@ -465,7 +472,7 @@ def played_swaps(log, swaps, v):
              if any(s.last_dma > sw[0] for s in log.samples)]
     if v.crash is None:
         return swaps
-    flags = alive_flags(log.samples, log.system_copper)
+    flags = alive_flags(log.samples, log.system_copper, log.system_copper2)
     return [sw for sw in swaps
             if sum(f for f, s in zip(flags, log.samples)
                    if sw[0] < s.frame <= v.crash_frame) >= WORKS_ALIVE]

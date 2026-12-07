@@ -12,6 +12,7 @@ from unittest import mock
 from scenemeta.amiga import demokick, machines, media, player, verdict
 from scenemeta.amiga.emulator import RunLog, Sample
 from scenemeta.core.errors import CannotPlay
+from .test_alertshot import black, make_rgb
 
 
 def _ndjson(cmd, hexstr):
@@ -373,14 +374,15 @@ class AdaptUaeAndJitTest(unittest.TestCase):
 
             def fake_invoke(argv, tmpdir, timeout):
                 seen["timeout"] = timeout
-                return "", "", 0, False
+                return _ndjson("peek 72c 4", "0000a9e8"), "", 0, False
 
             fake_log = RunLog([], [], 0, False, "")
-            with mock.patch.object(demokick, "_bare", return_value=(0x2000, 0)), \
+            with mock.patch.object(demokick, "_bare", return_value=(0x2000, 0x1980, 0x19E0)), \
                     mock.patch.object(demokick.emulator, "_invoke", side_effect=fake_invoke), \
                     mock.patch.object(demokick.emulator, "_parse", return_value=fake_log):
                 log, *_ = demokick._run_once(ready, 9000, [], opts)
             self.assertEqual(seen["timeout"], 480)
+            self.assertEqual(log.system_copper2, frozenset((0x1980, 0x19E0, 0xA9E8)))
             self.assertEqual(len(log.shortened), 1)
             self.assertEqual(log.shortened[0][0], long_exe)
             # Verify play_one / _build_detail serializes shortened into detail["shortened"].
@@ -457,6 +459,59 @@ class DbAndWorkerTest(unittest.TestCase):
         self.assertFalse(res.passed)
         self.assertEqual(res.verdict, "error")
         self.assertIn("RuntimeError: kaboom", res.reason)
+
+
+class Copper2VerdictTest(unittest.TestCase):
+    def _log(self, count, *, cop2lc=0x70000, shots=None):
+        samps = [
+            Sample(
+                frame=(i + 1) * 250, pc=0x14D00, dmacon=0x3F0, bplcon0=0x5200,
+                resets=0, df0="d.adf", shot=(shots[i] if shots else "same"),
+                cop1lc=0x1980, cop2lc=cop2lc,
+            )
+            for i in range(count)
+        ]
+        lg = RunLog(samps, [], 0, False, "")
+        lg.system_copper = frozenset((0x1980, 0xA9E8))
+        lg.system_copper2 = frozenset((0x1980, 0x19E0, 0xA9E8))
+        return lg
+
+    def test_custom_cop2lc_static_and_blank_guard(self):
+        vis_png = make_rgb(
+            320, 200,
+            lambda y: (b"\xff\xff\xff" * 160 + b"\x00\x00\x00" * 160)
+            if 40 <= y < 120 else b"\x00\x00\x00" * 320,
+        )
+        lg = self._log(12)
+        lg.fast_boot = True
+        lg.last_shot = vis_png
+        self.assertEqual(verdict.classify(lg, 12).verdict, "works-short")
+
+        idle = self._log(12, cop2lc=0x19E0)
+        idle.fast_boot = True
+        idle.last_shot = vis_png
+        self.assertEqual(verdict.classify(idle, 12).verdict, "no-activity")
+
+        ks = self._log(12)
+        ks.system_copper2 = 0
+        ks.fast_boot = True
+        ks.last_shot = vis_png
+        self.assertEqual(verdict.classify(ks, 12).verdict, "no-activity")
+
+        blank = self._log(12, shots=["console"] + ["blank"] * 11)
+        blank.last_shot = black(320, 200)
+        self.assertEqual(verdict.classify(blank, 12).verdict, "no-activity")
+
+    def test_custom_cop2lc_animated_and_unrestored_park(self):
+        anim = self._log(20, cop2lc=0x14C20, shots=[f"f{i // 2}" for i in range(20)])
+        self.assertEqual(verdict.classify(anim, 20).verdict, "works")
+
+        parked = self._log(12, shots=["intro0"] + ["parked"] * 11)
+        parked.park_pc = demokick.PARK_PC
+        parked.park_ok = True
+        for s in parked.samples[1:]:
+            s.pc = demokick.PARK_PC
+        self.assertEqual(verdict.classify(parked, 12).verdict, "no-activity")
 
 
 if __name__ == "__main__":

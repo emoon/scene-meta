@@ -97,6 +97,7 @@ class RunLog:
     display: dict = None
     boxes: list = dataclasses.field(default_factory=list)
     system_copper: object = 0  # Kickstart's COP1LC (int or frozenset of ROM/console lists)
+    system_copper2: object = 0  # Demokick's idle/console COP2LC set (0 = ignore cop2lc)
     park_pc: int = 0           # Demokick DOS script-exit park address ($500), or 0
     park_ok: bool = False      # True when boot counters confirm a clean park (rc < 5)
     fast_boot: bool = False    # True on fast HD boots that can settle before sample 0

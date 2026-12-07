@@ -84,7 +84,7 @@ def _adapt_uae(machine, is_hd, no_jit=False):
 
 
 def _bare(machine, kind, rom_path, no_jit=False):
-    """``(ExecBase, COP1LC)`` of ``machine`` on a bare Demokick boot."""
+    """``(ExecBase, COP1LC, COP2LC)`` of ``machine`` on a bare Demokick boot."""
     key = (str(rom_path), machine.name, kind == "hd", no_jit)
     with _bare_lock:
         if key not in _bare_cache:
@@ -108,6 +108,7 @@ def _bare(machine, kind, rom_path, no_jit=False):
                 _bare_cache[key] = (
                     emulator._said(said, "peek 4 4", "hex", 8, machine),
                     emulator._said(said, "status", "cop1lc", None, machine),
+                    emulator._said(said, "status", "cop2lc", None, machine),
                 )
         return _bare_cache[key]
 
@@ -512,12 +513,18 @@ def _run_timeout(machine, run_frames):
     return base * 2 if machine.name in _SLOW_TIMEOUT_MACHINES else base
 
 
+def _system_coppers(syscop, syscop2, dos_cop):
+    syscops = frozenset(c for c in (syscop, dos_cop) if c) or syscop
+    syscops2 = frozenset(c for c in (syscop, syscop2, dos_cop) if c) or 0
+    return syscops, syscops2
+
+
 def _run_once(ready, run_frames, acts, opts):
     """Execute one Demokick Amiberry batch run and parse all telemetry."""
     assign = tuple((ready.entry.get("assign") or {}).items())
     drives = ready.entry.get("drives", 1)
-    eb, syscop = _bare(ready.machine, ready.variant.kind, opts.rom_path,
-                       no_jit=opts.no_jit)
+    eb, syscop, syscop2 = _bare(ready.machine, ready.variant.kind, opts.rom_path,
+                                no_jit=opts.no_jit)
     timeout = _run_timeout(ready.machine, run_frames)
     alert_peek = f"peek {eb + emulator.LAST_ALERT:x} 4"
     with tempfile.TemporaryDirectory(prefix="demokick-") as t:
@@ -542,8 +549,9 @@ def _run_once(ready, run_frames, acts, opts):
         ran = emulator._invoke(argv, tmp, timeout)
         names = {str(d): i + 1 for i, d in enumerate(disks)}
         dos_cop = _parse_dos_coplist(ran[0])
-        syscops = frozenset(c for c in (syscop, dos_cop) if c) or syscop
+        syscops, syscops2 = _system_coppers(syscop, syscop2, dos_cop)
         log = emulator._parse(ran, shots, names, eb, alert_peek, syscops)
+        log.system_copper2 = syscops2
         guru = _parse_guru(ran[0])
         sseq_retry = _parse_sseq_retry(ran[0])
         dos_lastrc = _parse_dos_lastrc(ran[0])
