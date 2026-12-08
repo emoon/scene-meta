@@ -666,6 +666,27 @@ class TestAnalyze(unittest.TestCase):
             self.assertEqual(ecells.shape, (0, 2))
             self.assertEqual(video.load_cells(str(empty)).shape, (0, 2))
 
+    def test_end_box_system_request_is_crashed(self):
+        n = 4000
+        cells = np.zeros((n, 4), dtype=np.uint64)
+        cells[:, 0] = np.arange(n, dtype=np.uint64)
+        rows = _make_rows(
+            n,
+            newram_at={200: 50},
+            aenergy_fn=lambda i: 50000,
+            awrites_fn=lambda i: 16,
+            chan_fn=lambda i: "PPPP",
+        )
+        v = analyze.verdict(rows, cells, song=None,
+                            meta={"end_box": "system-request"})
+        self.assertEqual(v["ending"], "crashed")
+        self.assertEqual(v["alert"], "system-request")
+        for non_crash in ("", "insert-floppy"):
+            with self.subTest(end_box=non_crash):
+                v_ok = analyze.verdict(rows, cells, song=None,
+                                       meta={"end_box": non_crash})
+                self.assertNotEqual(v_ok["ending"], "crashed")
+
 
 if __name__ == "__main__":
     unittest.main()

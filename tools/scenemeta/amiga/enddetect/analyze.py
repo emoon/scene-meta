@@ -387,8 +387,8 @@ def verdict(rows, cells, song, halted=False, data=None, swaps=(), meta=None,
     guru = _fatal_guru(rows, cells)
     end_box = (meta or {}).get("end_box") or ""
     os_cop = (meta or {}).get("os_cop")
-    if guru is not None or halted or end_box in ("guru", "task-held"):
-        # a Guru, task-held requester, or a halted CPU: crashed
+    if guru is not None or halted or end_box in ("guru", "task-held", "system-request"):
+        # a Guru, task-held / system-request requester, or a halted CPU: crashed
         out["ending"] = "crashed"
         out["alert"] = (f"{rows[guru]['alert']:08x}" if guru is not None
                         else end_box or "halt")

@@ -36,14 +36,14 @@ ROM_END = 0xFFFFFF       # above this is Zorro III Fast RAM (0x40000000+)
 READ_CYL = 10            # a drive seen this far in was read, not just ID-checked
 
 _TRIGGERS = {"swap-poll": "poll", "swap-idle": "idle", "swap-reread": "reread"}
-CRASH_BOXES = frozenset(("guru", "task-held"))
+CRASH_BOXES = frozenset(("guru", "task-held", "system-request"))
 
 
 @dataclasses.dataclass
 class Verdict:
     verdict: str          # works | works-short | works-then-crash | crash | no-activity | error
     alive: int            # alive samples before the crash (all if none)
-    crash: str = None     # halt | alert:XXXXXXXX | guru | task-held | reboot | emulator-exit:N
+    crash: str = None     # halt | alert:XXXXXXXX | guru | task-held | system-request | reboot | emulator-exit:N
     crash_frame: int = None
     ended_frame: int = None   # last alive frame when the run ends quiet
     wants_disk: bool = False  # asked for a disk beyond the set
@@ -314,11 +314,11 @@ def alert_onset(samples, flags, i, seen=None):
 
 
 def box_onset(samples, flags, i):
-    """Is sample ``i`` where a Guru Meditation or task-held box first shows?
-    The box is also evidence when LastAlert's onset was followed by activity:
-    without recognizing the box, its blinks look like recovery. A demo
-    that goes on playing after its own alert box (a prompt it draws with
-    DisplayAlert) did not crash."""
+    """Is sample ``i`` where a Guru Meditation, task-held, or system-request
+    box first shows? The box is also evidence when LastAlert's onset was
+    followed by activity: without recognizing the box, its blinks look like
+    recovery. A demo that goes on playing after its own alert box (a prompt it
+    draws with DisplayAlert) did not crash."""
     if samples[i].box not in CRASH_BOXES:
         return False
     if i and samples[i - 1].box == samples[i].box:

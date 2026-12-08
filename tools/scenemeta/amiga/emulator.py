@@ -72,7 +72,7 @@ class Sample:
     shot: str       # md5 of the screenshot PNG ("" when missing)
     alert: int = None  # exec's LastAlert when exec is still in place
     last_dma: int = -1  # frame of the last disk DMA start so far
-    box: str = ""  # alertshot screen: guru | task-held | insert-floppy | ""
+    box: str = ""  # alertshot screen: guru | task-held | system-request | insert-floppy | ""
     # Head cylinder of each drive (runs that ask for "disk status" only).
     cyls: list = dataclasses.field(default_factory=list)
     cop1lc: int = 0

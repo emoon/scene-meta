@@ -43,6 +43,20 @@ class AlertScreenTest(unittest.TestCase):
     def test_ks13_software_failure_over_cli(self):
         self.assertEqual("guru", alertshot.box(png("ks13_software_failure_over_cli.png")))
 
+    def test_ks2_and_ks3_amber_recoverable_alerts(self):
+        for name in ("ks3_recoverable_alert.png",
+                     "ks3_recoverable_alert_blink_off.png",
+                     "ks204_recoverable_alert.png"):
+            with self.subTest(name=name):
+                self.assertEqual("guru", alertshot.box(png(name)))
+
+    def test_amber_top_band_without_execs_words_is_not_a_guru(self):
+        w, h = 756, 140
+        amber = bytes([255, 170, 34]) * 140
+        row = bytes(3 * 115) + amber + bytes(3 * (w - 255))
+        image = make_rgb(w, h, lambda y: row if 56 <= y < 70 else bytes(3 * w))
+        self.assertEqual("", alertshot.box(image))
+
     def test_box_with_border(self):
         self.assertEqual("guru", alertshot.box(png("guru_blink_on.png")))
 
@@ -74,7 +88,7 @@ class AlertScreenTest(unittest.TestCase):
         self.assertEqual("", alertshot.box(image))
 
     def test_real_display_alert_messages_are_not_exec_alerts(self):
-        for prod in (8590, 221531, 378045):
+        for prod in (40861, 8590, 221531, 378045):
             with self.subTest(prod=prod):
                 self.assertEqual("", alertshot.box(png(f"display_alert_{prod}.png")))
 
@@ -176,6 +190,27 @@ class TaskHeldTest(unittest.TestCase):
     def test_other_requester_is_not_it(self):
         self.assertEqual("", alertshot.box(png("asl_requester.png")))
 
+    def test_ks2_and_ks3_software_failure_requesters(self):
+        for name in ("ks30_software_failure_req.png",
+                     "ks30_software_failure_req_wb.png"):
+            with self.subTest(name=name):
+                self.assertEqual("task-held", alertshot.box(png(name)))
+
+
+class SystemRequestTest(unittest.TestCase):
+    def test_ks2_and_ks3_system_requests(self):
+        for name in ("ks30_system_request.png",
+                     "ks30_system_request_wb.png",
+                     "ks30_system_request_23778.png"):
+            with self.subTest(name=name):
+                self.assertEqual("system-request", alertshot.box(png(name)))
+
+    def test_other_windows_are_not_system_requests(self):
+        self.assertEqual("", alertshot.box(png("asl_requester.png")))
+        w, h = 756, 140
+        blue = bytes([102, 136, 187]) * w
+        self.assertEqual("", alertshot.box(make_rgb(w, h, lambda y: blue)))
+
 
 class InsertFloppyTest(unittest.TestCase):
     def test_ks2_and_ks3_insert_floppy_screens_are_recognized(self):
@@ -244,3 +279,98 @@ class InsertFloppyVerdictTest(unittest.TestCase):
         lg = RunLog(samples, [], 0, False, "", system_copper=0x1028)
         got = verdict.classify(lg, len(samples))
         self.assertEqual((got.verdict, got.crash), ("crash", "alert:80000003"))
+
+
+class CrashBoxVerdictTest(unittest.TestCase):
+    def test_amber_recoverable_alert_blinking_is_crash(self):
+        boxes = [alertshot.box(png(name)) for name in (
+            "ks3_recoverable_alert.png", "ks3_recoverable_alert_blink_off.png")]
+        self.assertEqual(boxes, ["guru", "guru"])
+        samples = [
+            _floppy_sample(0, box="", cop1lc=0x1028, shot="boot"),
+            _floppy_sample(1, box="", cop1lc=0x1028, shot="screen"),
+        ] + [
+            _floppy_sample(i, box=boxes[i % 2], alert=0x0100000F,
+                           cop1lc=0x1028, shot=f"alert{i % 2}")
+            for i in range(2, 14)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x1028)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.crash), ("crash", "alert:0100000f"))
+
+        for s in samples:
+            s.alert = NO_ALERT
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.crash), ("crash", "guru"))
+
+    def test_ks13_software_failure_over_cli_with_audio_dma_is_crash(self):
+        box = alertshot.box(png("ks13_software_failure_over_cli.png"))
+        self.assertEqual(box, "guru")
+        samples = [
+            _floppy_sample(i, box="", dmacon=0x02D0, cop1lc=0x2E40, shot="boot")
+            for i in range(2)
+        ] + [
+            _floppy_sample(i, box=box, dmacon=0x03DF, alert=0x00000003,
+                           cop1lc=0x2E40, shot=f"g{i % 2}")
+            for i in range(2, 12)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x2E40)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.alive, got.crash),
+                         ("crash", 0, "alert:00000003"))
+
+    def test_system_request_with_audio_dma_is_crash(self):
+        box = alertshot.box(png("ks30_system_request_23778.png"))
+        self.assertEqual(box, "system-request")
+        samples = [
+            _floppy_sample(i, box="", dmacon=0x02D0, cop1lc=0x468, shot="boot")
+            for i in range(2)
+        ] + [
+            _floppy_sample(i, box=box, dmacon=0x03FF, cop1lc=0x468, shot="req")
+            for i in range(2, 12)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x468)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.alive, got.crash),
+                         ("crash", 0, "system-request"))
+
+    def test_system_request_after_playing_is_works_then_crash(self):
+        samples = [
+            _floppy_sample(i, box="", dmacon=0x020F, cop1lc=0x30000, shot=f"d{i}")
+            for i in range(10)
+        ] + [
+            _floppy_sample(i, box="system-request", dmacon=0x03D0,
+                           cop1lc=0x468, shot="req")
+            for i in range(10, 14)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x468)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.crash),
+                         ("works-then-crash", "system-request"))
+
+    def test_system_request_resolved_by_continued_playback_works(self):
+        samples = [
+            _floppy_sample(i, box="system-request", cop1lc=0x468, shot="req")
+            for i in range(2)
+        ] + [
+            _floppy_sample(i, box="", dmacon=0x020F, cop1lc=0x30000, shot=f"d{i}")
+            for i in range(2, 12)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x468)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.crash), ("works", None))
+
+    def test_ks3_software_failure_requester_with_audio_dma_is_crash(self):
+        box = alertshot.box(png("ks30_software_failure_req_wb.png"))
+        self.assertEqual(box, "task-held")
+        samples = [
+            _floppy_sample(i, box="", dmacon=0x02D0, cop1lc=0x1068, shot="boot")
+            for i in range(2)
+        ] + [
+            _floppy_sample(i, box=box, dmacon=0x03FF, cop1lc=0x1068, shot="req")
+            for i in range(2, 12)
+        ]
+        lg = RunLog(samples, [], 0, False, "", system_copper=0x1068)
+        got = verdict.classify(lg, len(samples))
+        self.assertEqual((got.verdict, got.alive, got.crash),
+                         ("crash", 0, "task-held"))

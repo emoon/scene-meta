@@ -1,5 +1,6 @@
-"""Is a screenshot a Guru Meditation, a "Software error - task held"
-requester, or Kickstart 2.x/3.x's animated Insert-Floppy boot screen?
+"""Is a screenshot a Guru Meditation, a task-held / Software Failure
+requester, a Kickstart 2.x/3.x System Request window, or Kickstart 2.x/3.x's
+animated Insert-Floppy boot screen?
 
 exec's alert box is red text on a dark background in the top band of the screen, and it
 blinks: the screen changes every second or so with bitplanes on, which the
@@ -30,6 +31,10 @@ import struct
 import zlib
 
 from .png import rows as _rows
+
+
+def _mask(*rows):
+    return tuple(int(row, 16) for row in rows)
 
 
 GURU_BOX = (216, 86, 352, 100)  # x0, y0, x1, y1 around "Guru Meditation #"
@@ -146,6 +151,25 @@ SOFTWARE_FAILURE_KS1_MASK = tuple(int(row, 16) for row in (
     "7878f0186c77e07801e076787877e0783",
     "7878f0186c77e07801e076787877e0783",
 ))
+# Kickstart 2.x/3.x amber recoverable alert: "Recoverable Alert." (8px/char).
+# Captured black-box from Amiberry (KS 2.04/3.0/3.1, 307283).
+RECOVERABLE_ALERT_KS2_BOX = (115, 56, 255, 70)
+RECOVERABLE_ALERT_KS2_MASK = _mask(
+    "f800000000000000c030000078300000600",
+    "f800000000000000c030000078300000600",
+    "cc00000000000000c0300000cc300000600",
+    "cc00000000000000c0300000cc300000600",
+    "cc787878cc78f878f8307800cc3078f8f80",
+    "cc787878cc78f878f8307800cc3078f8f80",
+    "f8ccc0cccccccc0ccc30cc00fc30cccc600",
+    "f8ccc0cccccccc0ccc30cc00fc30cccc600",
+    "d8fcc0ccccfcc07ccc30fc00cc30fcc0600",
+    "d8fcc0ccccfcc07ccc30fc00cc30fcc0600",
+    "ccc0c0cc78c0c0cccc30c000cc30c0c0603",
+    "ccc0c0cc78c0c0cccc30c000cc30c0c0603",
+    "cc7878783078c07cf8187800cc1878c0383",
+    "cc7878783078c07cf8187800cc1878c0383",
+)
 # Each group requires all of its templates so parody boxes carrying only
 # "Guru Meditation #" on line 2 (e.g. 329777) are rejected.
 GURU_TEMPLATES = (
@@ -153,6 +177,9 @@ GURU_TEMPLATES = (
     ((SOFTWARE_FAILURE_KS1_BOX, SOFTWARE_FAILURE_KS1_MASK), (GURU_BOX, GURU_MASK)),
     ((RECOVERABLE_ALERT_BOX, RECOVERABLE_ALERT_MASK), (GURU_BOX, GURU_MASK)),
     ((SOFTWARE_FAILURE_WIDE_BOX, SOFTWARE_FAILURE_WIDE_MASK), (GURU_WIDE_BOX, GURU_WIDE_MASK)),
+)
+AMBER_ALERT_TEMPLATES = (
+    ((RECOVERABLE_ALERT_KS2_BOX, RECOVERABLE_ALERT_KS2_MASK),),
 )
 
 # Kickstart 1.x's other alert above a screen, for a task that crashed: its
@@ -253,6 +280,93 @@ HELD_MASK = tuple(int(row, 16) for row in (
 ))
 
 
+# Kickstart 2.x/3.x Intuition requester titles at top-left, cropped past the
+# default mouse pointer ("ftware Failure" and "stem Request") in bare-ROM
+# Topaz 9 and Workbench Topaz 8 fonts.
+SOFTWARE_FAILURE_REQ_BOX = (102, 40, 238, 54)
+SOFTWARE_FAILURE_REQ_MASK = _mask(
+    "3c1800000000000007f0000c0600000000",
+    "3c1800000000000007f0000c0600000000",
+    "6018000000000000060000000600000000",
+    "6018000000000000060000000600000000",
+    "f83f1863e1f83e000600f80c060631f83e",
+    "f83f1863e1f83e000600f80c060631f83e",
+    "60181860318c630007c00c0c0606318c63",
+    "60181860318c630007c00c0c0606318c63",
+    "60181b63f1807f000600fc0c060631807f",
+    "60181b63f1807f000600fc0c060631807f",
+    "60180fc63180600006018c0c0606318060",
+    "60180fc63180600006018c0c0606318060",
+    "600f0cc3f1803e000600fc060303f1803e",
+    "600f0cc3f1803e000600fc060303f1803e",
+)
+SOFTWARE_FAILURE_REQ_WB_BOX = (97, 40, 207, 54)
+SOFTWARE_FAILURE_REQ_WB_MASK = _mask(
+    "0e1800000000003f000c0c000000",
+    "0e1800000000003f000c0c000000",
+    "181800000000003000000c000000",
+    "181800000000003000000c000000",
+    "3e3e631e3e1e00301e0c0c333e1e",
+    "3e3e631e3e1e00301e0c0c333e1e",
+    "181863033333003c030c0c333333",
+    "181863033333003c030c0c333333",
+    "18186b1f303f00301f0c0c33303f",
+    "18186b1f303f00301f0c0c33303f",
+    "18187f3330300030330c0c333030",
+    "18187f3330300030330c0c333030",
+    "180e361f301e00301f06061f301e",
+    "180e361f301e00301f06061f301e",
+)
+TASK_HELD_REQUESTERS = (
+    (HELD_BOX, HELD_MASK),
+    (SOFTWARE_FAILURE_REQ_BOX, SOFTWARE_FAILURE_REQ_MASK),
+    (SOFTWARE_FAILURE_REQ_WB_BOX, SOFTWARE_FAILURE_REQ_WB_MASK),
+)
+
+SYSTEM_REQUEST_BOX = (101, 40, 218, 56)
+SYSTEM_REQUEST_MASK = _mask(
+    "00018000000007e000000000000018",
+    "00018000000007e000000000000018",
+    "000180000000063000000000000018",
+    "000180000000063000000000000018",
+    "0f83f0f873000630f83f18c3e0f83f",
+    "0f83f0f873000630f83f18c3e0f83f",
+    "1801818c7f8007e18c6318c6318018",
+    "1801818c7f8007e18c6318c6318018",
+    "0f8181fc6d800661fc6318c7f0f818",
+    "0f8181fc6d800661fc6318c7f0f818",
+    "00c1818061800631803f18c6000c18",
+    "00c1818061800631803f18c6000c18",
+    "1f80f0f861800630f8030fc3e1f80f",
+    "1f80f0f861800630f8030fc3e1f80f",
+    "000000000000000000030000000000",
+    "000000000000000000030000000000",
+)
+SYSTEM_REQUEST_WB_BOX = (97, 40, 190, 56)
+SYSTEM_REQUEST_WB_MASK = _mask(
+    "000c0000001f00000000000c",
+    "000c0000001f00000000000c",
+    "000c0000001980000000000c",
+    "000c0000001980000000000c",
+    "0f1f0f3b00198f0f998f0f1f",
+    "0f1f0f3b00198f0f998f0f1f",
+    "180c19bf801f19999999980c",
+    "180c19bf801f19999999980c",
+    "0f0c1fb5801b1f99999f8f0c",
+    "0f0c1fb5801b1f99999f8f0c",
+    "018c18318019980f9998018c",
+    "018c18318019980f9998018c",
+    "1f070f3180198f018f8f1f07",
+    "1f070f3180198f018f8f1f07",
+    "000000000000000180000000",
+    "000000000000000180000000",
+)
+SYSTEM_REQUEST_TEMPLATES = (
+    (SYSTEM_REQUEST_BOX, SYSTEM_REQUEST_MASK),
+    (SYSTEM_REQUEST_WB_BOX, SYSTEM_REQUEST_WB_MASK),
+)
+
+
 # Kickstart 2.x/3.x animated Insert-Floppy boot screen: static purple (#441144)
 # top band and "Commodore-Amiga, Inc." in peach (#EEAA88). Identical across
 # KS 2.04, 3.0, and 3.1 (captured black-box from Amiberry).
@@ -291,6 +405,10 @@ def _alert_red(r, g, b):
     return r > 150 and g < 90 and b < 60
 
 
+def _alert_amber(r, g, b):
+    return r > 150 and 90 <= g <= 210 and b < 80
+
+
 def _crop(rows, area):
     """The pixels of ``area`` (x0, y0, x1, y1), a list per row; None when
     the screen is too small to hold it."""
@@ -314,31 +432,45 @@ def _reads(crop, mask, ink, match):
     return both >= match * either
 
 
-def _task_held(rows):
-    """True when the requester's text is on screen. The box's background is
-    the commonest colour in the crop; ink is whatever differs from it."""
-    crop = _crop(rows, HELD_BOX)
+def _reads_requester(rows, area, mask):
+    """Palette-independent template match: commonest colour in ``area`` is the
+    background and pixels differing in luminance beyond HELD_INK are ink."""
+    crop = _crop(rows, area)
     if not crop:
         return False
     background = _lum(collections.Counter(
         itertools.chain.from_iterable(crop)).most_common(1)[0][0])
-    return _reads(crop, HELD_MASK,
+    return _reads(crop, mask,
                   lambda px: abs(_lum(px) - background) > HELD_INK, HELD_MATCH)
 
 
-def _says(rows, area, mask):
-    """True when an alert's words, the template ``mask``, are in ``area``:
-    where exec writes them above a screen."""
+def _task_held(rows):
+    return (any(_reads_requester(rows, area, mask)
+                for area, mask in TASK_HELD_REQUESTERS)
+            or _says(rows, HELD_ALERT_BOX, HELD_ALERT_MASK))
+
+
+def _system_request(rows):
+    return any(_reads_requester(rows, area, mask)
+               for area, mask in SYSTEM_REQUEST_TEMPLATES)
+
+
+def _says(rows, area, mask, ink=_alert_red):
+    """True when an alert's words, the template ``mask``, are in ``area``."""
     crop = _crop(rows, area)
-    return bool(crop) and _reads(crop, mask, lambda px: _alert_red(*px),
-                                 ALERT_MATCH)
+    return bool(crop) and _reads(crop, mask, lambda px: ink(*px), ALERT_MATCH)
+
+
+def _says_group(rows, templates, ink):
+    return any(all(_says(rows, area, mask, ink) for area, mask in group)
+               for group in templates)
 
 
 def _says_guru(rows):
-    """Recognize exec's alert headers at both pixel widths, independent of the
+    """Recognize exec's red and amber alert headers, independent of the
     border blink, the background colour, and the screen underneath."""
-    return any(all(_says(rows, area, mask) for area, mask in group)
-               for group in GURU_TEMPLATES)
+    return (_says_group(rows, GURU_TEMPLATES, _alert_red)
+            or _says_group(rows, AMBER_ALERT_TEMPLATES, _alert_amber))
 
 
 def _has_ks_boot_bg(rows):
@@ -366,7 +498,7 @@ ALERT_MAX_ROWS = 140  # all alert boxes sit within y < 134
 
 def box(png):
     """Which system screen the screenshot shows: "guru", "task-held",
-    "insert-floppy", or "" for none. A png it cannot read shows none."""
+    "system-request", "insert-floppy", or "" for none."""
     try:
         decoded = _rows(png, max_rows=ALERT_MAX_ROWS)
         next(decoded)  # height; matching uses the decoded rows
@@ -375,8 +507,10 @@ def box(png):
         return ""
     if _says_guru(rows):
         return "guru"
-    if _task_held(rows) or _says(rows, HELD_ALERT_BOX, HELD_ALERT_MASK):
+    if _task_held(rows):
         return "task-held"
+    if _system_request(rows):
+        return "system-request"
     if _has_ks_boot_bg(rows) and _says_insert_floppy(png):
         return "insert-floppy"
     return ""
