@@ -21,6 +21,8 @@ from . import rastershot
 DMA_MASTER, DMA_AUDIO = 0x200, 0x00F
 DMA_COPPER = 0x280       # DMAEN + COPEN
 DMA_BITPLANES = 0x300   # DMAEN + BPLEN
+BPLCON0_PLANES = 0x7000
+OS_MIN_DIFF_PERMILLE = 2.0  # reject CLI cursor / percentage-counter micro-diffs
 WORKS_ALIVE = 8      # alive samples (x 250 frames = 40 s of activity)
 SHORT_ALIVE = 3      # alive samples that make a short run more than a flicker
 CONSOLE_SHORT_ALIVE = 6    # changing console samples for a paced text-only clean exit
@@ -106,13 +108,22 @@ def _display_active(s, system_copper, system_copper2=0):
             or s.color_raster)
 
 
+def _is_small_os_change(s, system_copper, system_copper2=0):
+    return (s.diff_permille is not None
+            and s.diff_permille < OS_MIN_DIFF_PERMILLE
+            and not s.color_raster
+            and _is_system_display(s, system_copper, system_copper2))
+
+
 def _sample_alive(s, prev_shot, system_copper, system_copper2=0):
     if s.box:
         return False
     if audio_on(s.dmacon):
         return True
     changed = bool(prev_shot is not None and s.shot and s.shot != prev_shot)
-    return changed and _display_active(s, system_copper, system_copper2)
+    if not changed or not _display_active(s, system_copper, system_copper2):
+        return False
+    return not _is_small_os_change(s, system_copper, system_copper2)
 
 
 def _is_os_silent(s, alive, system_copper, system_copper2=0):
@@ -136,6 +147,74 @@ def _drop_isolated_os_blips(flags, os_silent):
             flags[i] = False
 
 
+def _group_by_boot(samples, indices):
+    boots = {}
+    for i in indices:
+        boots.setdefault(samples[i].resets, []).append(i)
+    return boots.values()
+
+
+def _clear_duplicate_shots(samples, flags, idxs):
+    seen = set()
+    for i in idxs:
+        shot = samples[i].shot
+        if shot in seen:
+            flags[i] = False
+        else:
+            seen.add(shot)
+
+
+def _drop_repeating_os_blinks(samples, flags, os_silent):
+    """Deduplicate repeating silent OS shots when a boot never reaches
+    WORKS_ALIVE distinct frames (blinking DisplayAlert / requester / cursor)."""
+    idxs = [i for i, (s, alive, is_os) in enumerate(zip(samples, flags, os_silent))
+            if alive and is_os and s.shot]
+    for boot_idxs in _group_by_boot(samples, idxs):
+        if len({samples[i].shot for i in boot_idxs}) < WORKS_ALIVE:
+            _clear_duplicate_shots(samples, flags, boot_idxs)
+
+
+def _is_blank_system_audio(s, system_copper, system_copper2=0):
+    return (audio_on(s.dmacon)
+            and _is_system_display(s, system_copper, system_copper2)
+            and not s.bpl_active
+            and not s.color_raster
+            and (s.bplcon0 & BPLCON0_PLANES) == 0)
+
+
+def _boot_has_visual_demo(samples, idxs, system_copper, system_copper2):
+    return any(
+        _custom_copper(samples[i], system_copper, system_copper2)
+        or samples[i].color_raster
+        for i in idxs)
+
+
+def _blank_audio_boot_idxs(samples, idxs, system_copper, system_copper2):
+    if _boot_has_visual_demo(samples, idxs, system_copper, system_copper2):
+        return []
+    audio_idxs = [i for i in idxs if audio_on(samples[i].dmacon)]
+    if not audio_idxs:
+        return []
+    if not all(_is_blank_system_audio(samples[i], system_copper, system_copper2)
+               for i in audio_idxs):
+        return []
+    if len({samples[i].shot for i in audio_idxs if samples[i].shot}) > 1:
+        return []
+    return audio_idxs
+
+
+def _drop_blank_system_audio(samples, flags, system_copper, system_copper2=0):
+    """Drop audio-DMA-only samples on a static 0-bitplane system-copper screen
+    (e.g. slow-RAM misload setting audio DMACON without active bitplane DMA)."""
+    if not system_copper:
+        return
+    alive_idxs = [i for i, alive in enumerate(flags) if alive]
+    for boot_idxs in _group_by_boot(samples, alive_idxs):
+        for i in _blank_audio_boot_idxs(
+                samples, boot_idxs, system_copper, system_copper2):
+            flags[i] = False
+
+
 def alive_flags(samples, system_copper=0, system_copper2=0):
     flags, os_silent, prev = [], [], None
     for s in samples:
@@ -143,7 +222,9 @@ def alive_flags(samples, system_copper=0, system_copper2=0):
         flags.append(alive)
         os_silent.append(_is_os_silent(s, alive, system_copper, system_copper2))
         prev = s.shot or prev
+    _drop_blank_system_audio(samples, flags, system_copper, system_copper2)
     _drop_isolated_os_blips(flags, os_silent)
+    _drop_repeating_os_blinks(samples, flags, os_silent)
     return flags
 
 
@@ -157,6 +238,17 @@ def progress(samples):
     last = samples[-1]
     return (int(not in_rom(last.pc)),
             int((last.dmacon & DISPLAY_DMA) == DISPLAY_DMA))
+
+
+def has_os_precalc_progress(samples):
+    """True when a run had >= WORKS_ALIVE distinct small OS screen updates
+    while executing outside ROM (e.g. a slow CLI loader/precalc)."""
+    small = [s for s in samples
+             if s.diff_permille is not None
+             and 0 < s.diff_permille < OS_MIN_DIFF_PERMILLE]
+    if len({s.shot for s in small if s.shot}) < WORKS_ALIVE:
+        return False
+    return any(not in_rom(s.pc) for s in small)
 
 
 def quiet_tail(log):
@@ -327,7 +419,7 @@ def _ended_frame(samples, flags):
 
 
 def _has_demo_activity(log, flags):
-    if any(audio_on(s.dmacon) for s in log.samples):
+    if any(audio_on(s.dmacon) for f, s in zip(flags, log.samples) if f):
         return True
     return any(_custom_copper(s, log.system_copper, log.system_copper2)
                for f, s in zip(flags, log.samples) if f)
@@ -352,8 +444,10 @@ def _had_custom_prepark_frame(log, idle_pc=0):
 
 
 def _had_alive_custom_copper(log, flags):
-    return any(f and _custom_copper(s, log.system_copper, log.system_copper2)
-               for f, s in zip(flags, log.samples))
+    return any(
+        f and _custom_copper(s, log.system_copper, log.system_copper2)
+        and (bitplane_dma(s.dmacon, s.bpl_active) or s.color_raster)
+        for f, s in zip(flags, log.samples))
 
 
 def _had_prepark_audio(log, idle_pc):
@@ -361,10 +455,11 @@ def _had_prepark_audio(log, idle_pc):
                for s in log.samples[:-1])
 
 
-def _clean_park_activity(log, alive_before, clean_park):
+def _clean_park_activity(log, flags, alive_before, clean_park):
     if _had_custom_prepark_frame(log, clean_park):
         return True
-    if alive_before >= 2 and any(audio_on(s.dmacon) for s in log.samples):
+    if alive_before >= 2 and any(audio_on(s.dmacon)
+                                 for f, s in zip(flags, log.samples) if f):
         return True
     return alive_before >= CONSOLE_SHORT_ALIVE and log.stdout_bytes >= CONSOLE_SHORT_STDOUT
 
@@ -372,7 +467,7 @@ def _clean_park_activity(log, alive_before, clean_park):
 def _parked_demo_activity(log, flags, alive_before, clean_park):
     if alive_before >= 1 and _had_alive_custom_copper(log, flags):
         return True
-    return bool(clean_park) and _clean_park_activity(log, alive_before, clean_park)
+    return bool(clean_park) and _clean_park_activity(log, flags, alive_before, clean_park)
 
 
 def _live_prepark_custom_count(log, flags, idle_pc):

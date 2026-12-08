@@ -218,6 +218,56 @@ class TryMachineTest(unittest.TestCase):
         self.assertTrue(any(kw.get("max_clicks") for kw in calls))
         self.assertTrue(any(kw.get("drives") == 2 for kw in calls), calls)
 
+    def test_long_precalc_extends_budget_once_for_ram_cli_loader(self):
+        seen_frames = []
+
+        def attempt(m, variant, frames, **kw):
+            seen_frames.append(frames)
+            if frames == sweep.LONG_PRECALC_FRAMES:
+                return sweep.Attempt(
+                    "a1200_060", frames, verdict.Verdict("works", 15),
+                    RunLog([], [], 0, False, ""), [])
+            samples = [
+                Sample(frame=(i + 1) * 250, pc=0x400352AA, dmacon=0x3F0,
+                       bplcon0=0x8201, resets=0, df0="", shot=f"p{i}",
+                       cop1lc=0x1068, bpl_active=True, diff_permille=0.4)
+                for i in range(12)
+            ]
+            return sweep.Attempt(
+                "a1200_060", frames, verdict.Verdict("no-activity", 0),
+                RunLog(samples, [], 0, False, "", system_copper=0x1068), [])
+
+        variant = types.SimpleNamespace(disks=[])
+        with mock.patch.object(sweep, "attempt", attempt):
+            tries = sweep.try_machine(
+                types.SimpleNamespace(name="a1200_060"), variant,
+                sweep.SINGLE_DISK_FRAMES)
+        self.assertEqual(seen_frames,
+                         [sweep.SINGLE_DISK_FRAMES, sweep.LONG_PRECALC_FRAMES])
+        self.assertTrue(tries[-1].verdict.works)
+
+    def test_rom_only_cursor_micro_diffs_do_not_trigger_long_precalc(self):
+        seen_frames = []
+
+        def attempt(m, variant, frames, **kw):
+            seen_frames.append(frames)
+            samples = [
+                Sample(frame=(i + 1) * 250, pc=0xF84900, dmacon=0x3F0,
+                       bplcon0=0x8201, resets=0, df0="", shot=f"c{i}",
+                       cop1lc=0xBF8, bpl_active=True, diff_permille=0.2)
+                for i in range(12)
+            ]
+            return sweep.Attempt(
+                "a1200", frames, verdict.Verdict("no-activity", 0),
+                RunLog(samples, [], 0, False, "", system_copper=0xBF8), [])
+
+        variant = types.SimpleNamespace(disks=[])
+        with mock.patch.object(sweep, "attempt", attempt):
+            sweep.try_machine(
+                types.SimpleNamespace(name="a1200"), variant,
+                sweep.SINGLE_DISK_FRAMES)
+        self.assertNotIn(sweep.LONG_PRECALC_FRAMES, seen_frames)
+
 
 class NeededPressesTest(unittest.TestCase):
     """The best attempt is played as its entry, with only the presses the

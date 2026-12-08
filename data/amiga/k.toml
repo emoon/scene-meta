@@ -636,10 +636,8 @@ area = [336, 215]
 title = "KG"
 group = "X-Factor"
 source = "script"
-machine = "a500_512k"
-end = 14.0
-ending = "exit"
-area = [640, 256]
+result = "unknown"
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.4686]
 title = "Kheper"
@@ -1421,12 +1419,9 @@ area = [383, 272]
 [demozoo.202829]
 title = "Knarkzilla"
 group = "Ephidrena / Loonies / Kvasigen"
-source = "script"
-machine = "a1200_030"
-events = [{ at = 30.0, key = "return" }]
-end = 262.4
-ending = "exit"
-area = [640, 256]
+source = "ai"
+machine = "a1200_060"
+start = 260.0
 
 [demozoo.193]
 title = "Knickelbreaka - Friendchip Promotion Intro"

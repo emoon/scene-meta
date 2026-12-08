@@ -13,6 +13,7 @@ from . import (catalog, config, emulator, machines, media, player, verdict,
 from .machines import FPS
 
 SINGLE_DISK_FRAMES = 9000       # 3 minutes of a demo
+LONG_PRECALC_FRAMES = 2 * SINGLE_DISK_FRAMES  # extended budget for slow CLI loaders
 # Disks of a set can play for a long time before asking for the next one
 # (Desert Dream's disk A: 9 minutes). Runs stop early once the last disk has
 # been in for emulator.AUTOSWAP_TAIL_FRAMES.
@@ -259,12 +260,22 @@ class _Tries:
         return got
 
 
+def _try_long_precalc(t):
+    first = t.tries[0]
+    if first.verdict.verdict != "no-activity" or first.frames != SINGLE_DISK_FRAMES:
+        return
+    if verdict.has_os_precalc_progress(first.log.samples):
+        t.tries.append(attempt(t._run[0], t._run[1], LONG_PRECALC_FRAMES, seed=first.seed))
+        t.asked.append(dict(seed=first.seed))
+
+
 def try_machine(m, variant, frames):
     """One machine, plus the retries a demo may need to get going or to
     reach the last disk of its set. Retries that do not depend on each
     other run at once, in waves. Every attempt is returned; the last one
     is the best."""
     t = _Tries(m, variant, frames)
+    _try_long_precalc(t)
     _try_external_drives(t, _try_triggers_and_nudges(t))
     _try_fake_guru_click(t)
     _try_clicks_only(t)

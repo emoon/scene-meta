@@ -84,9 +84,9 @@ area = [640, 288]
 [demozoo.62461]
 title = "QuadraPedia"
 group = "Team PowerAmiga"
-source = "script"
-machine = "a500_1mb"
-area = [640, 266]
+source = "ai"
+machine = "a1200"
+events = [{ at = 40.0, key = "ramiga_o" }]
 
 [demozoo.227488]
 title = "Quadrilled"

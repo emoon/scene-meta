@@ -128,10 +128,29 @@ SOFTWARE_FAILURE_WIDE_MASK = tuple(int(row, 16) for row in (
     "1f07c3c01c330f67807c001f03d8781e0f67807c0c0",
     "1f07c3c01c330f67807c001f03d8781e0f67807c0c0",
 ))
+# Kickstart 1.x dead-end alert above a screen: "Software Failure." (8px/char).
+SOFTWARE_FAILURE_KS1_BOX = (115, 56, 247, 70)
+SOFTWARE_FAILURE_KS1_MASK = tuple(int(row, 16) for row in (
+    "780038100000000001fc0030700000000",
+    "780038100000000001fc0030700000000",
+    "cc006c300000000000cc0000300000000",
+    "cc006c300000000000cc0000300000000",
+    "e078607cc679d87800c0787030cdd8780",
+    "e078607cc679d87800c0787030cdd8780",
+    "70ccf030d60ceccc00f00c3030cceccc0",
+    "70ccf030d60ceccc00f00c3030cceccc0",
+    "1ccc6030d63cccfc00c03c3030ccccfc0",
+    "1ccc6030d63cccfc00c03c3030ccccfc0",
+    "cccc60346cccc0c000c0cc3030ccc0c03",
+    "cccc60346cccc0c000c0cc3030ccc0c03",
+    "7878f0186c77e07801e076787877e0783",
+    "7878f0186c77e07801e076787877e0783",
+))
 # Each group requires all of its templates so parody boxes carrying only
 # "Guru Meditation #" on line 2 (e.g. 329777) are rejected.
 GURU_TEMPLATES = (
     ((SOFTWARE_FAILURE_BOX, SOFTWARE_FAILURE_MASK),),
+    ((SOFTWARE_FAILURE_KS1_BOX, SOFTWARE_FAILURE_KS1_MASK), (GURU_BOX, GURU_MASK)),
     ((RECOVERABLE_ALERT_BOX, RECOVERABLE_ALERT_MASK), (GURU_BOX, GURU_MASK)),
     ((SOFTWARE_FAILURE_WIDE_BOX, SOFTWARE_FAILURE_WIDE_MASK), (GURU_WIDE_BOX, GURU_WIDE_MASK)),
 )

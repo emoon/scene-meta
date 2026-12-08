@@ -79,6 +79,7 @@ class Sample:
     cop2lc: int = 0
     bpl_active: bool = False  # mid-frame active-scanline bitplane DMA
     color_raster: bool = False  # visible multicolor output without bitplanes/sprites
+    diff_permille: float = None  # pixel diff vs previous sample (silent OS screens only)
 
 
 @dataclasses.dataclass
@@ -614,6 +615,8 @@ class _Reader:
         self.max_cyl = [-1] * MAX_DRIVES
         self.display, self.boxes = None, []
         self._shots, self._names, self._eb = shots, names, eb
+        self.sys_copper = 0
+        self._prev_shot, self._prev_png = "", b""
         self._eb_ok = False
         self._box_cache = {}
         self._commands = {"status": self._status,
@@ -639,16 +642,33 @@ class _Reader:
         if not res:
             return
         png = self._shots / f"{len(self.samples):04d}.png"
-        shot = hashlib.md5(png.read_bytes()).hexdigest() if png.exists() else ""
+        data = png.read_bytes() if png.exists() else b""
+        shot = hashlib.md5(data).hexdigest() if data else ""
+        box = _box(data, shot, self._box_cache)
+        cop1lc = int(res["cop1lc"], 16) if "cop1lc" in res else 0
+        diff_pm = (None if box
+                   else self._os_diff_permille(data, shot, cop1lc, res["dmacon"]))
+        if data:
+            self._prev_shot, self._prev_png = shot, data
         self.samples.append(Sample(res["frame"], int(res["pc"], 16),
                                    res["dmacon"], res["bplcon0"],
                                    res.get("resets", 0),
                                    os.path.basename(res.get("df0", "")), shot,
-                                   box=_box(png, shot, self._box_cache),
-                                   cop1lc=int(res["cop1lc"], 16) if "cop1lc" in res else 0,
+                                   box=box,
+                                   cop1lc=cop1lc,
                                    cop2lc=int(res["cop2lc"], 16) if "cop2lc" in res else 0,
                                    bpl_active=bool(res.get("bpl_active")),
-                                   color_raster=_color_raster(png, res)))
+                                   color_raster=_color_raster_bytes(data, res),
+                                   diff_permille=diff_pm))
+
+    def _os_diff_permille(self, data, shot, cop1lc, dmacon):
+        if not self._prev_png or not data:
+            return None
+        if shot == self._prev_shot or not _is_sys_copper(cop1lc, self.sys_copper):
+            return None
+        if (dmacon & 0x200) and (dmacon & 0x00F):
+            return None
+        return rastershot.diff_permille(self._prev_png, data)
 
     def _last_dma(self, res):
         if self.samples:
@@ -690,6 +710,7 @@ def _parse(ran, shots, names, eb, alert_peek, sys_copper=0):
     ``names`` the disk number of each swap-list path."""
     stdout, stderr, rc, timed_out = ran
     reader = _Reader(shots, names, eb, alert_peek)
+    reader.sys_copper = sys_copper
     for rec in _records(stdout):
         reader.read(rec)
     pngs = sorted(shots.glob("*.png"))
@@ -704,14 +725,27 @@ def _parse(ran, shots, names, eb, alert_peek, sys_copper=0):
 BOX_MAX_PNG = 250000
 
 
-def _box(png, shot, cache):
-    """Is the screenshot a Guru Meditation or a task-held requester? Decoded
-    once per distinct screen (the Guru blinks between two)."""
+def _box(data, shot, cache):
+    """Is the screenshot a Guru Meditation, task-held requester, or Kickstart
+    Insert-Floppy screen? Decoded once per distinct screen."""
     if shot not in cache:
-        data = png.read_bytes() if png.exists() else b""
         cache[shot] = (alertshot.box(data)
                        if 0 < len(data) <= BOX_MAX_PNG else "")
     return cache[shot]
+
+
+def _is_sys_copper(cop1lc, sys_copper):
+    if not sys_copper:
+        return False
+    return cop1lc == sys_copper if isinstance(sys_copper, int) else cop1lc in sys_copper
+
+
+def _color_raster_bytes(data, status):
+    dmacon = status.get("dmacon", 0)
+    display_dma = bool(dmacon & 0x200) and bool(dmacon & (0x100 | 0x20))
+    return (not status.get("bpl_active")
+            and not display_dma
+            and bool(data) and rastershot.visible(data))
 
 
 def _color_raster(png, status):
@@ -720,11 +754,7 @@ def _color_raster(png, status):
     Mid-frame bitplanes disqualify the snapshot too. Measure pixels only
     for this unusual DMA state; ordinary OS screens use bitplane DMA.
     """
-    dmacon = status.get("dmacon", 0)
-    display_dma = bool(dmacon & 0x200) and bool(dmacon & (0x100 | 0x20))
-    return (not status.get("bpl_active")
-            and not display_dma
-            and png.exists() and rastershot.visible(png.read_bytes()))
+    return _color_raster_bytes(png.read_bytes() if png.exists() else b"", status)
 
 
 def _peek_long(res):

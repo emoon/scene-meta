@@ -8918,9 +8918,8 @@ area = [320, 256]
 title = "ByteSCApe"
 group = "Swiss Cracking Association"
 source = "script"
-machine = "a1200"
-run = "ByteSCApe"
-area = [640, 256]
+result = "unknown"
+note = "KS 1.3 256b CLI intro draws logo on a500 in ~2s (silent system copper); fails 250-frame gate"
 
 [demozoo.241102]
 title = "Bzdecik 1"

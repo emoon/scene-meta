@@ -694,9 +694,8 @@ area = [363, 256]
 [demozoo.262502]
 title = "A New Compacted Disk"
 group = "The Prophets AG"
-source = "script"
-machine = "a500_ks12"
-area = [320, 200]
+source = "ai"
+machine = "a500_ks12_512k"
 
 [demozoo.229800]
 title = "A New Compil"

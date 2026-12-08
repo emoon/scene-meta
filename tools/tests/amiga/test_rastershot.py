@@ -142,3 +142,76 @@ class StaticCopperGuardTest(unittest.TestCase):
         # unrecognized but static task-failed requester on the OS copper.
         lg = self.boot_then_failed_os_screen("." * 8 + "c" + "." * 27)
         self.assertEqual(verdict.classify(lg, 36).verdict, "no-activity")
+
+
+class DiffPermilleTest(unittest.TestCase):
+    def test_diff_permille_measures_changed_pixel_share(self):
+        base = black(100, 100)  # 10,000 pixels
+        self.assertEqual(rastershot.diff_permille(base, base), 0.0)
+        small = make_rgb(
+            100, 100,
+            lambda y: (b"\xff\xff\xff" * 10 + b"\x00\x00\x00" * 90) if y == 0 else b"\x00\x00\x00" * 100)
+        self.assertAlmostEqual(rastershot.diff_permille(base, small), 1.0)
+        large = make_rgb(
+            100, 100,
+            lambda y: b"\xff\xff\xff" * 100 if y < 10 else b"\x00\x00\x00" * 100)
+        self.assertAlmostEqual(rastershot.diff_permille(base, large), 100.0)
+        self.assertEqual(rastershot.diff_permille(base, black(80, 100)), 1000.0)
+        self.assertIsNone(rastershot.diff_permille(base, b"not-a-png"))
+
+    def test_reader_measures_diff_permille_only_on_silent_system_copper(self):
+        base = black(100, 100)
+        cursor = make_rgb(
+            100, 100,
+            lambda y: (b"\xff\xff\xff" * 5 + b"\x00\x00\x00" * 95) if y == 0 else b"\x00\x00\x00" * 100)
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = pathlib.Path(tmp)
+            (shots / "0000.png").write_bytes(base)
+            (shots / "0001.png").write_bytes(cursor)
+            (shots / "0002.png").write_bytes(base)
+            (shots / "0003.png").write_bytes(cursor)
+            reader = emulator._Reader(shots, {}, 0xC00276, "peek c00478 4")
+            reader.sys_copper = 0x420
+            reader.read({"cmd": "status", "result": {
+                "frame": 250, "pc": "f84900", "dmacon": 0x3F0,
+                "bplcon0": 0x8201, "cop1lc": "420", "bpl_active": True}})
+            reader.read({"cmd": "status", "result": {
+                "frame": 500, "pc": "f84900", "dmacon": 0x3F0,
+                "bplcon0": 0x8201, "cop1lc": "420", "bpl_active": True}})
+            reader.read({"cmd": "status", "result": {
+                "frame": 750, "pc": "10000", "dmacon": 0x3FF,
+                "bplcon0": 0x8201, "cop1lc": "420", "bpl_active": True}})
+            reader.read({"cmd": "status", "result": {
+                "frame": 1000, "pc": "10000", "dmacon": 0x3F0,
+                "bplcon0": 0x8201, "cop1lc": "30000", "bpl_active": True}})
+            self.assertIsNone(reader.samples[0].diff_permille)
+            self.assertAlmostEqual(reader.samples[1].diff_permille, 0.5)
+            self.assertIsNone(reader.samples[2].diff_permille)
+            self.assertIsNone(reader.samples[3].diff_permille)
+
+    def test_parse_wires_frozenset_sys_copper_and_skips_identical_or_alert_frames(self):
+        import json
+        base = black(100, 100)
+        cursor = make_rgb(
+            100, 100,
+            lambda y: (b"\xff\xff\xff" * 5 + b"\x00\x00\x00" * 95) if y == 0 else b"\x00\x00\x00" * 100)
+        guru = (DATA / "ks13_software_failure_over_cli.png").read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            shots = pathlib.Path(tmp)
+            for idx, content in enumerate((base, cursor, cursor, guru)):
+                (shots / f"{idx:04d}.png").write_bytes(content)
+            stdout = "\n".join(json.dumps({
+                "cmd": "status",
+                "result": {
+                    "frame": (idx + 1) * 250, "pc": "f84900", "dmacon": 0x3F0,
+                    "bplcon0": 0x8201, "cop1lc": "a9e8", "bpl_active": True,
+                },
+            }) for idx in range(4))
+            lg = emulator._parse(
+                (stdout, "", 0, False), shots, {}, 0xC00276, "peek c00478 4",
+                sys_copper=frozenset((0x420, 0xA9E8)))
+            self.assertIsNone(lg.samples[0].diff_permille)
+            self.assertAlmostEqual(lg.samples[1].diff_permille, 0.5)
+            self.assertIsNone(lg.samples[2].diff_permille)
+            self.assertEqual(lg.samples[3].box, "guru")
+            self.assertIsNone(lg.samples[3].diff_permille)

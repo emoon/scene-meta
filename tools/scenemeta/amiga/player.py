@@ -16,7 +16,7 @@ from .machines import FPS
 
 # Raised with every change to what a run of an entry shows: what the gate
 # saw by another version is seen again (see core.gatelog.stale).
-VERSION = "5"
+VERSION = "6"
 # Keep going this long after the last insert or key, to see the disk load.
 TAIL_FRAMES = emulator.AUTOSWAP_TAIL_FRAMES
 # An entry with no events is watched this long.
@@ -171,9 +171,12 @@ def _key(key):
 def frames_of(entry, patient=False):
     """How long ``entry`` is played: until the last disk of the entry as
     written, keys and all, has had time to load; else the time an entry
-    with nothing to do gets."""
+    with nothing to do gets. Entries with a late ``start`` get a full
+    PLAIN_FRAMES window past ``start``."""
     acts = actions(entry, patient=patient)
-    return acts[-1][0] + TAIL_FRAMES if acts else PLAIN_FRAMES
+    base = acts[-1][0] + TAIL_FRAMES if acts else PLAIN_FRAMES
+    start = entry.get("start")
+    return max(base, round(start * FPS) + PLAIN_FRAMES) if start else base
 
 
 def _sample_loaded(s, frame, until, unit):

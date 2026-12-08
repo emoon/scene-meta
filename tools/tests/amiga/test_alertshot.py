@@ -40,6 +40,9 @@ class AlertScreenTest(unittest.TestCase):
         # KS 3.0 dead-end alert ("Software Failure.") captured black-box.
         self.assertEqual("guru", alertshot.box(png("ks3_software_failure.png")))
 
+    def test_ks13_software_failure_over_cli(self):
+        self.assertEqual("guru", alertshot.box(png("ks13_software_failure_over_cli.png")))
+
     def test_box_with_border(self):
         self.assertEqual("guru", alertshot.box(png("guru_blink_on.png")))
 

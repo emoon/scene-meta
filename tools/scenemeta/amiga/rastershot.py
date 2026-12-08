@@ -60,3 +60,32 @@ def visible(png):
     rejecting solid blank frames and uniform fades.
     """
     return _scan_interior(png, allow_monochrome=True)
+
+
+def _decode_rows(png):
+    decoded = rows(png)
+    next(decoded)
+    return list(decoded)
+
+
+def _row_diff_pixels(row_a, row_b):
+    if row_a == row_b:
+        return 0
+    return sum(row_a[i:i + 3] != row_b[i:i + 3] for i in range(0, len(row_a), 3))
+
+
+def diff_permille(prev_png, cur_png):
+    """Differing RGB pixels between two PNGs, in permille (0..1000), or None."""
+    try:
+        rows_a, rows_b = _decode_rows(prev_png), _decode_rows(cur_png)
+    except (ValueError, TypeError, struct.error, zlib.error, StopIteration):
+        return None
+    if not rows_a or not rows_b:
+        return None
+    if len(rows_a) != len(rows_b) or len(rows_a[0]) != len(rows_b[0]):
+        return 1000.0
+    total = len(rows_a) * (len(rows_a[0]) // 3)
+    if not total:
+        return None
+    changed = sum(_row_diff_pixels(a, b) for a, b in zip(rows_a, rows_b))
+    return 1000.0 * changed / total

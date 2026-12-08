@@ -333,6 +333,21 @@ class FramesTest(unittest.TestCase):
         self.assertEqual(player.frames_of(entry, patient=True),
                          8000 + player.TAIL_FRAMES)
 
+    def test_start_extends_frames_by_full_plain_window(self):
+        self.assertEqual(
+            player.frames_of({"title": "x", "start": 260.0}),
+            260 * player.FPS + player.PLAIN_FRAMES)
+        entry = {"title": "x", "start": 260.0,
+                 "events": [{"at": 10.0, "key": "return"}]}
+        self.assertEqual(
+            player.frames_of(entry),
+            260 * player.FPS + player.PLAIN_FRAMES)
+        later = {"disks": ["a", "b"], "start": 5.0,
+                 "events": [{"at": 200.0, "disk": 2}]}
+        self.assertEqual(
+            player.frames_of(later),
+            200 * player.FPS + player.TAIL_FRAMES)
+
 
 class PlayTest(unittest.TestCase):
     SET = player.media.Variant("floppy", ["/d/a.adf", "/d/b.adf"])
