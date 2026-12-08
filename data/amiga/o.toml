@@ -396,8 +396,8 @@ area = [352, 281]
 title = "Odyssey Preview"
 group = "Alcatraz"
 source = "script"
-machine = "a1200_060"
-area = [320, 256]
+result = "unknown"
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.257090]
 title = "Oepir Risti 5 Trailer"

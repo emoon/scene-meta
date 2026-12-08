@@ -5560,8 +5560,8 @@ area = [688, 570]
 title = "The Royal Amiga Force Party Intro"
 group = "Trackers"
 source = "script"
-machine = "a500_512k"
-area = [730, 270]
+result = "unknown"
+note = "failed the gate: seed 1: crashed: exc:vec3@3c074"
 
 [demozoo.247062]
 title = "The Saints First Intro"

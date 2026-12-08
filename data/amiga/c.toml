@@ -2177,8 +2177,8 @@ area = [278, 213]
 title = "Chunky Tubular Bells"
 group = "Goblins"
 source = "script"
-machine = "a1200"
-area = [640, 200]
+result = "unknown"
+note = "failed the gate: seed 1: crashed: alert:30000001"
 
 [demozoo.236703]
 title = "Chutchpah"
@@ -3626,9 +3626,8 @@ area = [320, 256]
 title = "Compact Disk 29"
 group = "The Magic Legionaires"
 source = "script"
-end = 24.3
-ending = "loop"
-area = [646, 259]
+result = "unknown"
+note = "the sweep saw works on a500; no entry of it passed the gate"
 
 [demozoo.223485]
 title = "Compact Disk 3 Intro"

@@ -802,9 +802,10 @@ title = "Kickstart Intro"
 group = "Black Monks"
 source = "script"
 boot = "floppy"
+result = "unknown"
 end = 16.7
 ending = "still"
-area = [640, 259]
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.390683]
 title = "Kickstart Intro"

@@ -801,8 +801,8 @@ area = [640, 512]
 title = "Saturday Night H.I.V.-er"
 group = "Keso"
 source = "script"
-machine = "a500_ks12_512k"
-area = [640, 256]
+result = "unknown"
+note = "failed the gate: seed 1: crashed: task-held"
 
 [demozoo.210638]
 title = "Saturn's Demo"
@@ -2559,8 +2559,7 @@ title = "Session"
 group = "Oops!"
 source = "script"
 machine = "a1200_060"
-run = "session.exe"
-area = [656, 213]
+boot = "floppy"
 
 [demozoo.139140]
 title = "Set Rector"
@@ -9439,11 +9438,8 @@ area = [640, 256]
 title = "Splash-O-Mania 2"
 group = "Contraz"
 source = "script"
-machine = "a1200"
+machine = "a1200_fast"
 run = "Splash'O'Mania2"
-end = 57.7
-ending = "exit"
-area = [640, 256]
 
 [demozoo.242321]
 title = "Splat"
@@ -10898,10 +10894,8 @@ area = [320, 286]
 title = "Steve Vizard Demo"
 group = "Decay"
 source = "script"
-machine = "a500_2mb_chip"
-end = 204.7
-ending = "loop"
-area = [320, 256]
+machine = "a500_1mb"
+events = [{ at = 60.0, key = "rmb" }]
 
 [demozoo.182225]
 title = "Stick men, dance!"

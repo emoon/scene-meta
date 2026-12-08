@@ -540,9 +540,9 @@ area = [320, 256]
 title = "Underworld"
 group = "Dreamline Designs"
 source = "script"
-machine = "a1200_fast"
+result = "unknown"
 run = "UnderWorld/Intro.exe"
-area = [320, 256]
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.215231]
 title = "Underworld"

@@ -754,8 +754,6 @@ area = [688, 256]
 title = "XmasDemo"
 group = "Scoopex"
 source = "script"
-machine = "a1200_fast"
-run = "XMasDemo"
 
 [demozoo.167646]
 title = "Xmases"

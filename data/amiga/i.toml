@@ -1112,9 +1112,9 @@ area = [716, 568]
 title = "Impulse 3.09"
 group = "Tilt"
 source = "script"
-machine = "a1200_fast"
 boot = "floppy"
-area = [320, 256]
+result = "unknown"
+note = "failed the gate: seed 1: crashed: exc:vec10@209b6"
 
 [demozoo.177757]
 title = "Impulse Preview"

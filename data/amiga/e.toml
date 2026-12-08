@@ -417,10 +417,7 @@ area = [320, 100]
 title = "Eddie"
 group = "OKS Import Division"
 source = "script"
-machine = "a500_1mb"
-end = 38.7
-ending = "still"
-area = [640, 256]
+events = [{ at = 60.0, key = "lmb" }]
 
 [demozoo.247205]
 title = "Eddie Demo -6th demo-"

@@ -740,11 +740,7 @@ area = [320, 256]
 title = "Neon Memories"
 group = "Stonehead"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
-end = 56.3
-ending = "exit"
-area = [320, 200]
+machine = "a1200_060"
 
 [demozoo.242803]
 title = "Neon Skates Demo"
@@ -6455,9 +6451,10 @@ area = [320, 256]
 title = "No Transition"
 group = "Ukonx"
 source = "script"
+result = "unknown"
 end = 100.0
 ending = "loop"
-area = [704, 284]
+note = "failed the gate: seed 1: crashed: exc:vec3@c233b0"
 
 [demozoo.170080]
 title = "No Transition 2"

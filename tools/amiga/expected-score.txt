@@ -1,6 +1,6 @@
 The expected productions by what the gate last saw of them: per production what is expected, then what was seen.
 
-as expected 214 of 222
+as expected 213 of 222
 
      89 plays  pass
      90 plays  pass
@@ -13,7 +13,7 @@ as expected 214 of 222
     645 plays  pass
    1073 plays  pass
    1504 plays  pass
-   2020 broken fail
+   2020 broken pass
    3574 plays  pass
    4219 plays  pass
    5079 plays  pass
@@ -23,15 +23,15 @@ as expected 214 of 222
    5336 plays  pass
    5782 plays  pass
    6576 plays  pass
-   6750 plays  fail
+   6750 plays  pass
    6829 plays  pass
    6832 plays  pass
    6837 plays  pass
    6949 plays  pass
-   6950 plays  pass
+   6950 plays  fail
    6951 plays  pass
    6962 plays  pass
-   6998 plays  pass
+   6998 plays  fail
    7236 plays  pass
    7467 plays  pass
    7472 plays  pass
@@ -40,7 +40,7 @@ as expected 214 of 222
    7618 plays  pass
    8120 plays  pass
    8122 plays  pass
-   8125 broken fail
+   8125 broken pass
    8360 plays  pass
    8883 plays  pass
    8998 plays  pass
@@ -58,7 +58,7 @@ as expected 214 of 222
   18451 plays  pass
   18861 plays  pass
   18863 plays  pass
-  18864 plays  fail
+  18864 plays  pass
   18872 plays  pass
   18873 plays  pass
   18874 plays  pass
@@ -96,7 +96,7 @@ as expected 214 of 222
   25865 plays  pass
   26158 plays  pass
   26520 plays  pass
-  27950 plays  fail
+  27950 plays  pass
   28550 plays  pass
   28552 plays  pass
   28707 plays  pass
@@ -134,10 +134,10 @@ as expected 214 of 222
   52177 plays  pass
   59869 plays  pass
   61927 plays  pass
-  63622 broken fail
+  63622 broken pass
   63791 plays  pass
   67462 plays  pass
-  69970 plays  fail
+  69970 plays  pass
   70672 plays  pass
   72054 plays  pass
   79280 plays  pass
@@ -169,19 +169,19 @@ as expected 214 of 222
  145058 plays  pass
  148840 plays  pass
  151386 plays  pass
- 151500 plays  fail
+ 151500 plays  pass
  153486 plays  pass
  153579 plays  pass
  155228 plays  pass
  163844 plays  pass
- 164759 plays  fail
+ 164759 plays  pass
  170685 plays  pass
  170898 plays  pass
  171972 plays  pass
  174753 plays  pass
  178169 plays  pass
  178955 broken fail
- 180128 plays  pass
+ 180128 plays  fail
  185607 plays  pass
  191784 plays  pass
  193230 plays  pass
@@ -195,7 +195,7 @@ as expected 214 of 222
  221151 plays  pass
  221158 plays  pass
  221372 plays  pass
- 224067 plays  pass
+ 224067 plays  fail
  227338 plays  pass
  234183 plays  pass
  242098 plays  pass

@@ -4888,9 +4888,9 @@ area = [704, 261]
 title = "Megastrobo 1.8"
 group = "Degens"
 source = "script"
-machine = "a1200"
+result = "unknown"
 run = "MEGA-STROBO"
-area = [320, 252]
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.232915]
 title = "Megatracker Intro"

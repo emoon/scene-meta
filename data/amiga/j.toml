@@ -123,8 +123,8 @@ area = [320, 256]
 title = "Jaki Tytul?"
 group = "The Crow Team"
 source = "script"
-machine = "a1200"
-area = [640, 256]
+result = "unknown"
+note = "failed the gate: seed 1: crashed: alert:0100000f"
 
 [demozoo.44829]
 title = "Jam"
@@ -422,7 +422,7 @@ title = "Jergen Puckel"
 group = "CP-Dezajn"
 source = "script"
 machine = "a500_ks12"
-area = [640, 256]
+boot = "floppy"
 
 [demozoo.214320]
 title = "Jerry the Jolly Giraffe"

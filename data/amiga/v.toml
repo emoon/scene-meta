@@ -1619,8 +1619,8 @@ area = [327, 255]
 title = "Vibes"
 group = "Oops!"
 source = "script"
-machine = "a1200"
-area = [648, 199]
+result = "unknown"
+note = "the sweep saw works on a1200; no entry of it passed the gate"
 
 [demozoo.214163]
 title = "Vibrating Arrow"
@@ -1852,9 +1852,9 @@ area = [704, 260]
 title = "Virtual"
 group = "Skahn-X"
 source = "ai"
-result = "crashes-later"
+machine = "a1200_030"
 run = "virtual.exe"
-note = "a1200_ks31 stays white with audio after ~170s. a1200_060_ks31 shows Software Failure #80000005 at ~70s."
+note = "Plays cleanly on paced a1200_030. a1200_ks31 stays white with audio after ~170s; a1200_060_ks31 shows Software Failure #80000005 at ~70s."
 
 [demozoo.250792]
 title = "Virtual Conspiracy 95 Party Invitation"

@@ -1070,9 +1070,8 @@ area = [352, 256]
 title = "Get Ready"
 group = "Marquee Design"
 source = "script"
-machine = "a500_ks12"
-boot = "hd"
-area = [640, 256]
+machine = "a500_ks12_512k"
+run = "marqueedesign_getready.exe"
 
 [demozoo.223975]
 title = "Get Ready For The Fat Man MBR"
@@ -3715,8 +3714,7 @@ area = [352, 233]
 title = "Gush"
 group = "Potion"
 source = "script"
-machine = "a1200_030"
-runs_best_on = "a1200_060"
+machine = "a1200_060"
 run = "Gush.exe_nt"
 end = 420.6
 ending = "exit"

@@ -1036,8 +1036,8 @@ area = [269, 217]
 title = "242DL75"
 group = "Rage"
 source = "script"
-machine = "a1200_fast"
-area = [640, 198]
+result = "unknown"
+note = "failed the gate: seed 1: never came alive"
 
 [demozoo.229366]
 title = "24th Demo VII Edition"
