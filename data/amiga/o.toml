@@ -1419,7 +1419,8 @@ area = [704, 284]
 [demozoo.234245]
 title = "Ooh! It's Obscene III"
 group = "Anarchy"
-source = "script"
+source = "ai"
+kind = "still"
 events = [{ at = 80.0, key = "f2" }]
 end = 240.0
 ending = "loop"

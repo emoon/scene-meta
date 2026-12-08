@@ -320,9 +320,6 @@ DEFAULT_INTERVAL = 251  # odd/prime avoids 25 Hz (period-2) strobe aliasing
 EARLY_PROBE_FRAMES = 300
 EARLY_PROBE_LONG_FRAMES = 550
 EARLY_PROBE_INTERVAL = 25
-EXIT_CRASH_HD_MARGIN_S = 15.0
-EXIT_CRASH_FLOPPY_MARGIN_S = 5.0
-EXIT_CRASH_MIN_RATIO = 0.85
 
 
 def _peek_hex(stdout, cmd, min_chars):
@@ -633,29 +630,6 @@ def _resolve_guru(v, guru):
     return verdict_str, crash
 
 
-def _exit_crash_min_frame(entry, kind):
-    if entry.get("ending") != "exit":
-        return None
-    end = entry.get("end")
-    if not isinstance(end, (int, float)) or end <= 0:
-        return None
-    margin = EXIT_CRASH_HD_MARGIN_S if kind == "hd" else EXIT_CRASH_FLOPPY_MARGIN_S
-    return max(end - margin, end * EXIT_CRASH_MIN_RATIO) * machines.FPS
-
-
-def _is_post_end_exit_crash(ready, verdict_str, crash, crash_frame):
-    """True when an ``ending = "exit"`` demo played to its recorded end and
-    only trapped in its exit/teardown sequence."""
-    if verdict_str != "works-then-crash":
-        return False
-    if not crash or crash_frame is None:
-        return False
-    if crash == "timeout" or crash.startswith("emulator-exit:"):
-        return False
-    min_frame = _exit_crash_min_frame(ready.entry, ready.variant.kind)
-    return min_frame is not None and crash_frame >= min_frame
-
-
 _EARLY_PROBE_WINDOWS = (EARLY_PROBE_FRAMES, EARLY_PROBE_LONG_FRAMES)
 
 
@@ -694,11 +668,13 @@ def _run_attempt(ready, run_frames, acts, opts):
     v = verdict.classify(log, expected)
     verdict_str, crash = _resolve_guru(v, guru)
     crash_frame = v.crash_frame if v.crash_frame is not None else (guru.get("frame") if guru else None)
-    if _is_post_end_exit_crash(ready, verdict_str, crash, crash_frame):
-        verdict_str, crash, crash_frame = "works", None, None
+    resolved = dataclasses.replace(
+        v, verdict=verdict_str, crash=crash, crash_frame=crash_frame)
+    adjusted = verdict.apply_entry(
+        resolved, log, ready.entry, kind=ready.variant.kind)
     return _AttemptOutcome(
-        log, v, verdict_str, crash, guru, sseq_retry,
-        dos_lastrc, db_res, run_frames, False, crash_frame=crash_frame)
+        log, adjusted, adjusted.verdict, adjusted.crash, guru, sseq_retry,
+        dos_lastrc, db_res, run_frames, False, crash_frame=adjusted.crash_frame)
 
 
 def _run_with_extensions(ready, acts, opts, base_frames):

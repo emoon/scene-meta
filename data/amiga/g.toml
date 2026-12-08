@@ -3675,9 +3675,12 @@ area = [368, 256]
 [demozoo.250551]
 title = "Guru Meditation With Premeditation"
 group = "Melon Dezign"
-source = "script"
+source = "ai"
 machine = "a500_1mb_chip"
+end = 63.9
+ending = "crash"
 area = [640, 380]
+note = "intentional crash-art intro (move.l #$0,$14 / divs #0,d0)"
 
 [demozoo.324376]
 title = "Guru Panic"

@@ -732,6 +732,7 @@ title = "ParacetaMAZE"
 group = "Capsule"
 source = "ai"
 machine = "a1200_ks31"
+kind = "still"
 area = [640, 256]
 
 [demozoo.250180]

@@ -471,6 +471,35 @@ class PlayTest(unittest.TestCase):
         self.assertEqual(record("crash", "halt"), Play(False, "halt", far=22.0))
         self.assertEqual(record("no-activity"), Play(False, far=22.0))
 
+    def test_entry_metadata_adjusts_intentional_crash_and_still_verdicts(self):
+        hd = player.media.Variant("hd", [], root="/tmp", command="demo\n")
+        samps = [Sample(frame=(i + 1) * 250, pc=0x1CC30, dmacon=0x3CF, bplcon0=0,
+                        resets=0, df0="", shot=f"f{i}", cop1lc=0x1CD70, bpl_active=True)
+                 for i in range(12)]
+        lg = RunLog(samps, [{"event": "exception", "vec": 4, "pc": "8", "frame": 3193}],
+                    0, False, "", system_copper=0x2E40)
+        entry = {"title": "CrashArt", "end": 63.9, "ending": "crash"}
+        with mock.patch.object(player.emulator, "run", return_value=lg):
+            out = player.Ready(entry, machines.BY_NAME["a500_1mb_chip"], hd).play()
+        self.assertEqual((out.verdict.verdict, out.verdict.crash), ("works", None))
+        self.assertTrue(out.record.ran)
+        self.assertIsNone(out.record.crash)
+
+        still_samps = [Sample(frame=250, pc=0xFE5854, dmacon=0x2D0, bplcon0=0,
+                              resets=0, df0="", shot="boot", cop1lc=0x420, last_dma=200)]
+        still_samps += [Sample(frame=(i + 1) * 250, pc=0xFE582C, dmacon=0x3D0, bplcon0=0,
+                               resets=0, df0="", shot=f"alert{i % 2}", cop1lc=0x420,
+                               bpl_active=True, diff_permille=20.6, last_dma=200)
+                        for i in range(1, 14)]
+        lg_still = RunLog(still_samps, [], 0, False, "", system_copper=0x420)
+        still_entry = {"title": "DisplayAlertIntro", "kind": "still"}
+        with mock.patch.object(player.emulator, "run", return_value=lg_still):
+            out_still = player.Ready(still_entry, machines.BY_NAME["a500"], hd).play()
+        self.assertEqual((out_still.verdict.verdict, out_still.verdict.crash),
+                         ("works-short", None))
+        self.assertTrue(out_still.record.ran)
+        self.assertAlmostEqual(out_still.record.far, 200 / player.FPS - 1e-3)
+
     def test_without_keys_runs_as_long_and_presses_nothing(self):
         _, run = self.play(self.ENTRY, keys=False)
         _, _, frames, opts = run.call_args.args

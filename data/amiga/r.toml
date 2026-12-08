@@ -1198,10 +1198,12 @@ area = [320, 272]
 [demozoo.164759]
 title = "Rayworld"
 group = "Investation / Deform"
-source = "script"
+source = "ai"
 machine = "a1200"
 disks = ["Deform&Investation-RayworldA.dms", "Deform&Investation-RayworldB.dms", "Deform&Investation-RayworldC.dms"]
 events = [{ at = 54.9, disk = 2 }, { at = 347.1, disk = 3 }]
+end = 437.6
+ending = "exit"
 area = [736, 568]
 
 [demozoo.222917]

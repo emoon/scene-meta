@@ -16,7 +16,7 @@ from .machines import FPS
 
 # Raised with every change to what a run of an entry shows: what the gate
 # saw by another version is seen again (see core.gatelog.stale).
-VERSION = "7"
+VERSION = "8"
 # Keep going this long after the last insert or key, to see the disk load.
 TAIL_FRAMES = emulator.AUTOSWAP_TAIL_FRAMES
 # An entry with no events is watched this long.
@@ -66,6 +66,7 @@ class Ready:
             keep=keep, seed=seed, area=area, assign=assign))
         inserts = [(f, *arg) for f, what, arg in acts if what == "insert"]
         v = verdict.classify(log, max(1, (frames + 249) // 250))
+        v = verdict.apply_entry(v, log, self.entry, kind=self.variant.kind)
         took = loaded(log.samples, [(f, unit) for f, _, unit in inserts])
         far = last_read(log.samples)
         if v.verdict == "works-short":

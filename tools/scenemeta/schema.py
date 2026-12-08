@@ -8,7 +8,7 @@ SOURCES = ("script", "ai", "verified")
 
 RESULTS = ("broken", "crashes-later", "unknown", "unsupported")
 
-KINDS = ("collection", "standalone", "separate-disks", "menu", "boot_fresh")
+KINDS = ("collection", "standalone", "separate-disks", "menu", "boot_fresh", "still")
 
 # What the production is started from, when it is not the first thing its
 # download offers.
@@ -26,7 +26,7 @@ ASPECTS = (ASPECT_16_9,)
 TIMING_FIELDS = ("start", "end", "ending")
 ANNOTATIONS = ("area", "aspect", "runs_best_on") + TIMING_FIELDS
 PRESERVED_ANNOTATIONS = TIMING_FIELDS + ("runs_best_on",)
-ENDINGS = ("exit", "loop", "still", "interactive")
+ENDINGS = ("exit", "loop", "still", "interactive", "crash")
 
 
 def bucket(title):

@@ -1939,9 +1939,11 @@ area = [640, 256]
 [demozoo.206188]
 title = "INGE #9"
 group = "Response"
-source = "script"
+source = "ai"
 machine = "a1200_030"
+kind = "still"
 area = [640, 256]
+note = "text-only CLI release"
 
 [demozoo.366668]
 title = "Inhuman Defender"

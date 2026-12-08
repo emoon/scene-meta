@@ -14,9 +14,11 @@ ended quiet (or is still actively alive at the tail after a long precalc) is
 """
 
 import dataclasses
+import math
 import os
 
 from . import rastershot
+from .machines import FPS
 
 DMA_MASTER, DMA_AUDIO = 0x200, 0x00F
 DMA_COPPER = 0x280       # DMAEN + COPEN
@@ -37,6 +39,12 @@ READ_CYL = 10            # a drive seen this far in was read, not just ID-checke
 
 _TRIGGERS = {"swap-poll": "poll", "swap-idle": "idle", "swap-reread": "reread"}
 CRASH_BOXES = frozenset(("guru", "task-held", "system-request"))
+EXIT_CRASH_HD_MARGIN_S = 15.0
+EXIT_CRASH_FLOPPY_MARGIN_S = 5.0
+EXIT_CRASH_MIN_RATIO = 0.85
+INTENTIONAL_CRASH_MIN_RATIO = 0.75
+_POST_END_CRASH_ENDINGS = frozenset(("exit", "still"))
+_NON_INTENTIONAL_CRASHES = frozenset(("reboot", "system-request"))
 
 
 @dataclasses.dataclass
@@ -603,6 +611,130 @@ def classify(log, expected_samples):
     v, ended = _pick_verdict(log, flags, crash, alive_before)
     wants = any(e.get("event") == "autoswap-exhausted" for e in log.events)
     return Verdict(v, alive_before, crash, crash_frame, ended, wants)
+
+
+def _valid_end(entry):
+    end = entry.get("end")
+    if isinstance(end, bool) or not isinstance(end, (int, float)):
+        return None
+    return end if math.isfinite(end) and end > 0 else None
+
+
+def _is_infra_crash(crash):
+    return crash == "timeout" or crash.startswith("emulator-exit:")
+
+
+def _crash_min_frame(end, kind, ratio):
+    margin = EXIT_CRASH_HD_MARGIN_S if kind == "hd" else EXIT_CRASH_FLOPPY_MARGIN_S
+    return max(end - margin, end * ratio) * FPS
+
+
+def _reached_end(v, entry, kind, ratio):
+    end = _valid_end(entry)
+    if end is None or v.crash_frame is None:
+        return False
+    return v.crash_frame >= _crash_min_frame(end, kind, ratio)
+
+
+def is_post_end_crash(v, entry, kind="floppy"):
+    """True when an ``exit``/``still`` demo played to its recorded end and only
+    trapped in its teardown or end-screen sequence."""
+    if v.verdict != "works-then-crash" or not v.crash:
+        return False
+    if _is_infra_crash(v.crash):
+        return False
+    if entry.get("ending") not in _POST_END_CRASH_ENDINGS:
+        return False
+    return _reached_end(v, entry, kind, EXIT_CRASH_MIN_RATIO)
+
+
+def _has_demo_activity_before(log, flags, crash_frame):
+    return any(
+        f and s.frame <= crash_frame
+        and (audio_on(s.dmacon)
+             or _custom_copper(s, log.system_copper, log.system_copper2))
+        for f, s in zip(flags, log.samples))
+
+
+def _intentional_crash_signal_ok(v):
+    if v.verdict not in ("crash", "works-then-crash") or not v.crash:
+        return False
+    return v.crash not in _NON_INTENTIONAL_CRASHES and not _is_infra_crash(v.crash)
+
+
+def _intentional_crash_active(v, log):
+    if v.alive >= WORKS_ALIVE:
+        return True
+    if v.alive < SHORT_ALIVE:
+        return False
+    flags = alive_flags(log.samples, log.system_copper, log.system_copper2)
+    return _has_demo_activity_before(log, flags, v.crash_frame)
+
+
+def _is_intentional_crash(v, log, entry, kind):
+    if entry.get("ending") != "crash":
+        return False
+    if not _intentional_crash_signal_ok(v):
+        return False
+    if not _reached_end(v, entry, kind, INTENTIONAL_CRASH_MIN_RATIO):
+        return False
+    return _intentional_crash_active(v, log)
+
+
+def _still_sample_ok(s, log, resets):
+    if s.box or s.resets != resets:
+        return False
+    return _display_active(s, log.system_copper, log.system_copper2)
+
+
+def _still_tail_ok(log):
+    if len(log.samples) < WORKS_ALIVE:
+        return False
+    last = log.samples[-1]
+    return all(
+        _still_sample_ok(s, log, last.resets) for s in log.samples[-WORKS_ALIVE:])
+
+
+def _still_ks_active(v, log, last):
+    if v.alive >= 1 or _custom_copper(last, log.system_copper, log.system_copper2):
+        return True
+    return any(
+        s.diff_permille is not None and s.diff_permille >= OS_MIN_DIFF_PERMILLE
+        for s in log.samples)
+
+
+def _still_execution_ok(v, log):
+    last = log.samples[-1]
+    if not log.park_pc:
+        return _still_ks_active(v, log, last)
+    if last.pc == log.park_pc:
+        return bool(log.park_ok)
+    return (not in_rom(last.pc)
+            or _custom_copper(last, log.system_copper, log.system_copper2))
+
+
+def _is_still_works(v, log, entry):
+    if entry.get("kind") != "still":
+        return False
+    if v.verdict != "no-activity" or v.crash is not None:
+        return False
+    return (_still_tail_ok(log) and _has_visible_static_frame(log)
+            and _still_execution_ok(v, log))
+
+
+def apply_entry(v, log, entry, kind="floppy"):
+    """Apply curated catalog metadata (post-end teardown crashes, intentional
+    crash-art endings, and static/text/DisplayAlert productions) to ``v``."""
+    if not entry:
+        return v
+    if is_post_end_crash(v, entry, kind):
+        return dataclasses.replace(v, verdict="works", crash=None, crash_frame=None)
+    if _is_intentional_crash(v, log, entry, kind):
+        verdict_str = "works" if v.alive >= WORKS_ALIVE else "works-short"
+        return dataclasses.replace(v, verdict=verdict_str, crash=None, crash_frame=None)
+    if _is_still_works(v, log, entry):
+        return dataclasses.replace(v, verdict="works-short")
+    return v
 
 
 def _accepted(log, frame, disk):

@@ -2720,6 +2720,7 @@ group = "MarK"
 source = "ai"
 machine = "a1200_060_ks31"
 boot = "floppy"
+kind = "still"
 events = [{ at = 20, key = "return" }, { at = 25, key = "return" }, { at = 30, key = "return" }, { at = 35, key = "return" }, { at = 40, key = "return" }, { at = 45, key = "return" }, { at = 50, key = "return" }, { at = 55, key = "return" }, { at = 60, key = "return" }, { at = 65, key = "return" }, { at = 70, key = "return" }, { at = 75, key = "return" }]
 area = [640, 256]
 
@@ -3029,9 +3030,9 @@ area = [640, 288]
 [demozoo.4222]
 title = "Shave Off Your Moustache"
 group = "The Pornos"
-source = "script"
+source = "ai"
 machine = "a1200_060"
-end = 139.4
+end = 106.6
 ending = "still"
 area = [640, 512]
 

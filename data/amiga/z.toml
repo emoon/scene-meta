@@ -483,8 +483,10 @@ area = [320, 256]
 [demozoo.40861]
 title = "Zimny Kaloryfer"
 group = "Random22"
-source = "script"
+source = "ai"
+kind = "still"
 area = [640, 266]
+note = "DisplayAlert-only intro"
 
 [demozoo.116170]
 title = "Zine 11 Headlines - Blue Incantation"

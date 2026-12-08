@@ -6122,7 +6122,8 @@ area = [320, 265]
 [demozoo.236339]
 title = "Meteli 2"
 group = "Byterapers"
-source = "script"
+source = "ai"
+kind = "still"
 events = [{ at = 70.0, key = "f1" }, { at = 80.0, key = "f2" }]
 end = 148.6
 ending = "exit"

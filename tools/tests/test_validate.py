@@ -118,6 +118,15 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(self.one(base % '["workbench", "workbench"]'),
                          ["[demozoo.5] requires must not contain duplicates"])
 
+    def test_still_kind_and_crash_ending_validate(self):
+        self.assertEqual(self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nkind = "still"\n'), [])
+        self.assertEqual(
+            self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nend = 63.9\nending = "crash"\n'),
+            [])
+        self.assertEqual(
+            self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nending = "crash"\n'),
+            ["[demozoo.5] end and ending must be given together"])
+
     def test_unknown_field(self):
         got = self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nemulator = "x"\n')
         self.assertEqual(got, ["[demozoo.5] unknown field emulator"])
