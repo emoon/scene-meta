@@ -4894,6 +4894,7 @@ area = [320, 256]
 title = "The Observer"
 group = "The Sunriders"
 source = "script"
+machine = "a500_512k"
 end = 18.0
 ending = "loop"
 area = [320, 256]
