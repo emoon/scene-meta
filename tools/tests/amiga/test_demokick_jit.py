@@ -31,7 +31,7 @@ def _guru(vec, pc, sr):
             "pc": pc, "sr": sr, "addr": "00000000"}
 
 
-def _play_mocked(mname, kind, fake_run_once, no_jit=False):
+def _play_mocked(mname, kind, fake_run_once, **kwargs):
     m = machines.BY_NAME[mname]
     entry = {"title": "T", "machine": mname}
     variant = (media.Variant("floppy", ["a.adf"]) if kind == "floppy"
@@ -39,7 +39,7 @@ def _play_mocked(mname, kind, fake_run_once, no_jit=False):
     ready = player.Ready(entry, m, variant)
     with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
             mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
-        return demokick.play_one(1, entry, "a1200", "/rom.rom", no_jit=no_jit)
+        return demokick.play_one(1, entry, "a1200", "/rom.rom", **kwargs)
 
 
 class DemokickFastRamAndJitTest(unittest.TestCase):
@@ -107,9 +107,74 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
                     calls.append(opts.no_jit)
                     return _works_log(), _g, 0, 0, None
 
-                res = _play_mocked(mname, kind, fake_run_once, no_jit=explicit_no_jit)
+                res = _play_mocked(mname, kind, fake_run_once, no_jit=explicit_no_jit, seed=2)
                 self.assertEqual(calls, [want_no_jit])
                 self.assertFalse(res.detail["jit_retried"])
+
+    def test_floppy_failure_on_default_seed_retries_alternate_seed(self):
+        guru = _guru(4, "00010000", "2300")
+        idle_log = RunLog([], [], 0, False, "")
+        for label, s1_log, s1_guru in (
+            ("guru-crash", _works_log(), guru),
+            ("no-activity", idle_log, None),
+        ):
+            with self.subTest(case=label):
+                seeds = []
+
+                def fake_run_once(r, rf, acts, opts, _l=s1_log, _g=s1_guru):
+                    seeds.append(opts.seed)
+                    if opts.seed == demokick.FLOPPY_RETRY_SEED:
+                        return _works_log(), None, 0, 0, None
+                    return _l, _g, 0, 0, None
+
+                res = _play_mocked("a500", "floppy", fake_run_once)
+                self.assertEqual(seeds, [1, demokick.FLOPPY_RETRY_SEED])
+                self.assertTrue(res.passed)
+                self.assertTrue(res.detail["seed_retried"])
+
+    def test_seed_retry_skipped_for_clean_hd_custom_seed_or_timeout(self):
+        guru = _guru(4, "00010000", "2300")
+        timed_out = RunLog([], [], 0, True, "")
+        for label, kind, seed, log, g, want_pass in (
+            ("clean-floppy", "floppy", 1, _works_log(), None, True),
+            ("hd-crash", "hd", 1, _works_log(), guru, False),
+            ("custom-seed", "floppy", 5, _works_log(), guru, False),
+            ("seed1-timeout", "floppy", 1, timed_out, None, False),
+        ):
+            with self.subTest(case=label):
+                seeds = []
+
+                def fake_run_once(r, rf, acts, opts, _l=log, _g=g):
+                    seeds.append(opts.seed)
+                    return _l, _g, 0, 0, None
+
+                res = _play_mocked("a500", kind, fake_run_once, seed=seed)
+                self.assertEqual(seeds, [seed])
+                self.assertEqual(res.passed, want_pass)
+                self.assertFalse(res.detail["seed_retried"])
+
+    def test_seed_retry_guards_timeout_and_preserves_seed1_failure(self):
+        s1_guru = _guru(4, "00010000", "2300")
+        s2_guru = _guru(6, "00020000", "2300")
+        timed_out = RunLog([], [], 0, True, "")
+        for label, s2_log, s2_g in (
+            ("retry-times-out", timed_out, None),
+            ("retry-also-crashes", _works_log(), s2_guru),
+        ):
+            with self.subTest(case=label):
+                seeds = []
+
+                def fake_run_once(r, rf, acts, opts, _l=s2_log, _g=s2_g):
+                    seeds.append(opts.seed)
+                    if opts.seed == demokick.FLOPPY_RETRY_SEED:
+                        return _l, _g, 0, 0, None
+                    return _works_log(), s1_guru, 0, 0, None
+
+                res = _play_mocked("a500", "floppy", fake_run_once)
+                self.assertEqual(seeds, [1, demokick.FLOPPY_RETRY_SEED])
+                self.assertFalse(res.passed)
+                self.assertEqual(res.crash, "guru:vec4@00010000")
+                self.assertFalse(res.detail["seed_retried"])
 
     def test_060_no_jit_active_precalc_extends_to_no_jit_budget(self):
         precalc_log = _precalc_log()

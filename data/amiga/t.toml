@@ -4893,7 +4893,7 @@ area = [320, 256]
 [demozoo.233267]
 title = "The Observer"
 group = "The Sunriders"
-source = "manual"
+source = "ai"
 machine = "a500_512k"
 end = 18.0
 ending = "loop"
@@ -5586,7 +5586,7 @@ group = "Apex"
 source = "ai"
 machine = "a1200"
 disks = ["Apex-TheSaturneDayA.adf", "Apex-TheSaturneDayB.adf", "Apex-TheSaturneDayC.adf"]
-events = [{ at = 75.0, disk = 2 }, { at = 80.0, key = "lmb" }, { at = 385.0, disk = 3 }, { at = 390.0, key = "lmb" }]
+events = [{ at = 75.0, disk = 2 }, { at = 80.0, key = "lmb" }, { at = 385.0, disk = 3 }, { at = 390.0, key = "lmb_hold" }]
 area = [352, 288]
 note = "disk 3 prompt is accepted when inserted at 385 s followed by LMB at 390 s"
 

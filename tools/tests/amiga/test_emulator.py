@@ -292,6 +292,8 @@ class PlayTest(unittest.TestCase):
                     if c.startswith("input")]
         self.assertEqual(inputs("rmb"), ["input mouse click 1"])
         self.assertEqual(inputs("lmb2"), ["input mouse doubleclick 0"])
+        self.assertEqual(inputs("lmb_hold"), ["input mouse 0 down", "input mouse 0 up"])
+        self.assertEqual(inputs("rmb_hold"), ["input mouse 1 down", "input mouse 1 up"])
         for key, what in (("return", "key 68"), ("space", "key 64"),
                           ("p1fire", "joy 0 fire"), ("p2fire", "joy 1 fire")):
             self.assertEqual(inputs(key), [f"input {what} down",
@@ -308,7 +310,8 @@ class PlayTest(unittest.TestCase):
             self.assertEqual(inputs(key), [f"input {what} down",
                                            f"input {what} up"])
         self.assertEqual(set(emulator.KEYS),
-                         {"lmb", "lmb2", "rmb", "return", "space", "p1fire",
+                         {"lmb", "lmb2", "rmb", "lmb_hold", "rmb_hold",
+                          "return", "space", "p1fire",
                           "p2fire", "lamiga_v", "ramiga_o", "esc",
                           "f1", "f2", "f3", "f4", "f5", "down"}
                          | set("0123456789abcdefghijklmnopqrstuvwxyz")
@@ -324,6 +327,34 @@ class PlayTest(unittest.TestCase):
             f"run frames={wait}",
             "input mouse click 0",
             f"run frames={250 - 100 - wait}",
+            "run frames=250"])
+
+    def test_held_mouse_button_holds_for_mouse_hold_frames(self):
+        hold = emulator.MOUSE_HOLD_FRAMES
+        self.assertGreaterEqual(hold, 30)
+        cmds = self.play([(100, "press", "lmb_hold")], frames=500)
+        moves = [c for c in cmds if c.startswith(("run", "input"))]
+        self.assertEqual(moves, [
+            "run frames=100",
+            "input mouse 0 down",
+            f"run frames={hold}",
+            "input mouse 0 up",
+            f"run frames={250 - 100 - hold}",
+            "run frames=250"])
+
+    def test_positioned_held_mouse_button_moves_then_holds(self):
+        cmds = self.play([(100, "click", ("lmb_hold", (150, 390)))], frames=500)
+        moves = [c for c in cmds if c.startswith(("run", "input"))]
+        wait = emulator._move_frames(150, 390)
+        hold = emulator.MOUSE_HOLD_FRAMES
+        self.assertEqual(moves, [
+            "run frames=100",
+            "input mouse move 150 390",
+            f"run frames={wait}",
+            "input mouse 0 down",
+            f"run frames={hold}",
+            "input mouse 0 up",
+            f"run frames={250 - 100 - wait - hold}",
             "run frames=250"])
 
     def test_a_held_key_does_not_move_what_comes_after(self):

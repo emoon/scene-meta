@@ -2607,7 +2607,7 @@ area = [640, 536]
 [demozoo.185606]
 title = "Hexel"
 group = "Ephidrena"
-source = "manual"
+source = "ai"
 machine = "a1200_060"
 end = 237.8
 ending = "exit"

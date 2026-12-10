@@ -40,6 +40,7 @@ SCHEDULE_PULSE_FRAMES = 1500
 # held a few frames so a poll sees it.
 KEYS = {"lmb": "mouse click 0", "lmb2": "mouse doubleclick 0",
         "rmb": "mouse click 1",
+        "lmb_hold": "mouse 0", "rmb_hold": "mouse 1",
         "return": "key 68", "space": "key 64",
         "p1fire": "joy 0 fire", "p2fire": "joy 1 fire",
         # Standard AmigaOS Intuition positive-gadget shortcut (Left Amiga + V):
@@ -56,6 +57,7 @@ KEYS = {"lmb": "mouse click 0", "lmb2": "mouse doubleclick 0",
            for i, key in enumerate(row)},
         **{f"f{i}": f"key {0x4f + i}" for i in range(1, 11)}}
 KEY_HOLD_FRAMES = 3
+MOUSE_HOLD_FRAMES = 30
 # What a key retry presses, one per nudge in turn.
 NUDGE_KEYS = ("return", "space", "lamiga_v", "ramiga_o",
               "p2fire", "rmb", "f1", "f2", "esc")
@@ -543,12 +545,17 @@ def _press(key, pos=None):
     the run goes on while it executes."""
     what = KEYS[key]
     if what.startswith("mouse"):
+        prefix, wait = [], 0
         if pos is not None:
             x, y = pos
             wait = _move_frames(x, y)
-            return [f"input mouse move {x} {y}", f"run frames={wait}",
-                    f"input {what}"], wait
-        return [f"input {what}"], 0
+            prefix = [f"input mouse move {x} {y}", f"run frames={wait}"]
+        if what.startswith(("mouse click", "mouse doubleclick")):
+            return prefix + [f"input {what}"], wait
+        return (prefix + [f"input {what} down",
+                          f"run frames={MOUSE_HOLD_FRAMES}",
+                          f"input {what} up"],
+                wait + MOUSE_HOLD_FRAMES)
     if what.startswith("chord "):
         codes = what.split()[1:]
         downs = [f"input key {c} down" for c in codes]

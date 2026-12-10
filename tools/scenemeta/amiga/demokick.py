@@ -320,6 +320,7 @@ DEFAULT_INTERVAL = 251  # odd/prime avoids 25 Hz (period-2) strobe aliasing
 EARLY_PROBE_FRAMES = 300
 EARLY_PROBE_LONG_FRAMES = 550
 EARLY_PROBE_INTERVAL = 25
+FLOPPY_RETRY_SEED = 2
 
 
 def _peek_hex(stdout, cmd, min_chars):
@@ -534,7 +535,11 @@ class _AttemptOutcome:
     run_frames: int
     extended: bool
     jit_retried: bool = False
+    seed_retried: bool = False
     crash_frame: object = None
+
+    def is_clean(self):
+        return self.crash is None and self.verdict_str in player.RAN
 
 
 def _with_guru_peeks(cmds):
@@ -689,6 +694,18 @@ def _run_with_extensions(ready, acts, opts, base_frames):
     return out
 
 
+def _maybe_retry_seed(ready, acts, opts, out):
+    if ready.variant.kind != "floppy" or opts.seed != emulator.DEFAULT_SEED:
+        return out
+    if out.log.timed_out or out.is_clean():
+        return out
+    retry_opts = dataclasses.replace(opts, seed=FLOPPY_RETRY_SEED)
+    retry = _run_with_extensions(ready, acts, retry_opts, out.run_frames)
+    if retry.log.timed_out or not retry.is_clean():
+        return out
+    return dataclasses.replace(retry, seed_retried=True)
+
+
 def _execute_attempts(ready, acts, opts):
     base_frames = player.frames_of(ready.entry, patient=opts.patient)
     run_frames = max(opts.frames, base_frames) if opts.frames else base_frames
@@ -699,7 +716,7 @@ def _execute_attempts(ready, acts, opts):
         retry = _run_with_extensions(ready, acts, retry_opts, run_frames)
         if not retry.log.timed_out:
             return dataclasses.replace(retry, jit_retried=True)
-    return out
+    return _maybe_retry_seed(ready, acts, opts, out)
 
 
 def _park_reason(db_res, dos_lastrc):
@@ -737,6 +754,7 @@ def _build_detail(out, ready, acts, took):
         "frames": out.run_frames,
         "extended": out.extended,
         "jit_retried": out.jit_retried,
+        "seed_retried": out.seed_retried,
         "samples": len(out.log.samples),
         "alive": out.verdict_obj.alive,
         "verdict": out.verdict_str,
