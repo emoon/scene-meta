@@ -4893,7 +4893,7 @@ area = [320, 256]
 [demozoo.233267]
 title = "The Observer"
 group = "The Sunriders"
-source = "script"
+source = "manual"
 machine = "a500_512k"
 end = 18.0
 ending = "loop"
