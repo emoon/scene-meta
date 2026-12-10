@@ -46,6 +46,34 @@ class SystemCopperFalsePositiveTest(unittest.TestCase):
         self.assertEqual(got.verdict, "no-activity")
         self.assertLess(got.alive, verdict.WORKS_ALIVE)
 
+    def test_clean_os_exit_and_sustained_os_text_in_apply_entry(self):
+        # 140227: short OS demo that exits cleanly (park_ok=True) with ending="exit".
+        lg_exit = shown("." + "c" * 5 + "." * 10)
+        lg_exit.system_copper = 0x1980
+        lg_exit.park_pc = 0x500
+        lg_exit.park_ok = True
+        for s in lg_exit.samples:
+            s.cop1lc = 0x1980
+            s.bpl_active = True
+            s.diff_permille = 20.0
+        v_exit = verdict.classify(lg_exit, len(lg_exit.samples))
+        self.assertEqual(v_exit.verdict, "no-activity")
+        got_exit = verdict.apply_entry(v_exit, lg_exit, {"ending": "exit"})
+        self.assertEqual(got_exit.verdict, "works-short")
+
+        # 362465 / 380591: sustained small-diff OS text demo across extended run.
+        lg_txt = shown("c" * 50)
+        lg_txt.system_copper = 0x1980
+        for s in lg_txt.samples:
+            s.cop1lc = 0x1980
+            s.pc = 0xC07F58
+            s.bpl_active = True
+            s.diff_permille = 0.4
+        v_txt = verdict.classify(lg_txt, len(lg_txt.samples))
+        self.assertEqual(v_txt.verdict, "no-activity")
+        got_txt = verdict.apply_entry(v_txt, lg_txt, {"ending": "loop"})
+        self.assertEqual(got_txt.verdict, "works")
+
     def test_looping_real_silent_os_animation_still_works(self):
         # >= WORKS_ALIVE distinct silent OS frames looping still counts as works.
         lg = shown("c" * 24)

@@ -248,13 +248,13 @@ def progress(samples):
             int((last.dmacon & DISPLAY_DMA) == DISPLAY_DMA))
 
 
-def has_os_precalc_progress(samples):
-    """True when a run had >= WORKS_ALIVE distinct small OS screen updates
+def has_os_precalc_progress(samples, min_distinct=WORKS_ALIVE):
+    """True when a run had >= min_distinct small OS screen updates
     while executing outside ROM (e.g. a slow CLI loader/precalc)."""
     small = [s for s in samples
              if s.diff_permille is not None
              and 0 < s.diff_permille < OS_MIN_DIFF_PERMILLE]
-    if len({s.shot for s in small if s.shot}) < WORKS_ALIVE:
+    if len({s.shot for s in small if s.shot}) < min_distinct:
         return False
     return any(not in_rom(s.pc) for s in small)
 
@@ -722,6 +722,24 @@ def _is_still_works(v, log, entry):
             and _still_execution_ok(v, log))
 
 
+SUSTAINED_OS_TEXT_MIN = 40  # distinct small-diff OS frames across an extended run
+
+
+def _is_clean_os_exit(v, log, entry):
+    return (entry.get("ending") == "exit"
+            and v.verdict == "no-activity"
+            and v.crash is None
+            and bool(log.park_ok)
+            and v.alive >= SHORT_ALIVE)
+
+
+def _is_sustained_os_text(v, log):
+    if v.verdict != "no-activity" or v.crash is not None:
+        return False
+    return (not log.park_ok
+            and has_os_precalc_progress(log.samples, SUSTAINED_OS_TEXT_MIN))
+
+
 def apply_entry(v, log, entry, kind="floppy"):
     """Apply curated catalog metadata (post-end teardown crashes, intentional
     crash-art endings, and static/text/DisplayAlert productions) to ``v``."""
@@ -732,8 +750,10 @@ def apply_entry(v, log, entry, kind="floppy"):
     if _is_intentional_crash(v, log, entry, kind):
         verdict_str = "works" if v.alive >= WORKS_ALIVE else "works-short"
         return dataclasses.replace(v, verdict=verdict_str, crash=None, crash_frame=None)
-    if _is_still_works(v, log, entry):
+    if _is_still_works(v, log, entry) or _is_clean_os_exit(v, log, entry):
         return dataclasses.replace(v, verdict="works-short")
+    if _is_sustained_os_text(v, log):
+        return dataclasses.replace(v, verdict="works")
     return v
 
 
