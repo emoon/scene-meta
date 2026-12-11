@@ -1063,3 +1063,39 @@ video = [351, 351]
 [demozoo.376979]  # DlukS
 expect = "plays"
 video = [163, 163]
+
+[demozoo.9013]  # Terminal Fuckup
+expect = "plays"
+note = "Demokick regression guard: COPINIT placement below $500"
+
+[demozoo.72285]  # First Strike
+expect = "plays"
+note = "Demokick regression guard: SizeWindow preserves A0/A1 across NEWSIZE"
+
+[demozoo.89611]  # Live
+expect = "plays"
+note = "Demokick regression guard: LoadView(NULL) COP2LC parking"
+
+[demozoo.130246]  # Nameless
+expect = "plays"
+note = "Demokick regression guard: AddLibrary priority / KS2+ LibList order"
+
+[demozoo.217045]  # Fuck Lame 2
+expect = "plays"
+note = "Demokick regression guard: input.device VBlank handler dispatch"
+
+[demozoo.223774]  # Small Party Intro
+expect = "plays"
+note = "Demokick regression guard: BLTDPT parked before program entry"
+
+[demozoo.224628]  # Omega Demo
+expect = "plays"
+note = "Demokick regression guard: top-down small chip allocs on chip-only machines"
+
+[demozoo.352221]  # Follow the Gem
+expect = "plays"
+note = "Demokick regression guard: dos interpreter stack in MEMF_ANY"
+
+[demozoo.371341]  # Grasping for Stars
+expect = "plays"
+note = "Demokick regression guard: LoadView(NULL) preserves program COP1LC"
