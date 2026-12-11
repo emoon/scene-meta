@@ -7628,7 +7628,7 @@ note = "Both stock A1200 and a1200_030 reach the dragon crest, then raise #80000
 title = "Cubic Meditation"
 group = "Software Failure"
 source = "ai"
-machine = "a1200_060"
+machine = "a1200_fast"
 area = [304, 178]
 
 [demozoo.196058]

@@ -14,8 +14,9 @@ KINDS = ("collection", "standalone", "separate-disks", "menu", "boot_fresh", "st
 # download offers.
 BOOTS = ("floppy", "hd")
 
-# OS/software environments required beyond a bare Kickstart ROM.
-REQUIRES = ("workbench",)
+# What a production needs beyond a bare Kickstart ROM: an OS environment
+# (workbench) or a library to stage (a name ending in .library).
+REQUIRES = ("workbench", "diskfont.library")
 
 # The shape of the area a production draws into, when it is not the
 # screen's.

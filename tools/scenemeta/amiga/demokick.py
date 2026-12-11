@@ -270,6 +270,22 @@ def _hd_lines(ready, tmp, assign, ffs):
     return lines, renames
 
 
+def _stage_floppy_libraries(ready, adf):
+    """Put the libraries the entry ``requires`` into ``Libs`` of disk ``adf``:
+    a floppy has no Workbench to supply them, and a packed program does not
+    name them in its files for the staging scan to find."""
+    for req in ready.entry.get("requires", ()):
+        if not req.endswith(".library"):
+            continue
+        lib = workbench.find_library(req, ks1=not ready.machine.aga)
+        if lib is None:
+            raise CannotPlay(f"{req} is not in the libraries to stage")
+        try:
+            media.add_file_to_adf(adf, lib, "Libs")
+        except OSError as e:
+            raise CannotPlay(str(e)) from None
+
+
 def _uae_config(ready, tmp, opts, assign=()):
     drives = ready.entry.get("drives", 1)
     lines = [
@@ -279,6 +295,7 @@ def _uae_config(ready, tmp, opts, assign=()):
     ]
     if ready.variant.kind == "floppy":
         media_lines, copies = emulator.floppy_uae_lines(ready.variant, tmp, drives)
+        _stage_floppy_libraries(ready, copies[0])
         renames = []
     else:
         media_lines, renames = _hd_lines(ready, tmp, assign, opts.ffs)
@@ -319,6 +336,7 @@ ACTIVE_DMA_WINDOW = 1000
 DEFAULT_INTERVAL = 251  # odd/prime avoids 25 Hz (period-2) strobe aliasing
 EARLY_PROBE_FRAMES = 300
 EARLY_PROBE_LONG_FRAMES = 550
+EARLY_PROBE_LONGER_FRAMES = 900
 EARLY_PROBE_INTERVAL = 25
 FLOPPY_RETRY_SEED = 2
 
@@ -635,7 +653,8 @@ def _resolve_guru(v, guru):
     return verdict_str, crash
 
 
-_EARLY_PROBE_WINDOWS = (EARLY_PROBE_FRAMES, EARLY_PROBE_LONG_FRAMES)
+_EARLY_PROBE_WINDOWS = (EARLY_PROBE_FRAMES, EARLY_PROBE_LONG_FRAMES,
+                        EARLY_PROBE_LONGER_FRAMES)
 
 
 def _early_probe_window(out, opts, has_inserts):

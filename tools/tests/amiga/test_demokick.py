@@ -412,6 +412,57 @@ class AdaptUaeAndJitTest(unittest.TestCase):
                 m_dt.assert_called_once_with(tmp / "s2" / "hd")
                 self.assertEqual(m_fonts.call_count, 2)
 
+    def _floppy_ready(self, entry, machine="a500"):
+        v = media.Variant("floppy", ["/tmp/q.adf"])
+        return player.Ready(entry, machines.BY_NAME[machine], v)
+
+    def test_stage_floppy_libraries_writes_required_libraries_into_the_disk(self):
+        ready = self._floppy_ready({"title": "T", "requires": ["diskfont.library"]})
+        lib = pathlib.Path("/libs/ks1/diskfont.library")
+        with mock.patch.object(demokick.workbench, "find_library", return_value=lib) as find, \
+                mock.patch.object(demokick.media, "add_file_to_adf") as add:
+            demokick._stage_floppy_libraries(ready, "/tmp/df/0-q.adf")
+        find.assert_called_once_with("diskfont.library", ks1=True)
+        add.assert_called_once_with("/tmp/df/0-q.adf", lib, "Libs")
+
+    def test_stage_floppy_libraries_uses_the_aga_build_on_aga_machines(self):
+        ready = self._floppy_ready({"title": "T", "requires": ["diskfont.library"]}, "a1200")
+        with mock.patch.object(demokick.workbench, "find_library",
+                               return_value=pathlib.Path("/x/diskfont.library")) as find, \
+                mock.patch.object(demokick.media, "add_file_to_adf"):
+            demokick._stage_floppy_libraries(ready, "/tmp/q.adf")
+        find.assert_called_once_with("diskfont.library", ks1=False)
+
+    def test_stage_floppy_libraries_ignores_other_requirements_and_none(self):
+        for entry in ({"title": "T"}, {"title": "T", "requires": ["workbench"]}):
+            with mock.patch.object(demokick.media, "add_file_to_adf") as add:
+                demokick._stage_floppy_libraries(self._floppy_ready(entry), "/tmp/q.adf")
+            add.assert_not_called()
+
+    def test_stage_floppy_libraries_cannot_play_without_the_library_or_disk_room(self):
+        ready = self._floppy_ready({"title": "T", "requires": ["diskfont.library"]})
+        with mock.patch.object(demokick.workbench, "find_library", return_value=None), \
+                self.assertRaises(CannotPlay):
+            demokick._stage_floppy_libraries(ready, "/tmp/q.adf")
+        with mock.patch.object(demokick.workbench, "find_library",
+                               return_value=pathlib.Path("/x/diskfont.library")), \
+                mock.patch.object(demokick.media, "add_file_to_adf",
+                                  side_effect=OSError("exists")), \
+                self.assertRaises(CannotPlay):
+            demokick._stage_floppy_libraries(ready, "/tmp/q.adf")
+
+    def test_uae_config_stages_libraries_into_the_copied_floppy_only(self):
+        ready = self._floppy_ready({"title": "T", "requires": ["diskfont.library"]})
+        with tempfile.TemporaryDirectory() as t:
+            src = pathlib.Path(t) / "orig.adf"
+            src.write_bytes(b"ADF")
+            ready.variant.disks[:] = [str(src)]
+            opts = demokick._RunOpts("/rom.rom")
+            with mock.patch.object(demokick, "_stage_floppy_libraries") as stage:
+                _, copies, _ = demokick._uae_config(ready, pathlib.Path(t), opts)
+        stage.assert_called_once_with(ready, copies[0])
+        self.assertNotEqual(str(copies[0]), str(src))
+
     def test_run_once_propagates_shortened_renames_and_scaled_timeout(self):
         with tempfile.TemporaryDirectory() as t:
             src = pathlib.Path(t) / "src"
@@ -566,5 +617,25 @@ class Copper2VerdictTest(unittest.TestCase):
         self.assertEqual(verdict.classify(parked, 12).verdict, "no-activity")
 
 
+class VerifiedEntryFixesTest(unittest.TestCase):
+    """Entries whose data was fixed after a Demokick/Kickstart comparison."""
+
+    def entry(self, prod_id, letter):
+        import tomllib
+        path = pathlib.Path(__file__).resolve().parents[3] / "data" / "amiga" / f"{letter}.toml"
+        return tomllib.loads(path.read_text())["demozoo"][str(prod_id)]
+
+    def test_final_bobs_has_only_a_hd_variant_so_it_does_not_pin_floppy(self):
+        self.assertNotIn("boot", self.entry(248246, "t"))
+
+    def test_cubic_meditation_runs_on_a1200_fast_not_the_060_that_halts(self):
+        self.assertEqual(self.entry(277033, "c")["machine"], "a1200_fast")
+
+    def test_quick_stages_diskfont_library_on_its_floppy(self):
+        e = self.entry(380097, "q")
+        self.assertEqual((e["boot"], e["requires"]), ("floppy", ["diskfont.library"]))
+
+
 if __name__ == "__main__":
     unittest.main()
+

@@ -285,6 +285,7 @@ title = "Quick"
 group = "Fucking United Network"
 source = "script"
 boot = "floppy"
+requires = ["diskfont.library"]
 end = 26.9
 ending = "exit"
 area = [320, 256]

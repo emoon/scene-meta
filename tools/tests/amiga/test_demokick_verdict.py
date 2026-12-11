@@ -263,9 +263,28 @@ class DemokickHarnessHandlingTest(unittest.TestCase):
         self.assertEqual(demokick._early_probe_window(outcome(_parked_log(samps)), opts, True), 0)
         self.assertEqual(demokick._early_probe_window(
             outcome(_parked_log(samps)), demokick._RunOpts("/rom.rom", interval=25), False), 0)
-        late = [_make_sample(0, 251, pc=0x14D00), _make_sample(1, 251, pc=0x14D00),
-                _make_sample(2, 251, pc=demokick.PARK_PC)]
+        late = [_make_sample(i, 251, pc=0x14D00) for i in range(3)]
+        late.append(_make_sample(3, 251, pc=demokick.PARK_PC))
         self.assertEqual(demokick._early_probe_window(outcome(_parked_log(late)), opts, False), 0)
+        third = late[:2] + [_make_sample(2, 251, pc=demokick.PARK_PC)]
+        self.assertEqual(demokick._early_probe_window(outcome(_parked_log(third)), opts, False),
+                         demokick.EARLY_PROBE_LONGER_FRAMES)
+
+    def test_early_probe_recovers_third_sample_park(self):
+        # 238080 Anti Nazi Intro: ~13 s of art, then the CLI park at ~750 frames.
+        coarse_samps = [_make_sample(i, 251, pc=0x14D00, shot=f"c{i}") for i in range(2)]
+        coarse_samps += [_make_sample(i, 251, pc=demokick.PARK_PC,
+                                      shot="parked") for i in range(2, 36)]
+        fine_samps = [_make_sample(i, 25, pc=0x14D00, dmacon=0x3EF,
+                                   shot=f"f{i}", cop1lc=0x2DA54) for i in range(9)]
+        fine_samps += [_make_sample(i, 25, pc=demokick.PARK_PC,
+                                    shot="parked") for i in range(9, 20)]
+        res, seen = self._run_probe_case(238080, _parked_log(coarse_samps),
+                                         _parked_log(fine_samps))
+        self.assertTrue(res.passed)
+        self.assertEqual(res.verdict, "works-short")
+        self.assertEqual(seen, [(9000, demokick.DEFAULT_INTERVAL),
+                                (demokick.EARLY_PROBE_LONGER_FRAMES, demokick.EARLY_PROBE_INTERVAL)])
 
     def test_early_probe_falls_back_on_blank_or_second_sample_park(self):
         coarse_samps = [_make_sample(0, 251, pc=0x14D00, shot="boot")]

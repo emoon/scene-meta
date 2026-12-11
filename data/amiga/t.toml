@@ -3183,7 +3183,6 @@ title = "The Final Bobs - 225 Bobs"
 group = "Complex"
 source = "ai"
 machine = "a500_512k"
-boot = "floppy"
 area = [320, 202]
 
 [demozoo.164982]

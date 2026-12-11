@@ -408,6 +408,13 @@ def _iter_libs(libs_dir, ks1=False):
     yield from sorted(by_name.values(), key=lambda p: p.name.lower())
 
 
+def find_library(name, libs_dir=None, ks1=False):
+    """The staged copy of library ``name`` (any case), or None."""
+    libs_dir = config.LIBS_DIR if libs_dir is None else libs_dir
+    return next((p for p in _iter_libs(libs_dir, ks1=ks1)
+                 if p.name.lower() == name.lower()), None)
+
+
 def _stage_assign_bin(root, s):
     c = subdir(root, "c")
     if c is None:

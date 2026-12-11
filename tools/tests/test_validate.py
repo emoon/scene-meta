@@ -111,10 +111,10 @@ class ValidateTest(unittest.TestCase):
     def test_requires_vocabulary(self):
         base = '[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nrequires = %s\n'
         self.assertEqual(self.one(base % '["workbench"]'), [])
-        self.assertEqual(self.one(base % '[]'),
-                         ["[demozoo.5] requires must be a non-empty list of workbench"])
-        self.assertEqual(self.one(base % '["bogus"]'),
-                         ["[demozoo.5] requires must be a non-empty list of workbench"])
+        self.assertEqual(self.one(base % '["diskfont.library"]'), [])
+        wanted = ["[demozoo.5] requires must be a non-empty list of workbench, diskfont.library"]
+        self.assertEqual(self.one(base % '[]'), wanted)
+        self.assertEqual(self.one(base % '["bogus"]'), wanted)
         self.assertEqual(self.one(base % '["workbench", "workbench"]'),
                          ["[demozoo.5] requires must not contain duplicates"])
 

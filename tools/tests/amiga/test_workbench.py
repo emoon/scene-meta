@@ -14,6 +14,16 @@ class WorkbenchTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, d)
         return d
 
+    def test_find_library_is_case_blind_and_prefers_the_ks1_build(self):
+        libs = self.dir()
+        (libs / "ks1").mkdir()
+        (libs / "DiskFont.library").write_bytes(b"v40")
+        (libs / "ks1" / "diskfont.library").write_bytes(b"v34")
+        self.assertEqual(workbench.find_library("diskfont.library", libs).read_bytes(), b"v40")
+        got = workbench.find_library("DISKFONT.LIBRARY", libs, ks1=True)
+        self.assertEqual(got.read_bytes(), b"v34")
+        self.assertIsNone(workbench.find_library("nothere.library", libs))
+
     def test_setup_exe_is_one_code_hunk(self):
         exe = workbench.setup_exe()
         self.assertEqual(struct.unpack(">6I", exe[:24]),

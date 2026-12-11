@@ -626,6 +626,25 @@ class FloppyVariantTest(unittest.TestCase):
         for name in ("hc.exe", "hc.dat", "startup-sequence", "scenemeta-setup"):
             self.assertIn(name, listing)
 
+    def test_add_file_to_adf_makes_the_folder_and_refuses_a_duplicate(self):
+        # 380097 Quick: its floppy has a libs dir, the loader opens
+        # diskfont.library from it.
+        fv = media.floppy_variant(self.hd({"hc.exe": EXE, "libs/a.library": b"x"}), 1)
+        lib = self.top / "diskfont.library"
+        lib.write_bytes(b"LIB")
+        media.add_file_to_adf(fv.disks[0], lib, "Libs")
+        with self.assertRaises(OSError):
+            media.add_file_to_adf(fv.disks[0], lib, "Libs")
+        bare = media.floppy_variant(self.hd({"hc.exe": EXE}, "bare"), 2)
+        media.add_file_to_adf(bare.disks[0], lib, "Libs")
+        for disk in (fv, bare):
+            out = self.top / "out.library"
+            subprocess.run(["xdftool", disk.disks[0], "read",
+                            "Libs/diskfont.library", str(out)], check=True,
+                           capture_output=True)
+            self.assertEqual(out.read_bytes(), b"LIB")
+            out.unlink()
+
     def test_too_big(self):
         v = self.hd({"hc.exe": EXE, "big": b"\0" * (media.OFS_BYTES + 1)})
         self.assertIsNone(media.floppy_variant(v, 1))

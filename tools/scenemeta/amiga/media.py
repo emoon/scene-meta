@@ -664,6 +664,22 @@ def launch_variant(disks, prod_id, only_unbootable=False, run=None, title=""):
                    run=run if args else rel, choice=True)
 
 
+def add_file_to_adf(adf, src, folder):
+    """Write file ``src`` into directory ``folder`` of disk image ``adf``,
+    making the directory when the disk has none. Raises OSError when the
+    disk will not take it (a file of that name is there already)."""
+    def xdf(*args):
+        return subprocess.run(["xdftool", str(adf), *args],
+                              capture_output=True, timeout=120)
+
+    xdf("makedir", folder)  # fails harmlessly when the directory exists
+    name = pathlib.Path(src).name
+    done = xdf("write", str(src), f"{folder}/{name}")
+    if done.returncode:
+        raise OSError(f"cannot write {name} into {folder}: "
+                      f"{done.stdout.decode(errors='replace').strip()}")
+
+
 def floppy_variant(v, prod_id):
     """A floppy holding hard-drive variant ``v``'s files, booting into its
     command."""
