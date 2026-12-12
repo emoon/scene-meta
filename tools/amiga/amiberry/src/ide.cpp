@@ -836,15 +836,18 @@ static void setbsy (struct ide_hdf *ide)
 	ide->regs.ide_status &= ~IDE_STATUS_DRQ;
 }
 
+static void do_process_rw_command (struct ide_hdf *ide);
+static void do_process_packet_command (struct ide_hdf *ide);
+
 static void process_rw_command (struct ide_hdf *ide)
 {
 	setbsy (ide);
-	write_comm_pipe_u32 (&ide->its->requests, ide->num, 1);
+	do_process_rw_command (ide);
 }
 static void process_packet_command (struct ide_hdf *ide)
 {
 	setbsy (ide);
-	write_comm_pipe_u32 (&ide->its->requests, ide->num | 0x8000, 1);
+	do_process_packet_command (ide);
 }
 
 static void atapi_data_done (struct ide_hdf *ide)

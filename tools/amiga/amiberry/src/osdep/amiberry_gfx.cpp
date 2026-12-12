@@ -1299,6 +1299,7 @@ bool target_graphics_buffer_update(const int monid, const bool force)
 	}
 
 	if (recreate_surface) {
+		draw_denise_line_queue_flush();
 		if (surface_ref) {
 			SDL_DestroySurface(surface_ref);
 			surface_ref = nullptr;

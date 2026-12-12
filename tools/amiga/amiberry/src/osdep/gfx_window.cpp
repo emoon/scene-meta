@@ -1294,6 +1294,7 @@ bool doInit(AmigaMonitor* mon)
 	SDL_Surface*& surface_ref = (mon->monitor_id > 0) ? mon->amiga_surface : amiga_surface;
 	if (!surface_ref || surface_ref->w != display_width || surface_ref->h != display_height || surface_ref->format != pixel_format)
 	{
+		draw_denise_line_queue_flush();
 		if (surface_ref)
 		{
 			SDL_DestroySurface(surface_ref);
