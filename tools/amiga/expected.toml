@@ -1151,3 +1151,11 @@ note = "Demokick regression guard: CHIP_SMALL_MAX=128 on 512K chip-only"
 [demozoo.272063]  # Blue Venture
 expect = "plays"
 note = "Demokick regression guard: dos interpreter stack at top of slow RAM on a500+slow"
+
+[demozoo.27838]  # El ocaso del Payaso
+expect = "plays"
+note = "Demokick regression guard: hunk_loadseg_node zeroes stale overlay tail slots"
+
+[demozoo.179539]  # Coffee
+expect = "plays"
+note = "Demokick regression guard: exp-RAM dos_istk in reserved SYSSTK_SIZE band (0B AllocMem)"
