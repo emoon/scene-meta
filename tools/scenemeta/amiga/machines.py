@@ -9,7 +9,7 @@ from ..core.errors import CannotPlay
 _HEADLESS = """\
 use_gui=no
 headless=true
-sound_output=none
+sound_output=interrupts
 show_leds=no
 synchronize_clock=false
 """
