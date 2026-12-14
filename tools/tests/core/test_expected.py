@@ -19,10 +19,12 @@ class ParseTest(unittest.TestCase):
     def test_a_case_of_each_production(self):
         got = expected.parse('[demozoo.7]  # X\nexpect = "plays"\n'
                            'cause = "swap-time"\nnote = "n"\nvideo = [90, 120]\n'
+                           'canary = true\n'
                            '[demozoo.8]\nexpect = "broken"\nwhy = "bad disk"\n',
                            KNOWN)
         self.assertEqual(got, {
-            7: Case("plays", cause="swap-time", note="n", video=(90, 120)),
+            7: Case("plays", cause="swap-time", note="n", video=(90, 120),
+                    canary=True),
             8: Case("broken", why="bad disk")})
 
     def test_an_empty_file_has_no_cases(self):
@@ -58,7 +60,9 @@ class ParseTest(unittest.TestCase):
                 ('expect = "plays"\nvideo = [0, 120]',
                  "video must be [shortest, longest] in whole seconds"),
                 ('expect = "plays"\nvideo = [90, 120, 150]',
-                 "video must be [shortest, longest] in whole seconds")):
+                 "video must be [shortest, longest] in whole seconds"),
+                ('expect = "plays"\ncanary = "yes"',
+                 "canary must be true or false")):
             with self.subTest(body):
                 self.assertEqual(problems(f"[demozoo.7]\n{body}\n"),
                                  [f"[demozoo.7] {problem}"])

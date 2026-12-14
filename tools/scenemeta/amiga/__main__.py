@@ -41,6 +41,40 @@ def _prods(args):
     return cli.selected(catalog.productions, args)
 
 
+def _add_demokick_parser(sub):
+    p = sub.add_parser("demokick", help="test data-file entries under the Demokick ROM")
+    p.add_argument("--rom", default=str(demokick.DEFAULT_ROM),
+                   help=f"path to demokick.rom (default {demokick.DEFAULT_ROM})")
+    p.add_argument("--db", default=str(demokick.DEFAULT_DB),
+                   help=f"SQLite results DB (default {demokick.DEFAULT_DB})")
+    p.add_argument("--ids", type=int, nargs="*")
+    p.add_argument("--machine", dest="machines", action="append",
+                   choices=list(machines.BY_NAME),
+                   help="only entries filed under this machine (repeatable)")
+    p.add_argument("--expected", action="store_true",
+                   help="only playable entries in tools/amiga/expected.toml")
+    p.add_argument("--canary", action="store_true",
+                   help="only playable canary entries in tools/amiga/expected.toml")
+    p.add_argument("--strict", action="store_true",
+                   help="exit non-zero if any selected entry fails or errors")
+    p.add_argument("--assign", action="store_true",
+                   help="only entries with assign=")
+    p.add_argument("--limit", type=int)
+    p.add_argument("--sample", type=int,
+                   help="deterministic random sample of N entries")
+    p.add_argument("--jobs", type=int)
+    p.add_argument("--frames", type=int)
+    p.add_argument("--again", action="store_true",
+                   help="re-test entries already recorded for this ROM")
+    p.add_argument("--patient", action="store_true")
+    p.add_argument("--ofs", action="store_true",
+                   help="pack HD images as OFS (DOS\\0) instead of FFS (DOS\\1)")
+    p.add_argument("--no-jit", action="store_true",
+                   help="disable JIT on 68060 presets")
+    p.add_argument("--report", action="store_true",
+                   help="print summary of stored results without running")
+
+
 def main(argv=None):
     ap, sub, p = cli.parser("amiga")
     p.add_argument("--machine", choices=list(machines.BY_NAME),
@@ -148,33 +182,7 @@ def main(argv=None):
     p.add_argument("--jobs", type=int)
     p.add_argument("--write", action="store_true",
                    help="gate candidates on --compare and write runs_best_on into data/amiga")
-    p = sub.add_parser("demokick", help="test data-file entries under the Demokick ROM")
-    p.add_argument("--rom", default=str(demokick.DEFAULT_ROM),
-                   help=f"path to demokick.rom (default {demokick.DEFAULT_ROM})")
-    p.add_argument("--db", default=str(demokick.DEFAULT_DB),
-                   help=f"SQLite results DB (default {demokick.DEFAULT_DB})")
-    p.add_argument("--ids", type=int, nargs="*")
-    p.add_argument("--machine", dest="machines", action="append",
-                   choices=list(machines.BY_NAME),
-                   help="only entries filed under this machine (repeatable)")
-    p.add_argument("--expected", action="store_true",
-                   help="only playable entries in tools/amiga/expected.toml")
-    p.add_argument("--assign", action="store_true",
-                   help="only entries with assign=")
-    p.add_argument("--limit", type=int)
-    p.add_argument("--sample", type=int,
-                   help="deterministic random sample of N entries")
-    p.add_argument("--jobs", type=int)
-    p.add_argument("--frames", type=int)
-    p.add_argument("--again", action="store_true",
-                   help="re-test entries already recorded for this ROM")
-    p.add_argument("--patient", action="store_true")
-    p.add_argument("--ofs", action="store_true",
-                   help="pack HD images as OFS (DOS\\0) instead of FFS (DOS\\1)")
-    p.add_argument("--no-jit", action="store_true",
-                   help="disable JIT on 68060 presets")
-    p.add_argument("--report", action="store_true",
-                   help="print summary of stored results without running")
+    _add_demokick_parser(sub)
     args = ap.parse_args(argv)
     if args.cmd == "shots" and not args.out:
         ap.error("shots needs --out or $SCENEMETA_SHOTS")
@@ -218,9 +226,10 @@ def _command(args):
         return demokick.run(
             rom=args.rom, db_path=args.db, ids=args.ids,
             machines_filter=args.machines, expected_only=args.expected,
-            assign_only=args.assign, limit=args.limit, sample=args.sample,
-            jobs=args.jobs, frames=args.frames, again=args.again,
-            patient=args.patient, ffs=not args.ofs, no_jit=args.no_jit)
+            canary_only=args.canary, assign_only=args.assign,
+            limit=args.limit, sample=args.sample, jobs=args.jobs,
+            frames=args.frames, again=args.again, patient=args.patient,
+            ffs=not args.ofs, no_jit=args.no_jit, strict=args.strict)
     if args.cmd == "migrate":
         return cli.migrate(migrate.run, args.db or config.RESULTS_DB)
 

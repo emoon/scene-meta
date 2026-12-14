@@ -636,6 +636,38 @@ class VerifiedEntryFixesTest(unittest.TestCase):
         self.assertEqual((e["boot"], e["requires"]), ("floppy", ["diskfont.library"]))
 
 
+class CanaryAndStrictGateTest(unittest.TestCase):
+    def test_base_todo_canary_filters_only_canary_plays(self):
+        all_e = {1: {}, 2: {}, 3: {}}
+        playable = {1: {"title": "A"}, 2: {"title": "B"}, 3: {"title": "C"}}
+        toml = (
+            '[demozoo.1]\nexpect = "plays"\ncanary = true\n'
+            '[demozoo.2]\nexpect = "plays"\n'
+            '[demozoo.3]\nexpect = "broken"\nwhy = "x"\ncanary = true\n'
+        )
+        with tempfile.TemporaryDirectory() as td:
+            exp_path = pathlib.Path(td) / "expected.toml"
+            exp_path.write_text(toml)
+            with mock.patch.object(demokick.config, "EXPECTED", exp_path):
+                got_canary = demokick._base_todo(all_e, playable, None, "canary")
+                got_expected = demokick._base_todo(all_e, playable, None, "expected")
+        self.assertEqual(set(got_canary), {1})
+        self.assertEqual(set(got_expected), {1, 2})
+
+    def test_strict_exit_reports_failures_for_selected_ids_and_rom_md5(self):
+        with tempfile.TemporaryDirectory() as td:
+            db_path = pathlib.Path(td) / "dk.db"
+            with demokick.DB(db_path) as db:
+                db.put(demokick.TestResult(1, "A", "a500", "adf", True, "works", None, "ok", 10, 1.0, {}), "aaa")
+                db.put(demokick.TestResult(2, "B", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {}), "aaa")
+                db.put(demokick.TestResult(3, "C", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {}), "bbb")
+            logs = []
+            self.assertEqual(demokick._strict_exit([1], db_path, "aaa", logs.append), 0)
+            self.assertEqual(demokick._strict_exit([1, 2], db_path, "aaa", logs.append), 1)
+            self.assertEqual(demokick._strict_exit([1, 3], db_path, "aaa", logs.append), 0)
+            self.assertTrue(any("2" in m for m in logs))
+
+
 if __name__ == "__main__":
     unittest.main()
 

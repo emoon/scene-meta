@@ -1066,96 +1066,120 @@ video = [163, 163]
 
 [demozoo.9013]  # Terminal Fuckup
 expect = "plays"
+canary = true
 note = "Demokick regression guard: COPINIT placement below $500"
 
 [demozoo.72285]  # First Strike
 expect = "plays"
+canary = true
 note = "Demokick regression guard: SizeWindow preserves A0/A1 across NEWSIZE"
 
 [demozoo.89611]  # Live
 expect = "plays"
+canary = true
 note = "Demokick regression guard: LoadView(NULL) COP2LC parking"
 
 [demozoo.130246]  # Nameless
 expect = "plays"
+canary = true
 note = "Demokick regression guard: AddLibrary priority / KS2+ LibList order"
 
 [demozoo.217045]  # Fuck Lame 2
 expect = "plays"
+canary = true
 note = "Demokick regression guard: input.device VBlank handler dispatch"
 
 [demozoo.223774]  # Small Party Intro
 expect = "plays"
+canary = true
 note = "Demokick regression guard: BLTDPT parked before program entry"
 
 [demozoo.224628]  # Omega Demo
 expect = "plays"
+canary = true
 note = "Demokick regression guard: top-down small chip allocs on chip-only machines"
 
 [demozoo.352221]  # Follow the Gem
 expect = "plays"
+canary = true
 note = "Demokick regression guard: dos interpreter stack in MEMF_ANY"
 
 [demozoo.371341]  # Grasping for Stars
 expect = "plays"
+canary = true
 note = "Demokick regression guard: LoadView(NULL) preserves program COP1LC"
 
 [demozoo.237]  # Inner Vision
 expect = "plays"
+canary = true
 note = "Demokick regression guard: VERTB checks ActiView copper list as well as GB_ROMLOFLIST"
 
 [demozoo.404]  # Little BBS Intro
 expect = "plays"
+canary = true
 note = "Demokick regression guard: dos interpreter stack off chip RAM on a500+slow"
 
 [demozoo.6956]  # Killing Time
 expect = "plays"
+canary = true
 note = "Demokick regression guard: preserve d2 across ramfs_Open in .tryram"
 
 [demozoo.27023]  # 7 Days
 expect = "plays"
+canary = true
 note = "Demokick regression guard: dos interpreter stack off chip RAM on a500+slow"
 
 [demozoo.46195]  # E!
 expect = "plays"
+canary = true
 note = "Demokick regression guard: EasyRequestArgs picks AGA gadget"
 
 [demozoo.155224]  # Vote For Evilbot! Amiga Edition
 expect = "plays"
+canary = true
 note = "Demokick regression guard: EasyRequestArgs picks AGA gadget"
 
 [demozoo.172671]  # The Intruder
 expect = "plays"
+canary = true
 note = "Demokick regression guard: unbounded Run-child drain at script EOF"
 
 [demozoo.214443]  # Scottie is Lame
 expect = "plays"
+canary = true
 note = "Demokick regression guard: unbounded Run-child drain at script EOF"
 
 [demozoo.227732]  # New Quality Release
 expect = "plays"
+canary = true
 note = "Demokick regression guard: GB_ROMLOFLIST tracking in LoadView/VERTB"
 
 [demozoo.245600]  # Kikback BBS Intro
 expect = "plays"
+canary = true
 note = "Demokick regression guard: GB_ROMLOFLIST tracking in LoadView/VERTB + deterministic IDE"
 
 [demozoo.254262]  # Anesthesia
 expect = "plays"
+canary = true
 note = "Demokick regression guard: dos interpreter stack at top of slow RAM on a500+slow"
 
 [demozoo.263838]  # Coca Cola
 expect = "plays"
+canary = true
 note = "Demokick regression guard: CHIP_SMALL_MAX=128 on 512K chip-only"
 
 [demozoo.272063]  # Blue Venture
 expect = "plays"
+canary = true
 note = "Demokick regression guard: dos interpreter stack at top of slow RAM on a500+slow"
 
 [demozoo.27838]  # El ocaso del Payaso
 expect = "plays"
+canary = true
 note = "Demokick regression guard: hunk_loadseg_node zeroes stale overlay tail slots"
 
 [demozoo.179539]  # Coffee
 expect = "plays"
+canary = true
 note = "Demokick regression guard: exp-RAM dos_istk in reserved SYSSTK_SIZE band (0B AllocMem)"

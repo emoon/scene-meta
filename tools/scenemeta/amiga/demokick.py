@@ -889,14 +889,28 @@ class DB:
             " reason, alive, rom_md5, duration_s, detail from result"
             " order by prod_id").fetchall()
 
+    def failed_ids(self, prod_ids, rom_md5):
+        if not prod_ids:
+            return []
+        want = set(prod_ids)
+        rows = self.con.execute(
+            "select prod_id from result where rom_md5 = ? and passed = 0"
+            " order by prod_id", (rom_md5,))
+        return [r[0] for r in rows if r[0] in want]
 
-def _base_todo(all_e, playable, ids, expected_only):
+
+def _expected_todo(all_e, playable, canary_only):
+    exp = parse_expected(config.EXPECTED.read_text(), set(all_e))
+    return {p: playable[p] for p, case in exp.items()
+            if p in playable and case.expect == "plays"
+            and (not canary_only or case.canary)}
+
+
+def _base_todo(all_e, playable, ids, mode):
     if ids:
         return {p: playable[p] for p in ids if p in playable}
-    if expected_only:
-        exp = parse_expected(config.EXPECTED.read_text(), set(all_e))
-        return {p: playable[p] for p in exp
-                if p in playable and exp[p].expect == "plays"}
+    if mode in ("expected", "canary"):
+        return _expected_todo(all_e, playable, mode == "canary")
     return playable
 
 
@@ -911,11 +925,13 @@ def _filter_entries(todo, default, machine_filter, assign_only):
 
 
 def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
-                    assign_only=False, limit=None, sample=None, seed=1):
+                    canary_only=False, assign_only=False, limit=None,
+                    sample=None, seed=1):
     all_e = core_entries.all_entries(data)
     default = default_machine(data)
     playable = {p: e for p, e in all_e.items() if "result" not in e}
-    todo = _base_todo(all_e, playable, ids, expected_only)
+    mode = "canary" if canary_only else ("expected" if expected_only else None)
+    todo = _base_todo(all_e, playable, ids, mode)
     items = _filter_entries(todo, default, machine_filter, assign_only)
     if sample and sample < len(items):
         items = sorted(random.Random(seed).sample(items, sample))
@@ -1071,23 +1087,34 @@ def _resolve_rom(rom):
     return rom_path
 
 
+def _strict_exit(selected_ids, db_path, md5, log):
+    with DB(db_path) as db:
+        bad = db.failed_ids(selected_ids, md5)
+    if bad:
+        log(f"FAIL (--strict): {len(bad)} selected entry(s) failed for ROM"
+            f" {md5[:8]}: {', '.join(str(p) for p in bad)}")
+        return 1
+    return 0
+
+
 def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
-        expected_only=False, assign_only=False, limit=None, sample=None,
-        jobs=None, frames=None, again=False, patient=False, ffs=True,
-        no_jit=False, log=print):
+        expected_only=False, canary_only=False, assign_only=False, limit=None,
+        sample=None, jobs=None, frames=None, again=False, patient=False,
+        ffs=True, no_jit=False, strict=False, log=print):
     rom_path = _resolve_rom(rom)
     media.require_mirror()
     workbench.require_libs()
     md5 = _rom_md5(rom_path)
 
-    items, default = _select_entries(
+    selected, default = _select_entries(
         config.DATA_DIR, ids=ids, machine_filter=machines_filter,
-        expected_only=expected_only, assign_only=assign_only,
-        limit=limit, sample=sample)
-    items = _drop_done(items, db_path, md5, again)
+        expected_only=expected_only, canary_only=canary_only,
+        assign_only=assign_only, limit=limit, sample=sample)
+    selected_ids = [p for p, _ in selected]
+    items = _drop_done(selected, db_path, md5, again)
     if not items:
         log("Nothing to run (all selected entries already recorded for this ROM).")
-        return 0
+        return _strict_exit(selected_ids, db_path, md5, log) if strict else 0
 
     jobs = jobs or max(1, (os.cpu_count() or 4) // 2)
     log(f"Testing {len(items)} demos with {rom_path.name} (md5={md5[:8]})"
@@ -1098,4 +1125,4 @@ def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
                         patient, ffs, no_jit)
     work = [(p, e, default, run_opts) for p, e in items]
     _run_pool(work, jobs, _DbTarget(db_path, md5), log)
-    return 0
+    return _strict_exit(selected_ids, db_path, md5, log) if strict else 0

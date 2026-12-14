@@ -26,6 +26,7 @@ class Case:
     cause: str = None    # a label: what a known miss was traced to
     note: str = None
     video: tuple = None  # the shortest and longest capture, seconds; not used yet
+    canary: bool = False  # fast regression canary subset
 
 
 def _text(v):
@@ -44,6 +45,7 @@ _FIELDS = {
               "must be a lowercase label"),
     "note": (_text, "must be a non-empty string"),
     "video": (_video, "must be [shortest, longest] in whole seconds"),
+    "canary": (lambda v: isinstance(v, bool), "must be true or false"),
 }
 
 
