@@ -1183,3 +1183,28 @@ note = "Demokick regression guard: hunk_loadseg_node zeroes stale overlay tail s
 expect = "plays"
 canary = true
 note = "Demokick regression guard: exp-RAM dos_istk in reserved SYSSTK_SIZE band (0B AllocMem)"
+
+[demozoo.1778]  # Norwegian Kindness
+expect = "plays"
+canary = true
+note = "Demokick regression guard: sound_output=interrupts in headless UAE config"
+
+[demozoo.18521]  # Travellers
+expect = "plays"
+canary = true
+note = "Demokick regression guard: CPB copper blocks allocated with MEMF_REVERSE"
+
+[demozoo.32374]  # Your Astral Pilot
+expect = "plays"
+canary = true
+note = "Demokick regression guard: OpenLibrary(mathffp.library, 39) gated on MACH_KSVER on AGA"
+
+[demozoo.87648]  # Authentic World of Commodore Colors
+expect = "plays"
+canary = true
+note = "Demokick regression guard: printable ASCII .ksbanner at $FC0034"
+
+[demozoo.193400]  # Walker Demo 2 Trailer
+expect = "plays"
+canary = true
+note = "Demokick regression guard: Execute('RUN ...') spawns bg proc in dos_run_lines"
