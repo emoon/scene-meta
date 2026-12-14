@@ -649,22 +649,28 @@ class CanaryAndStrictGateTest(unittest.TestCase):
             exp_path = pathlib.Path(td) / "expected.toml"
             exp_path.write_text(toml)
             with mock.patch.object(demokick.config, "EXPECTED", exp_path):
-                got_canary = demokick._base_todo(all_e, playable, None, "canary")
-                got_expected = demokick._base_todo(all_e, playable, None, "expected")
+                got_canary = demokick._base_todo(
+                    all_e, playable, None, demokick._SelectionMode.CANARY)
+                got_expected = demokick._base_todo(
+                    all_e, playable, None, demokick._SelectionMode.EXPECTED)
         self.assertEqual(set(got_canary), {1})
         self.assertEqual(set(got_expected), {1, 2})
 
-    def test_strict_exit_reports_failures_for_selected_ids_and_rom_md5(self):
+    def test_strict_exit_requires_recorded_pass_for_every_selected_id(self):
         with tempfile.TemporaryDirectory() as td:
             db_path = pathlib.Path(td) / "dk.db"
             with demokick.DB(db_path) as db:
                 db.put(demokick.TestResult(1, "A", "a500", "adf", True, "works", None, "ok", 10, 1.0, {}), "aaa")
                 db.put(demokick.TestResult(2, "B", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {}), "aaa")
-                db.put(demokick.TestResult(3, "C", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {}), "bbb")
+                db.put(demokick.TestResult(3, "C", "a500", "adf", True, "works", None, "ok", 10, 1.0, {}), "bbb")
             logs = []
             self.assertEqual(demokick._strict_exit([1], db_path, "aaa", logs.append), 0)
             self.assertEqual(demokick._strict_exit([1, 2], db_path, "aaa", logs.append), 1)
-            self.assertEqual(demokick._strict_exit([1, 3], db_path, "aaa", logs.append), 0)
+            # ID 3 has a pass only for a different ROM md5 -> must fail strict for "aaa".
+            self.assertEqual(demokick._strict_exit([1, 3], db_path, "aaa", logs.append), 1)
+            # Missing/unrecorded ID 99 and empty selection must also fail strict.
+            self.assertEqual(demokick._strict_exit([1, 99], db_path, "aaa", logs.append), 1)
+            self.assertEqual(demokick._strict_exit([], db_path, "aaa", logs.append), 1)
             self.assertTrue(any("2" in m for m in logs))
 
 

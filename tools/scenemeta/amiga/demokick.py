@@ -15,6 +15,7 @@ executable/script ``run``, ``assign``, disk order, and timed swap/key
 
 import collections
 import dataclasses
+import enum
 import hashlib
 import json
 import multiprocessing
@@ -889,14 +890,17 @@ class DB:
             " reason, alive, rom_md5, duration_s, detail from result"
             " order by prod_id").fetchall()
 
-    def failed_ids(self, prod_ids, rom_md5):
-        if not prod_ids:
-            return []
-        want = set(prod_ids)
+    def passed_ids(self, rom_md5):
         rows = self.con.execute(
-            "select prod_id from result where rom_md5 = ? and passed = 0"
-            " order by prod_id", (rom_md5,))
-        return [r[0] for r in rows if r[0] in want]
+            "select prod_id from result where rom_md5 = ? and passed = 1",
+            (rom_md5,))
+        return {r[0] for r in rows}
+
+
+class _SelectionMode(enum.Enum):
+    ALL = "all"
+    EXPECTED = "expected"
+    CANARY = "canary"
 
 
 def _expected_todo(all_e, playable, canary_only):
@@ -909,8 +913,8 @@ def _expected_todo(all_e, playable, canary_only):
 def _base_todo(all_e, playable, ids, mode):
     if ids:
         return {p: playable[p] for p in ids if p in playable}
-    if mode in ("expected", "canary"):
-        return _expected_todo(all_e, playable, mode == "canary")
+    if mode in (_SelectionMode.EXPECTED, _SelectionMode.CANARY):
+        return _expected_todo(all_e, playable, mode is _SelectionMode.CANARY)
     return playable
 
 
@@ -930,7 +934,8 @@ def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
     all_e = core_entries.all_entries(data)
     default = default_machine(data)
     playable = {p: e for p, e in all_e.items() if "result" not in e}
-    mode = "canary" if canary_only else ("expected" if expected_only else None)
+    mode = (_SelectionMode.CANARY if canary_only else
+            (_SelectionMode.EXPECTED if expected_only else _SelectionMode.ALL))
     todo = _base_todo(all_e, playable, ids, mode)
     items = _filter_entries(todo, default, machine_filter, assign_only)
     if sample and sample < len(items):
@@ -1088,10 +1093,14 @@ def _resolve_rom(rom):
 
 
 def _strict_exit(selected_ids, db_path, md5, log):
+    if not selected_ids:
+        log("FAIL (--strict): no entries matched selection")
+        return 1
     with DB(db_path) as db:
-        bad = db.failed_ids(selected_ids, md5)
+        passed = db.passed_ids(md5)
+    bad = sorted(set(selected_ids) - passed)
     if bad:
-        log(f"FAIL (--strict): {len(bad)} selected entry(s) failed for ROM"
+        log(f"FAIL (--strict): {len(bad)} selected entry(s) did not pass for ROM"
             f" {md5[:8]}: {', '.join(str(p) for p in bad)}")
         return 1
     return 0
