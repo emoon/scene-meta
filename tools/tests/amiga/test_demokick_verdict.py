@@ -6,13 +6,10 @@ import struct
 import unittest
 from unittest import mock
 
-from scenemeta.amiga import demokick, machines, media, player, verdict
+from scenemeta.amiga import demokick, demokick_telemetry, machines, media, player, verdict
 from scenemeta.amiga.emulator import RunLog, Sample
 from .test_alertshot import black, make_rgb
-
-
-def _ndjson(cmd, hexstr):
-    return json.dumps({"cmd": cmd, "result": {"hex": hexstr}}) + "\n"
+from .test_demokick_telemetry import _ndjson
 
 
 def _make_sample(i, frame_step=250, **overrides):
@@ -163,7 +160,7 @@ class DemokickHarnessHandlingTest(unittest.TestCase):
             + json.dumps({"cmd": "status", "result": {"frame": 7752}}) + "\n"
             + _ndjson("peek 6a4 20", hit)
         )
-        guru, frame = demokick._parse_guru_onset(out)
+        guru, frame = demokick_telemetry.parse_guru_onset(out)
         self.assertEqual(guru["vec"], 6)
         self.assertEqual(frame, 7501)
 

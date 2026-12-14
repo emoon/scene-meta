@@ -13,19 +13,14 @@ executable/script ``run``, ``assign``, disk order, and timed swap/key
   (``ide0_mainboard`` + ``chipset_compatible=A600``/``A1200``).
 """
 
-import collections
 import dataclasses
-import enum
 import hashlib
-import json
 import multiprocessing
 import os
 import pathlib
 import random
 import re
 import shutil
-import sqlite3
-import struct
 import tempfile
 import threading
 import time
@@ -35,10 +30,14 @@ from ..core import entries as core_entries
 from ..core.errors import BadEntry, CannotPlay
 from ..core.expected import parse as parse_expected
 from ..core.export import default_machine
-from . import config, emulator, hdf, machines, media, player, verdict, workbench
+from . import (config, demokick_telemetry, emulator, hdf,
+               machines, media, player, verdict, workbench)
+from .demokick_store import DB, DEFAULT_DB, TestResult, report  # noqa: F401
+from .demokick_telemetry import (  # noqa: F401
+    DB_ERR, DB_MAGIC, DB_STEP_RUN, GURU_MAGIC, PARK_PC,
+)
 
 DEFAULT_ROM = config.DEMOKICK_ROM
-DEFAULT_DB = config.DEMOKICK_DB
 
 _Z3_RE = re.compile(r"^z3mem_size=(\d+)[ \t]*$", re.MULTILINE)
 _CPU_SPEED_MAX_RE = re.compile(r"^cpu_speed=max[ \t]*$", re.MULTILINE)
@@ -114,48 +113,13 @@ def _bare(machine, kind, rom_path, no_jit=False):
         return _bare_cache[key]
 
 
-def _pick_short_name(name, used):
-    """Shorten ``name`` to <= 30 Latin-1 bytes without colliding in ``used``."""
-    stem, dot, ext = name.rpartition(".")
-    if not dot or len(ext) > 8:
-        stem, ext = name, ""
-    suffix = f".{ext}" if ext else ""
-    idx = 0
-    while True:
-        tag = f"~{idx}" if idx else ""
-        keep = 30 - len(suffix) - len(tag)
-        cand = f"{stem[:max(1, keep)]}{tag}{suffix}"
-        if cand.lower() not in used:
-            return cand
-        idx += 1
-
-
-def _shorten_long_names(root):
-    """Rename host files/dirs exceeding the 30-byte Amiga OFS/FFS limit.
-    Updates references inside staged text/JSON/script files and returns
-    ``[(old_name, new_name), ...]``."""
-    renames = []
-    for dirpath, dirnames, filenames in os.walk(root, topdown=False):
-        d = pathlib.Path(dirpath)
-        used = {n.lower() for n in dirnames + filenames}
-        for name in sorted(filenames + dirnames):
-            if len(name.encode("latin-1", errors="replace")) <= 30:
-                continue
-            cand = _pick_short_name(name, used)
-            used.add(cand.lower())
-            (d / name).rename(d / cand)
-            renames.append((name, cand))
-    workbench.rewrite_shortened_refs(root, renames)
-    return renames
-
-
 def _write_startup_sequence(root, machine, command, assign):
     s = workbench.subdir(root, "s")
     if s is None:
         raise CannotPlay("no place for startup-sequence: file named S")
     s.mkdir(exist_ok=True)
     cmd = command.removeprefix(f"{workbench.GO_ON}\n")
-    renames = _shorten_long_names(root)
+    renames = workbench.shorten_long_names(root)
     for old, new in sorted(renames, key=lambda pair: len(pair[0]), reverse=True):
         cmd = re.sub(re.escape(old), lambda _: new, cmd, flags=re.I)
     prefix = workbench.assign_lines(assign, cmd="Assign")
@@ -167,78 +131,6 @@ def _write_startup_sequence(root, machine, command, assign):
     return renames
 
 
-def _ci_has(directory, name):
-    low = name.lower()
-    return directory.is_dir() and any(p.name.lower() == low for p in directory.iterdir())
-
-
-def _copy_missing_file(src, dst_dir):
-    if not src.is_file() or dst_dir is None:
-        return
-    dst_dir.mkdir(parents=True, exist_ok=True)
-    if not _ci_has(dst_dir, src.name):
-        shutil.copy2(src, dst_dir / src.name)
-
-
-def _copy_missing_files(src, dst):
-    """Copy top-level files from ``src`` into ``dst`` without overwriting existing
-    names (case-insensitive, matching AmigaDOS)."""
-    if not src.is_dir() or dst is None:
-        return
-    dst.mkdir(parents=True, exist_ok=True)
-    existing = {p.name.lower() for p in dst.iterdir()}
-    for item in src.iterdir():
-        if item.is_file() and item.name.lower() not in existing:
-            shutil.copy2(item, dst / item.name)
-            existing.add(item.name.lower())
-
-
-def _nested_subdir(root, parent, child):
-    base = workbench.subdir(root, parent)
-    if base is None:
-        return None
-    return workbench.subdir(base, child) if base.is_dir() else base / child
-
-
-def _copy_missing_item(item, dst, existing):
-    low = item.name.lower()
-    target = existing.get(low, dst / item.name)
-    if item.is_dir():
-        if not target.is_file():
-            _copy_missing_tree(item, target)
-    elif item.is_file() and low not in existing:
-        shutil.copy2(item, target)
-
-
-def _copy_missing_tree(src, dst):
-    """Recursively copy files from ``src`` into ``dst`` without overwriting existing
-    names (case-insensitive, matching AmigaDOS)."""
-    if not src.is_dir() or dst is None:
-        return
-    dst.mkdir(parents=True, exist_ok=True)
-    existing = {p.name.lower(): p for p in dst.iterdir()}
-    for item in src.iterdir():
-        _copy_missing_item(item, dst, existing)
-
-
-def _stage_fonts(root, boot_dir=None):
-    """Stage standard Workbench Fonts/ for AGA HD boots (matches SYS:Fonts)."""
-    boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
-    if not boot.is_dir():
-        return
-    _copy_missing_tree(boot / "Fonts", workbench.subdir(root, "fonts"))
-
-
-def _stage_datatypes(root, boot_dir=None):
-    """Stage V39+ AddDataTypes, Devs/DataTypes, and Classes/DataTypes for AGA HD boots."""
-    boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
-    if not boot.is_dir():
-        return
-    _copy_missing_file(boot / "C" / "AddDataTypes", workbench.subdir(root, "c"))
-    _copy_missing_files(boot / "Devs" / "DataTypes", _nested_subdir(root, "devs", "DataTypes"))
-    _copy_missing_files(boot / "Classes" / "DataTypes", _nested_subdir(root, "libs", "datatypes"))
-
-
 def _stage_hd(root, ready, assign, ffs=True):
     """Stage ``ready.variant.root`` into ``root`` and return ``(hdf_path, renames)``."""
     shutil.copytree(ready.variant.root, root, symlinks=False)
@@ -247,14 +139,14 @@ def _stage_hd(root, ready, assign, ffs=True):
     workbench.prepare_libraries(root, all_libs=True, ks1=not ready.machine.aga)
     workbench.stage_devs(root, all_libs=True)
     if ready.machine.aga:
-        _stage_fonts(root)
+        workbench.stage_fonts(root)
         reqs = ready.entry.get("requires")
         if reqs and "workbench" in reqs:
-            _stage_datatypes(root)
+            workbench.stage_datatypes(root)
     if ready.variant.command is not None:
         renames = _write_startup_sequence(root, ready.machine, ready.variant.command, assign)
     else:
-        renames = _shorten_long_names(root)
+        renames = workbench.shorten_long_names(root)
     hdf_path = root.parent / "dh0.hdf"
     try:
         hdf.write_hdf(root, hdf_path, volname="Demo", ffs=ffs)
@@ -317,23 +209,8 @@ def ready_demokick(prod, entry, default):
     return player.Ready(entry, machine, player._variant_of(prod, entry))
 
 
-GURU_MAGIC = 0x47555255
-GURU_VEC_BADSSP = 0xBAD55
-GURU_VEC_MIN = 2
-GURU_VEC_MAX = 47
-
-PARK_PC = 0x500
-RETURN_WARN = 5  # AmigaDOS dos/dos.h: 0..4 are non-error (many intros RTS with D0=1)
-DB_MAGIC = 0xD05B0007
-PB_MAGIC = 0xD05B0100
-HB_MAGIC = 0xD05B0200
-DB_ERR = 0xDEAD0000
-DB_VALID_MAGICS = frozenset((DB_MAGIC, PB_MAGIC, HB_MAGIC))
-DB_STEP_RUN = 11
-
 EXTENDED_LOAD_FRAMES = 22000
 NO_JIT_EXTENDED_LOAD_FRAMES = 25000
-ACTIVE_DMA_WINDOW = 1000
 DEFAULT_INTERVAL = 251  # odd/prime avoids 25 Hz (period-2) strobe aliasing
 EARLY_PROBE_FRAMES = 300
 EARLY_PROBE_LONG_FRAMES = 550
@@ -342,166 +219,10 @@ EARLY_PROBE_INTERVAL = 25
 FLOPPY_RETRY_SEED = 2
 
 
-def _peek_hex(stdout, cmd, min_chars):
-    """Return the last matching hex payload for ``cmd`` in NDJSON stdout."""
-    found = ""
-    for rec in emulator._records(stdout):
-        if rec.get("cmd") != cmd or "result" not in rec:
-            continue
-        hexstr = rec["result"].get("hex", "")
-        if len(hexstr) >= min_chars:
-            found = hexstr[:min_chars]
-    return found
-
-
-def _parse_dos_coplist(stdout):
-    """Parse Demokick's DOS_COPLIST ($72C) from Amiberry NDJSON stdout."""
-    hexstr = _peek_hex(stdout, "peek 72c 4", 8)
-    return int(hexstr, 16) if hexstr else 0
-
-
-def _parse_sseq_retry(stdout):
-    """Parse Demokick's SSEQ_RETRY ($684, word) bootblock re-entry counter."""
-    hexstr = _peek_hex(stdout, "peek 684 2", 4)
-    return int(hexstr, 16) if hexstr else 0
-
-
-def _parse_dos_lastrc(stdout):
-    """Parse Demokick's DOS_LASTRC ($728, long) CLI return code."""
-    hexstr = _peek_hex(stdout, "peek 728 4", 8)
-    return int(hexstr, 16) if hexstr else None
-
-
-def _parse_db_results(stdout):
-    """Parse Demokick's DB_RESULTS ($740, 33 longwords) boot summary."""
-    hexstr = _peek_hex(stdout, "peek 740 132", 264)
-    if not hexstr:
-        return None
-    words = struct.unpack(">33I", bytes.fromhex(hexstr))
-    magic = words[0]
-    if magic not in DB_VALID_MAGICS and magic != DB_ERR:
-        return None
-    return {
-        "magic": magic,
-        "lines": words[16],
-        "ran_path": words[17],
-        "ran_c": words[18],
-        "unresolved": words[19],
-        "not_run": words[20],
-        "programs_run": words[21],
-        "stdout_bytes": words[23],
-        "last_rc": words[29],
-        "step": words[32],
-    }
-
-
-def _guru_kind(vec):
-    if vec == GURU_VEC_BADSSP:
-        return "bad-ssp"
-    if GURU_VEC_MIN <= vec <= GURU_VEC_MAX:
-        return "vec"
-    return "invalid"
-
-
-def _decode_guru_hex(hexstr):
-    if len(hexstr) < 40:
-        return None
-    magic, vec, pc, sr, addr = struct.unpack(">5I", bytes.fromhex(hexstr[:40]))
-    if magic != GURU_MAGIC:
-        return None
-    return {
-        "vec": vec,
-        "vec_hex": f"{vec:08x}",
-        "kind": _guru_kind(vec),
-        "pc": f"{pc:08x}",
-        "sr": f"{sr:04x}",
-        "addr": f"{addr:08x}",
-    }
-
-
-def _parse_guru_onset(stdout):
-    """Return ``(guru, first_frame)`` from Demokick's ``GURU_REC`` peeks."""
-    guru = first_frame = last_frame = None
-    for rec in emulator._records(stdout):
-        res = rec.get("result")
-        if not res:
-            continue
-        cmd = rec.get("cmd")
-        if cmd == "status":
-            last_frame = res.get("frame")
-            continue
-        parsed = _decode_guru_hex(res.get("hex", "")) if cmd == "peek 6a4 20" else None
-        if parsed is None:
-            continue
-        guru = parsed
-        if first_frame is None:
-            first_frame = last_frame
-    return guru, first_frame
-
-
-def _parse_guru(stdout):
-    """Parse Demokick's GURU_REC ($6A4..$6B7) from Amiberry NDJSON stdout."""
-    return _parse_guru_onset(stdout)[0]
-
-
-def _format_guru(guru):
-    """Format a parsed GURU_REC into a crash reason string."""
-    kind = guru.get("kind") or _guru_kind(guru.get("vec", 0))
-    if kind == "bad-ssp":
-        return f"guru:bad-ssp@{guru['addr']}"
-    if kind == "invalid":
-        return f"guru:invalid@{guru['pc']}"
-    return f"guru:vec{guru['vec']}@{guru['pc']}"
-
-
-def _is_clean_park(db_res, dos_lastrc):
-    """True when Demokick's boot log confirms a clean DOS script completion
-    with at least one executed program and a non-warning return code (< 5)."""
-    if db_res is None or db_res["magic"] not in DB_VALID_MAGICS:
-        return False
-    if db_res["programs_run"] < 1:
-        return False
-    if db_res["last_rc"] >= RETURN_WARN:
-        return False
-    if dos_lastrc is not None and dos_lastrc >= RETURN_WARN:
-        return False
-    return True
-
-
-def _active_floppy_loader(log, run_frames, db_res):
-    last_s = log.samples[-1]
-    if last_s.last_dma < run_frames - ACTIVE_DMA_WINDOW:
-        return False
-    reached_dos_run = (
-        db_res is not None
-        and db_res["magic"] in DB_VALID_MAGICS
-        and db_res["step"] == DB_STEP_RUN
-        and db_res["lines"] >= 1
-    )
-    tail_cyls = {s.cyls[0] for s in log.samples[-8:] if s.cyls and s.cyls[0] >= 0}
-    return reached_dos_run or bool(tail_cyls - {0, 40})
-
-
-def _active_cpu_precalc(log):
-    """True when CPU PC is actively moving in demo RAM (e.g. mathffp precalc)."""
-    tail_pcs = {s.pc for s in log.samples[-8:]}
-    if len(tail_pcs) < 2:
-        return False
-    return any(not verdict.in_rom(pc) and pc != PARK_PC for pc in tail_pcs)
-
-
 def _extended_load_limit(machine, opts):
     if opts.no_jit and _has_jit(machine):
         return NO_JIT_EXTENDED_LOAD_FRAMES
     return EXTENDED_LOAD_FRAMES
-
-
-def _should_extend_load(log, v, crash, run_frames, sseq_retry, db_res):
-    """True when a run is still actively loading or precalculating at
-    ``run_frames`` and merits a bounded extension."""
-    out = _AttemptOutcome(log, v, v.verdict, crash, None, sseq_retry,
-                          None, db_res, run_frames, False)
-    return _should_extend_outcome(out, EXTENDED_LOAD_FRAMES)
 
 
 def _should_extend_outcome(out, max_frames):
@@ -511,23 +232,8 @@ def _should_extend_outcome(out, max_frames):
         return False
     if out.log.samples[-1].pc == PARK_PC or out.sseq_retry > 0:
         return False
-    return (_active_floppy_loader(out.log, out.run_frames, out.db_res)
-            or _active_cpu_precalc(out.log))
-
-
-@dataclasses.dataclass
-class TestResult:
-    prod_id: int
-    title: str
-    machine: str
-    kind: str
-    passed: bool
-    verdict: str
-    crash: str
-    reason: str
-    alive: int
-    duration_s: float
-    detail: dict
+    return (demokick_telemetry.active_floppy_loader(out.log, out.run_frames, out.db_res)
+            or demokick_telemetry.active_cpu_precalc(out.log))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -562,13 +268,13 @@ class _AttemptOutcome:
 
 
 def _with_guru_peeks(cmds):
-    """Insert ``peek 6a4 20`` after each ``status`` so mid-run halts still
-    yield the latest Demokick GURU_REC."""
+    """Insert Demokick's GURU_REC peek after each ``status`` so mid-run halts
+    still yield the latest GURU_REC."""
     out = []
     for c in cmds:
         out.append(c)
         if c == "status":
-            out.append("peek 6a4 20")
+            out.append(demokick_telemetry.GURU_PEEK_CMD)
     return out
 
 
@@ -609,25 +315,25 @@ def _run_once(ready, run_frames, acts, opts):
         play_cmds = emulator._play(
             run_frames, opts.interval, alert_peek, shots, disks, emu_opts)
         cmds = ["warp on", emulator._autoswap(emu_opts)] + _with_guru_peeks(play_cmds)
-        cmds += ["peek 6a4 20", "peek 72c 4", "peek 684 2", "peek 728 4", "peek 740 132"]
+        cmds += list(demokick_telemetry.END_PEEK_CMDS)
         argv = [str(config.AMIBERRY), "-f", str(cfg)]
         argv += [f"-diskswapper={d}" for d in swaps]
         for c in cmds:
             argv += ["--dbg", c]
         ran = emulator._invoke(argv, tmp, timeout)
         names = {str(d): i + 1 for i, d in enumerate(disks)}
-        dos_cop = _parse_dos_coplist(ran[0])
+        dos_cop = demokick_telemetry.parse_dos_coplist(ran[0])
         syscops, syscops2 = _system_coppers(syscop, syscop2, dos_cop)
         log = emulator._parse(ran, shots, names, eb, alert_peek, syscops)
         log.system_copper2 = syscops2
-        guru, guru_frame = _parse_guru_onset(ran[0])
+        guru, guru_frame = demokick_telemetry.parse_guru_onset(ran[0])
         if guru is not None and guru_frame is not None:
             guru["frame"] = guru_frame
-        sseq_retry = _parse_sseq_retry(ran[0])
-        dos_lastrc = _parse_dos_lastrc(ran[0])
-        db_res = _parse_db_results(ran[0])
+        sseq_retry = demokick_telemetry.parse_sseq_retry(ran[0])
+        dos_lastrc = demokick_telemetry.parse_dos_lastrc(ran[0])
+        db_res = demokick_telemetry.parse_db_results(ran[0])
         log.park_pc = PARK_PC
-        log.park_ok = _is_clean_park(db_res, dos_lastrc)
+        log.park_ok = demokick_telemetry.is_clean_park(db_res, dos_lastrc)
         log.fast_boot = (ready.variant.kind == "hd")
         log.stdout_bytes = db_res["stdout_bytes"] if db_res else 0
         log.shortened = renames
@@ -648,7 +354,7 @@ def _resolve_guru(v, guru):
     if guru is None:
         return verdict_str, crash
     if crash is None or crash.startswith("exc:"):
-        crash = _format_guru(guru)
+        crash = demokick_telemetry.format_guru(guru)
     if v.crash is None:
         verdict_str = "works-then-crash" if v.alive >= verdict.WORKS_ALIVE else "crash"
     return verdict_str, crash
@@ -830,92 +536,11 @@ def play_one(prod_id, entry, default, rom_path, *, frames=None,
         out.crash, reason, out.verdict_obj.alive, time.monotonic() - t0, detail)
 
 
-class DB:
-    SCHEMA = """
-    create table if not exists result (
-        prod_id integer primary key,
-        title text not null,
-        machine text not null,
-        kind text not null,
-        passed integer not null,
-        verdict text not null,
-        crash text,
-        reason text not null,
-        alive integer not null,
-        rom_md5 text not null,
-        duration_s real not null,
-        detail text not null,
-        at text not null
-    );
-    """
-
-    def __init__(self, path=DEFAULT_DB):
-        self.path = pathlib.Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.con = sqlite3.connect(self.path, timeout=60)
-        self.con.execute("pragma journal_mode=wal")
-        self.con.executescript(self.SCHEMA)
-        self.con.commit()
-
-    def close(self):
-        self.con.close()
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        self.close()
-
-    def done_ids(self, rom_md5=None):
-        if rom_md5:
-            rows = self.con.execute(
-                "select prod_id from result where rom_md5 = ?", (rom_md5,))
-        else:
-            rows = self.con.execute("select prod_id from result")
-        return {r[0] for r in rows}
-
-    def put(self, res, rom_md5):
-        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        self.con.execute(
-            "insert or replace into result values (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (res.prod_id, res.title, res.machine, res.kind,
-             int(res.passed), res.verdict, res.crash, res.reason,
-             res.alive, rom_md5, round(res.duration_s, 2),
-             json.dumps(res.detail, sort_keys=True), now))
-        self.con.commit()
-
-    def all_rows(self):
-        return self.con.execute(
-            "select prod_id, title, machine, kind, passed, verdict, crash,"
-            " reason, alive, rom_md5, duration_s, detail from result"
-            " order by prod_id").fetchall()
-
-    def passed_ids(self, rom_md5):
-        rows = self.con.execute(
-            "select prod_id from result where rom_md5 = ? and passed = 1",
-            (rom_md5,))
-        return {r[0] for r in rows}
-
-
-class _SelectionMode(enum.Enum):
-    ALL = "all"
-    EXPECTED = "expected"
-    CANARY = "canary"
-
-
 def _expected_todo(all_e, playable, canary_only):
     exp = parse_expected(config.EXPECTED.read_text(), set(all_e))
     return {p: playable[p] for p, case in exp.items()
             if p in playable and case.expect == "plays"
             and (not canary_only or case.canary)}
-
-
-def _base_todo(all_e, playable, ids, mode):
-    if ids:
-        return {p: playable[p] for p in ids if p in playable}
-    if mode in (_SelectionMode.EXPECTED, _SelectionMode.CANARY):
-        return _expected_todo(all_e, playable, mode is _SelectionMode.CANARY)
-    return playable
 
 
 def _filter_entries(todo, default, machine_filter, assign_only):
@@ -928,19 +553,26 @@ def _filter_entries(todo, default, machine_filter, assign_only):
     return sorted(todo.items())
 
 
+def _slice_entries(items, limit, sample, seed):
+    if sample and sample < len(items):
+        items = sorted(random.Random(seed).sample(items, sample))
+    return items[:limit] if limit else items
+
+
 def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
                     canary_only=False, assign_only=False, limit=None,
                     sample=None, seed=1):
     all_e = core_entries.all_entries(data)
     default = default_machine(data)
     playable = {p: e for p, e in all_e.items() if "result" not in e}
-    mode = (_SelectionMode.CANARY if canary_only else
-            (_SelectionMode.EXPECTED if expected_only else _SelectionMode.ALL))
-    todo = _base_todo(all_e, playable, ids, mode)
+    if ids:
+        todo = {p: playable[p] for p in ids if p in playable}
+    elif expected_only or canary_only:
+        todo = _expected_todo(all_e, playable, canary_only)
+    else:
+        todo = playable
     items = _filter_entries(todo, default, machine_filter, assign_only)
-    if sample and sample < len(items):
-        items = sorted(random.Random(seed).sample(items, sample))
-    return (items[:limit] if limit else items), default
+    return _slice_entries(items, limit, sample, seed), default
 
 
 def _worker(args):
@@ -971,61 +603,6 @@ def _prewarm_bare(items, default, rom_path, no_jit):
         _bare(m, "hd", str(rom_path), no_jit=no_jit)
         if not no_jit and _has_jit(m):
             _bare(m, "hd", str(rom_path), no_jit=True)
-
-
-def _reason_bucket(verdict_str, reason):
-    if verdict_str == "error":
-        return f"error:{reason[:40]}"
-    if reason.startswith("crash:guru:"):
-        return reason.split("@")[0]
-    if reason.startswith(("disk-not-loaded", "hdf")):
-        return reason.split(":")[0]
-    return reason
-
-
-def _tally_rows(rows):
-    by_machine = collections.defaultdict(lambda: [0, 0, 0])
-    by_kind = collections.defaultdict(lambda: [0, 0, 0])
-    by_reason = collections.Counter()
-    for _, _, m, k, ok, v, _, reason, _, _, _, _ in rows:
-        idx = 0 if ok else (2 if v == "error" else 1)
-        by_machine[m][idx] += 1
-        by_kind[k][idx] += 1
-        if not ok:
-            by_reason[_reason_bucket(v, reason)] += 1
-    return by_machine, by_kind, by_reason
-
-
-def _log_group_table(log, title, groups, width):
-    log(title)
-    for name, (p, f, e) in groups:
-        t = p + f + e
-        log(f"  {name:{width}s}  {p:5d}/{t:<5d} ({100.0 * p / t:5.1f}%)  fail={f}  err={e}")
-    log("")
-
-
-def report(db_path=DEFAULT_DB, log=print):
-    with DB(db_path) as db:
-        rows = db.all_rows()
-    if not rows:
-        log("No results recorded yet.")
-        return
-    total = len(rows)
-    passed = sum(r[4] for r in rows)
-    errors = sum(1 for r in rows if r[5] == "error")
-    failed = total - passed - errors
-    log(f"Demokick results ({db_path}): {passed}/{total} pass"
-        f" ({100.0 * passed / total:.1f}%), {failed} fail, {errors} error")
-    log("")
-
-    by_machine, by_kind, by_reason = _tally_rows(rows)
-    _log_group_table(log, "By kind:", sorted(by_kind.items()), 8)
-    _log_group_table(log, "By machine:",
-                     sorted(by_machine.items(), key=lambda x: -sum(x[1])), 16)
-    if by_reason:
-        log("Top failure reasons:")
-        for reason, cnt in by_reason.most_common(20):
-            log(f"  {cnt:5d}  {reason}")
 
 
 @dataclasses.dataclass(frozen=True)

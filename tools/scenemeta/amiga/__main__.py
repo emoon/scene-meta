@@ -47,7 +47,7 @@ def _add_demokick_parser(sub):
                    help=f"path to demokick.rom (default {demokick.DEFAULT_ROM})")
     p.add_argument("--db", default=str(demokick.DEFAULT_DB),
                    help=f"SQLite results DB (default {demokick.DEFAULT_DB})")
-    p.add_argument("--ids", type=int, nargs="*")
+    cli.selection(p)
     p.add_argument("--machine", dest="machines", action="append",
                    choices=list(machines.BY_NAME),
                    help="only entries filed under this machine (repeatable)")
@@ -59,7 +59,6 @@ def _add_demokick_parser(sub):
                    help="exit non-zero if any selected entry fails or errors")
     p.add_argument("--assign", action="store_true",
                    help="only entries with assign=")
-    p.add_argument("--limit", type=int)
     p.add_argument("--sample", type=int,
                    help="deterministic random sample of N entries")
     p.add_argument("--jobs", type=int)

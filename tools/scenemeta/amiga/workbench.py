@@ -193,8 +193,9 @@ def _exe(code):
 def subdir(root, name):
     """``root``/``name``, matched without case as AmigaDOS would; None
     when a file of the tree has the name, so no directory can."""
+    low = name.lower()
     for p in root.iterdir():
-        if p.name.lower() == name:
+        if p.name.lower() == low:
             return p if p.is_dir() else None
     return root / name
 
@@ -290,6 +291,94 @@ def rewrite_shortened_refs(root, renames):
         d = pathlib.Path(dirpath)
         for fname in filenames:
             _rewrite_file_refs(d / fname, needles, patterns)
+
+
+def _pick_short_name(name, used):
+    """Shorten ``name`` to <= 30 Latin-1 bytes without colliding in ``used``."""
+    stem, dot, ext = name.rpartition(".")
+    if not dot or len(ext) > 8:
+        stem, ext = name, ""
+    suffix = f".{ext}" if ext else ""
+    idx = 0
+    while True:
+        tag = f"~{idx}" if idx else ""
+        keep = 30 - len(suffix) - len(tag)
+        cand = f"{stem[:max(1, keep)]}{tag}{suffix}"
+        if cand.lower() not in used:
+            return cand
+        idx += 1
+
+
+def shorten_long_names(root):
+    """Rename host files/dirs exceeding the 30-byte Amiga OFS/FFS limit.
+    Updates references inside staged text/JSON/script files and returns
+    ``[(old_name, new_name), ...]``."""
+    renames = []
+    for dirpath, dirnames, filenames in os.walk(root, topdown=False):
+        d = pathlib.Path(dirpath)
+        used = {n.lower() for n in dirnames + filenames}
+        for name in sorted(filenames + dirnames):
+            if len(name.encode("latin-1", errors="replace")) <= 30:
+                continue
+            cand = _pick_short_name(name, used)
+            used.add(cand.lower())
+            (d / name).rename(d / cand)
+            renames.append((name, cand))
+    rewrite_shortened_refs(root, renames)
+    return renames
+
+
+def _nested_subdir(root, parent, child):
+    base = subdir(root, parent)
+    if base is None:
+        return None
+    return subdir(base, child) if base.is_dir() else base / child
+
+
+def _copy_missing_item(item, dst, existing, recursive):
+    low = item.name.lower()
+    target = existing.get(low, dst / item.name)
+    if item.is_dir():
+        if recursive and not target.is_file():
+            copy_missing_tree(item, target, recursive=True)
+    elif item.is_file() and low not in existing:
+        shutil.copy2(item, target)
+        existing[low] = target
+
+
+def copy_missing_tree(src, dst, recursive=True):
+    """Copy files (and subdirs when ``recursive``) from ``src`` into ``dst``
+    without overwriting existing names (case-insensitive, matching AmigaDOS)."""
+    if not src.is_dir() or dst is None:
+        return
+    dst.mkdir(parents=True, exist_ok=True)
+    existing = {p.name.lower(): p for p in dst.iterdir()}
+    for item in src.iterdir():
+        _copy_missing_item(item, dst, existing, recursive)
+
+
+def stage_fonts(root, boot_dir=None):
+    """Stage standard Workbench Fonts/ for AGA HD boots (matches SYS:Fonts)."""
+    boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
+    if not boot.is_dir():
+        return
+    copy_missing_tree(boot / "Fonts", subdir(root, "fonts"), recursive=True)
+
+
+def stage_datatypes(root, boot_dir=None):
+    """Stage V39+ AddDataTypes, Devs/DataTypes, and Classes/DataTypes for AGA HD boots."""
+    boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
+    if not boot.is_dir():
+        return
+    adt = boot / "C" / "AddDataTypes"
+    c_dir = subdir(root, "c")
+    if adt.is_file() and c_dir is not None:
+        have = {p.name.lower() for p in c_dir.iterdir()} if c_dir.is_dir() else set()
+        _copy_if_missing(adt, c_dir, have)
+    copy_missing_tree(boot / "Devs" / "DataTypes",
+                      _nested_subdir(root, "devs", "DataTypes"), recursive=False)
+    copy_missing_tree(boot / "Classes" / "DataTypes",
+                      _nested_subdir(root, "libs", "datatypes"), recursive=False)
 
 
 def _is_scannable_file(path):

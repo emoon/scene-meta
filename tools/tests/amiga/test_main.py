@@ -161,6 +161,13 @@ class GateCommandsTest(unittest.TestCase):
         judge.assert_called_once_with("/tmp/rec", "/tmp/out.json",
                                       jobs=8, reuse_songs=True)
 
+    def test_demokick_forwards_canary_and_strict_and_propagates_exit_code(self):
+        with mock.patch.object(cli.demokick, "run", return_value=1) as run:
+            code, _ = self.main("demokick", "--canary", "--strict")
+        self.assertEqual(code, 1)
+        self.assertTrue(run.call_args.kwargs["canary_only"])
+        self.assertTrue(run.call_args.kwargs["strict"])
+
 
 if __name__ == "__main__":
     unittest.main()

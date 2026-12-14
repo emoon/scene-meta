@@ -1,106 +1,25 @@
-"""Unit tests for Demokick telemetry decoding, clean-park checks, and bounded
-loading extensions."""
+"""Unit tests for Demokick HD/floppy staging, bounded loading extensions,
+and canary/strict regression gates."""
 
-import json
 import pathlib
 import sqlite3
-import struct
 import tempfile
 import unittest
 from unittest import mock
 
-from scenemeta.amiga import demokick, machines, media, player, verdict
+from scenemeta.amiga import (
+    demokick, machines, media, player, verdict, workbench,
+)
 from scenemeta.amiga.emulator import RunLog, Sample
 from scenemeta.core.errors import CannotPlay
 from .test_alertshot import black, make_rgb
+from .test_demokick_telemetry import _ndjson
 
 
-def _ndjson(cmd, hexstr):
-    return json.dumps({"cmd": cmd, "result": {"hex": hexstr}}) + "\n"
-
-
-def _db_results_hex(*, magic=demokick.DB_MAGIC, lines=1, ran_path=1, ran_c=0,
-                    unresolved=0, not_run=0, programs_run=1, stdout_bytes=0,
-                    last_rc=0, step=demokick.DB_STEP_RUN):
-    words = [0] * 33
-    words[0] = magic
-    words[16] = lines
-    words[17] = ran_path
-    words[18] = ran_c
-    words[19] = unresolved
-    words[20] = not_run
-    words[21] = programs_run
-    words[23] = stdout_bytes
-    words[29] = last_rc
-    words[32] = step
-    return struct.pack(">33I", *words).hex()
-
-
-class GuruDecodingTest(unittest.TestCase):
-    def test_valid_exception_vector(self):
-        raw = struct.pack(">5I", demokick.GURU_MAGIC, 4, 0x14E22, 0x2000, 0).hex()
-        g = demokick._parse_guru(_ndjson("peek 6a4 20", raw))
-        self.assertEqual(g["kind"], "vec")
-        self.assertEqual(demokick._format_guru(g), "guru:vec4@00014e22")
-
-    def test_bad_ssp_sentinel_reports_stack_pointer(self):
-        # 217491 First Intro: vec=765269 ($BAD55), addr=$00BFE2F8.
-        raw = struct.pack(">5I", demokick.GURU_MAGIC, 0xBAD55, 0, 0, 0xBFE2F8).hex()
-        g = demokick._parse_guru(_ndjson("peek 6a4 20", raw))
-        self.assertEqual(g["kind"], "bad-ssp")
-        self.assertEqual(g["vec_hex"], "000bad55")
-        self.assertEqual(demokick._format_guru(g), "guru:bad-ssp@00bfe2f8")
-
-    def test_invalid_guru_vector_decoded_as_invalid(self):
-        # 217540 In The Army Now: vec=4143972355 ($F7000003), pc=$00FCFA51.
-        raw = struct.pack(">5I", demokick.GURU_MAGIC, 0xF7000003, 0xFCFA51, 0x7B1E, 0).hex()
-        g = demokick._parse_guru(_ndjson("peek 6a4 20", raw))
-        self.assertEqual(g["kind"], "invalid")
-        self.assertEqual(g["vec_hex"], "f7000003")
-        self.assertEqual(demokick._format_guru(g), "guru:invalid@00fcfa51")
-
-    def test_non_magic_guru_record_returns_none(self):
-        raw = struct.pack(">5I", 0, 4, 0x1000, 0, 0).hex()
-        self.assertIsNone(demokick._parse_guru(_ndjson("peek 6a4 20", raw)))
-
-
-class BootCountersAndCleanParkTest(unittest.TestCase):
-    def test_clean_park_requires_valid_magic_executed_program_and_zero_rc(self):
-        ok = demokick._parse_db_results(_ndjson("peek 740 132", _db_results_hex()))
-        self.assertTrue(demokick._is_clean_park(ok, 0))
-        self.assertFalse(demokick._is_clean_park(ok, 20))
-
-        hd_ok = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(magic=demokick.HB_MAGIC)))
-        self.assertTrue(demokick._is_clean_park(hd_ok, 0))
-
-        # AmigaDOS rc < RETURN_WARN (5) is non-error (e.g. Fade/Hexagone RTS with D0=1).
-        rc1 = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(last_rc=1)))
-        self.assertTrue(demokick._is_clean_park(rc1, 1))
-
-        warn_rc = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(last_rc=5)))
-        self.assertFalse(demokick._is_clean_park(warn_rc, 5))
-
-        neg_rc = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(last_rc=0xFFFFFFFF)))
-        self.assertFalse(demokick._is_clean_park(neg_rc, 0xFFFFFFFF))
-
-        # Non-zero not_run is allowed when at least one program ran cleanly.
-        not_run = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(not_run=1, programs_run=1)))
-        self.assertTrue(demokick._is_clean_park(not_run, 0))
-
-        no_prog = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(not_run=1, programs_run=0)))
-        self.assertFalse(demokick._is_clean_park(no_prog, 0))
-
-        err = demokick._parse_db_results(
-            _ndjson("peek 740 132", _db_results_hex(magic=demokick.DB_ERR, step=8)))
-        self.assertFalse(demokick._is_clean_park(err, 0))
-
-        self.assertFalse(demokick._is_clean_park(None, 0))
+def _outcome(log, v, **kw):
+    return demokick._AttemptOutcome(
+        log, v, v.verdict, kw.get("crash"), None, kw.get("sseq_retry", 0),
+        None, kw.get("db_res"), kw.get("run_frames", 9000), False)
 
 
 class BoundedLoadExtensionTest(unittest.TestCase):
@@ -118,32 +37,37 @@ class BoundedLoadExtensionTest(unittest.TestCase):
         lg = self._log(last_dma=8950, cyls=[[40]] * 36)
         v = verdict.Verdict("no-activity", 2)
         db_res = {"magic": demokick.DB_MAGIC, "step": demokick.DB_STEP_RUN, "lines": 2}
-        self.assertTrue(demokick._should_extend_load(lg, v, None, 9000, 0, db_res))
+        self.assertTrue(demokick._should_extend_outcome(
+            _outcome(lg, v, db_res=db_res), demokick.EXTENDED_LOAD_FRAMES))
 
     def test_extends_active_trackloader_beyond_boot_cylinders(self):
         lg = self._log(last_dma=8900, cyls=[[48]] * 36)
         v = verdict.Verdict("no-activity", 0)
-        self.assertTrue(demokick._should_extend_load(lg, v, None, 9000, 0, None))
+        self.assertTrue(demokick._should_extend_outcome(
+            _outcome(lg, v), demokick.EXTENDED_LOAD_FRAMES))
 
     def test_does_not_extend_ofs_boot_retry_loop(self):
         lg = self._log(last_dma=8950, cyls=[[0] if i % 2 == 0 else [40] for i in range(36)])
         v = verdict.Verdict("no-activity", 0)
         # With sseq_retry > 0: rejected even if db_res were somehow present.
-        self.assertFalse(demokick._should_extend_load(lg, v, None, 9000, 5, None))
+        self.assertFalse(demokick._should_extend_outcome(
+            _outcome(lg, v, sseq_retry=5), demokick.EXTENDED_LOAD_FRAMES))
         # Without sseq_retry or DOS run, oscillating only on cyls {0, 40}: rejected.
-        self.assertFalse(demokick._should_extend_load(lg, v, None, 9000, 0, None))
+        self.assertFalse(demokick._should_extend_outcome(
+            _outcome(lg, v), demokick.EXTENDED_LOAD_FRAMES))
 
     def test_does_not_extend_stale_dma_parked_crashed_or_already_extended(self):
         v = verdict.Verdict("no-activity", 2)
         db_res = {"magic": demokick.DB_MAGIC, "step": demokick.DB_STEP_RUN, "lines": 2}
-        self.assertFalse(demokick._should_extend_load(
-            self._log(last_dma=5000), v, None, 9000, 0, db_res))
-        self.assertFalse(demokick._should_extend_load(
-            self._log(pc=demokick.PARK_PC), v, None, 9000, 0, db_res))
-        self.assertFalse(demokick._should_extend_load(
-            self._log(), v, "guru:vec4@00010000", 9000, 0, db_res))
-        self.assertFalse(demokick._should_extend_load(
-            self._log(), v, None, demokick.EXTENDED_LOAD_FRAMES, 0, db_res))
+        self.assertFalse(demokick._should_extend_outcome(
+            _outcome(self._log(last_dma=5000), v, db_res=db_res), demokick.EXTENDED_LOAD_FRAMES))
+        self.assertFalse(demokick._should_extend_outcome(
+            _outcome(self._log(pc=demokick.PARK_PC), v, db_res=db_res), demokick.EXTENDED_LOAD_FRAMES))
+        self.assertFalse(demokick._should_extend_outcome(
+            _outcome(self._log(), v, crash="guru:vec4@00010000", db_res=db_res), demokick.EXTENDED_LOAD_FRAMES))
+        self.assertFalse(demokick._should_extend_outcome(
+            _outcome(self._log(), v, run_frames=demokick.EXTENDED_LOAD_FRAMES, db_res=db_res),
+            demokick.EXTENDED_LOAD_FRAMES))
 
 
 class AdaptUaeAndJitTest(unittest.TestCase):
@@ -176,14 +100,6 @@ class AdaptUaeAndJitTest(unittest.TestCase):
                               "a1200", "/rom.rom", no_jit=False)
         self.assertTrue(seen["run_no_jit"])
 
-    def test_peek_hex_returns_last_matching_record(self):
-        first = struct.pack(">5I", 0, 0, 0, 0, 0).hex()
-        second = struct.pack(">5I", demokick.GURU_MAGIC, 4, 0x2000, 0, 0).hex()
-        out = _ndjson("peek 6a4 20", first) + _ndjson("peek 6a4 20", second)
-        g = demokick._parse_guru(out)
-        self.assertIsNotNone(g)
-        self.assertEqual(g["vec"], 4)
-
     def test_should_extend_load_extends_active_cpu_precalc(self):
         samps = [
             Sample(frame=(i + 1) * 250, pc=0x8001000 + i * 4, dmacon=0x200,
@@ -192,7 +108,8 @@ class AdaptUaeAndJitTest(unittest.TestCase):
         ]
         lg = RunLog(samps, [], 0, False, "")
         v = verdict.Verdict("no-activity", 0)
-        self.assertTrue(demokick._should_extend_load(lg, v, None, 9000, 0, None))
+        self.assertTrue(demokick._should_extend_outcome(
+            _outcome(lg, v), demokick.EXTENDED_LOAD_FRAMES))
 
     def test_causal_reason_precedence_and_guru_verdict_consistency(self):
         m = machines.BY_NAME["a1200"]
@@ -259,7 +176,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             (root / long_exe).write_bytes(b"exe")
             (root / long_dir).mkdir()
             (root / long_dir / long_nested).write_bytes(b"nested")
-            renames = demokick._shorten_long_names(root)
+            renames = workbench.shorten_long_names(root)
             renamed = dict(renames)
             self.assertEqual(set(renamed), {long_doc, long_asset, long_exe, long_dir, long_nested})
             for new in renamed.values():
@@ -292,7 +209,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             blob_raw = b"\x01\x00" + long_tex.encode("latin-1") + b"\x00\x02"
             blob.write_bytes(blob_raw)
 
-            renames = dict(demokick._shorten_long_names(root))
+            renames = dict(workbench.shorten_long_names(root))
             short = renames[long_tex]
             self.assertNotEqual(renames[longer], renames[prefix] + ".pcx")
             self.assertEqual(
@@ -356,22 +273,30 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             tmp = pathlib.Path(t)
             boot = tmp / "boot"
             (boot / "C").mkdir(parents=True)
-            (boot / "Devs" / "DataTypes").mkdir(parents=True)
+            (boot / "Devs" / "DataTypes" / "nested").mkdir(parents=True)
             (boot / "Classes" / "DataTypes").mkdir(parents=True)
             (boot / "C" / "AddDataTypes").write_bytes(b"ADT")
             (boot / "Devs" / "DataTypes" / "ILBM").write_bytes(b"ILBM-BOOT")
+            (boot / "Devs" / "DataTypes" / "nested" / "skip").write_bytes(b"SKIP")
             (boot / "Classes" / "DataTypes" / "ilbm.datatype").write_bytes(b"DT-CLS")
             root = tmp / "hd"
             (root / "c").mkdir(parents=True)
             (root / "c" / "adddatatypes").write_bytes(b"DEMO-ADT")
             (root / "devs" / "datatypes").mkdir(parents=True)
             (root / "devs" / "datatypes" / "ilbm").write_bytes(b"DEMO-OWN")
-            demokick._stage_datatypes(root, boot_dir=boot)
+            workbench.stage_datatypes(root, boot_dir=boot)
             self.assertEqual([p.name for p in (root / "c").iterdir()], ["adddatatypes"])
             self.assertEqual((root / "c" / "adddatatypes").read_bytes(), b"DEMO-ADT")
+            # Existing lowercase devs/datatypes is reused (no duplicate DataTypes dir) and subdirs skipped.
+            self.assertEqual([p.name for p in (root / "devs").iterdir()], ["datatypes"])
             self.assertEqual([p.name for p in (root / "devs" / "datatypes").iterdir()], ["ilbm"])
             self.assertEqual((root / "devs" / "datatypes" / "ilbm").read_bytes(), b"DEMO-OWN")
             self.assertEqual((root / "libs" / "datatypes" / "ilbm.datatype").read_bytes(), b"DT-CLS")
+            # Fresh root copies AddDataTypes when absent.
+            fresh = tmp / "fresh"
+            fresh.mkdir()
+            workbench.stage_datatypes(fresh, boot_dir=boot)
+            self.assertEqual((fresh / "c" / "AddDataTypes").read_bytes(), b"ADT")
 
     def test_stage_fonts_copies_recursively_without_overwriting(self):
         with tempfile.TemporaryDirectory() as t:
@@ -386,7 +311,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             (root / "Fonts" / "Topaz").mkdir(parents=True)
             (root / "Fonts" / "topaz.font").write_bytes(b"DEMO-TOPAZ")
             (root / "Fonts" / "Topaz" / "11").write_bytes(b"DEMO-11")
-            demokick._stage_fonts(root, boot_dir=boot)
+            workbench.stage_fonts(root, boot_dir=boot)
             self.assertEqual((root / "Fonts" / "topaz.font").read_bytes(), b"DEMO-TOPAZ")
             self.assertEqual((root / "Fonts" / "Topaz" / "11").read_bytes(), b"DEMO-11")
             self.assertEqual((root / "Fonts" / "ruby" / "8").read_bytes(), b"BOOT-RUBY8")
@@ -398,8 +323,8 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             src.mkdir()
             (src / "demo").write_bytes(b"\x00\x00\x03\xf3" + b"\x00" * 32)
             v = media.Variant("hd", [], root=str(src), command="demo\n")
-            with mock.patch.object(demokick, "_stage_datatypes") as m_dt, \
-                    mock.patch.object(demokick, "_stage_fonts") as m_fonts:
+            with mock.patch.object(demokick.workbench, "stage_datatypes") as m_dt, \
+                    mock.patch.object(demokick.workbench, "stage_fonts") as m_fonts:
                 r_plain = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
                 (tmp / "s1").mkdir()
                 demokick._stage_hd(tmp / "s1" / "hd", r_plain, assign=())
@@ -637,25 +562,6 @@ class VerifiedEntryFixesTest(unittest.TestCase):
 
 
 class CanaryAndStrictGateTest(unittest.TestCase):
-    def test_base_todo_canary_filters_only_canary_plays(self):
-        all_e = {1: {}, 2: {}, 3: {}}
-        playable = {1: {"title": "A"}, 2: {"title": "B"}, 3: {"title": "C"}}
-        toml = (
-            '[demozoo.1]\nexpect = "plays"\ncanary = true\n'
-            '[demozoo.2]\nexpect = "plays"\n'
-            '[demozoo.3]\nexpect = "broken"\nwhy = "x"\ncanary = true\n'
-        )
-        with tempfile.TemporaryDirectory() as td:
-            exp_path = pathlib.Path(td) / "expected.toml"
-            exp_path.write_text(toml)
-            with mock.patch.object(demokick.config, "EXPECTED", exp_path):
-                got_canary = demokick._base_todo(
-                    all_e, playable, None, demokick._SelectionMode.CANARY)
-                got_expected = demokick._base_todo(
-                    all_e, playable, None, demokick._SelectionMode.EXPECTED)
-        self.assertEqual(set(got_canary), {1})
-        self.assertEqual(set(got_expected), {1, 2})
-
     def test_strict_exit_requires_recorded_pass_for_every_selected_id(self):
         with tempfile.TemporaryDirectory() as td:
             db_path = pathlib.Path(td) / "dk.db"
@@ -672,6 +578,75 @@ class CanaryAndStrictGateTest(unittest.TestCase):
             self.assertEqual(demokick._strict_exit([1, 99], db_path, "aaa", logs.append), 1)
             self.assertEqual(demokick._strict_exit([], db_path, "aaa", logs.append), 1)
             self.assertTrue(any("2" in m for m in logs))
+
+    def test_select_entries_wires_canary_expected_and_ids(self):
+        all_e = {
+            1: {"title": "A"},
+            2: {"title": "B"},
+            3: {"title": "C"},
+        }
+        toml = (
+            '[demozoo.1]\nexpect = "plays"\ncanary = true\n'
+            '[demozoo.2]\nexpect = "plays"\n'
+            '[demozoo.3]\nexpect = "broken"\nwhy = "x"\ncanary = true\n'
+        )
+        with tempfile.TemporaryDirectory() as td:
+            exp_path = pathlib.Path(td) / "expected.toml"
+            exp_path.write_text(toml)
+            with mock.patch.object(demokick.core_entries, "all_entries", return_value=all_e), \
+                    mock.patch.object(demokick, "default_machine", return_value="a500"), \
+                    mock.patch.object(demokick.config, "EXPECTED", exp_path):
+                canary_items, _ = demokick._select_entries(td, canary_only=True)
+                expected_items, _ = demokick._select_entries(td, expected_only=True)
+                id_items, _ = demokick._select_entries(td, ids=[2, 3], canary_only=True)
+        self.assertEqual([p for p, _ in canary_items], [1])
+        self.assertEqual([p for p, _ in expected_items], [1, 2])
+        self.assertEqual([p for p, _ in id_items], [2, 3])
+
+    def test_run_strict_early_return_and_post_pool_checks_all_selected_ids(self):
+        with tempfile.TemporaryDirectory() as td:
+            rom = pathlib.Path(td) / "demokick.rom"
+            rom.write_bytes(b"ROM")
+            md5 = demokick._rom_md5(rom)
+            db_path = pathlib.Path(td) / "dk.db"
+            selected = [(1, {"title": "A"}), (2, {"title": "B"})]
+            res_pass = lambda pid: demokick.TestResult(
+                pid, "T", "a500", "adf", True, "works", None, "ok", 10, 1.0, {})
+            res_fail = lambda pid: demokick.TestResult(
+                pid, "T", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {})
+
+            def fake_pool(work, jobs, db_target, log):
+                with demokick.DB(db_target.path) as db:
+                    for pid, *_ in work:
+                        db.put(res_pass(pid), db_target.rom_md5)
+
+            with mock.patch.object(demokick.media, "require_mirror"), \
+                    mock.patch.object(demokick.workbench, "require_libs"), \
+                    mock.patch.object(demokick, "_select_entries", return_value=(selected, "a500")), \
+                    mock.patch.object(demokick, "_prewarm_bare"):
+                # (a) All selected IDs already recorded in DB, one failed:
+                # strict=True returns 1, strict=False returns 0.
+                with demokick.DB(db_path) as db:
+                    db.put(res_pass(1), md5)
+                    db.put(res_fail(2), md5)
+                with mock.patch.object(demokick, "_run_pool") as pool:
+                    self.assertEqual(demokick.run(rom=rom, db_path=db_path, strict=True, log=lambda *a, **k: None), 1)
+                    self.assertEqual(demokick.run(rom=rom, db_path=db_path, strict=False, log=lambda *a, **k: None), 0)
+                    pool.assert_not_called()
+
+                # (b) ID 1 already failed in DB; ID 2 is not yet recorded and passes in _run_pool:
+                # strict=True must still fail because _strict_exit checks all selected_ids.
+                db_path2 = pathlib.Path(td) / "dk2.db"
+                with demokick.DB(db_path2) as db:
+                    db.put(res_fail(1), md5)
+                with mock.patch.object(demokick, "_run_pool", side_effect=fake_pool) as pool:
+                    self.assertEqual(demokick.run(rom=rom, db_path=db_path2, strict=True, log=lambda *a, **k: None), 1)
+                    self.assertEqual([w[0] for w in pool.call_args.args[0]], [2])
+
+                # When all selected IDs pass (with again=True), strict=True returns 0.
+                with mock.patch.object(demokick, "_run_pool", side_effect=fake_pool):
+                    self.assertEqual(
+                        demokick.run(rom=rom, db_path=db_path2, again=True, strict=True, log=lambda *a, **k: None), 0)
 
 
 if __name__ == "__main__":
