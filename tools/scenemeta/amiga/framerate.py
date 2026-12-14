@@ -278,7 +278,6 @@ def measure(
         text, disks = emulator._uae_config(
             machine, v, out, override.get("drives", 1), seed, assign=assign)
         # Keep JIT intact (vtrace does not enable dbgproto_instr_gate).
-        text = text.replace("sound_output=none", "sound_output=interrupts")
         (out / "machine.uae").write_text(text)
 
         acts = []

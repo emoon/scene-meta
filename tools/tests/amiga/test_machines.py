@@ -101,6 +101,10 @@ if __name__ == "__main__":
 
 
 class ConfigTest(unittest.TestCase):
+    def test_headless_enables_sound_interrupts(self):
+        text = machines.uae_text(machines.BY_NAME["a500"])
+        self.assertIn("sound_output=interrupts\n", text)
+
     def test_fast_cpus_emulate_unimplemented_instructions(self):
         # Without a 68040/68060.library, instructions the CPU lacks must be
         # emulated, not trap (Step By Step: FPU ops Guru 8000000B).

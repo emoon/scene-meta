@@ -13,6 +13,7 @@ import json
 import multiprocessing
 import os
 import pathlib
+import re
 import shutil
 import tempfile
 import threading
@@ -124,7 +125,7 @@ def record(prod, entry, default, out_dir, frames=DEFAULT_FRAMES,
         line for line in text.splitlines()
         if not line.startswith(("cachesize=", "comp"))
     ) + "\n"
-    text = text.replace("sound_output=none", f"sound_output={sound}")
+    text = re.sub(r"^sound_output=\S+", f"sound_output={sound}", text, flags=re.MULTILINE)
     (out / "machine.uae").write_text(text)
 
     start = state or 0

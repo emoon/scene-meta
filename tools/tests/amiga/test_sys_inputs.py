@@ -77,6 +77,22 @@ class SystemInputsTest(unittest.TestCase):
         self.assertLess(argv.index("disk insert 0 /copies/two"),
                         argv.index("disk insert 0 /copies/one"))
 
+    def test_enddetect_record_rewrites_sound_output_from_interrupts(self):
+        entry = {"title": "test", "disks": ["one"]}
+        ready = player.Ready(entry, machines.BY_NAME["a500"],
+                             media.Variant("floppy", ["one"]))
+        with tempfile.TemporaryDirectory() as t, \
+                mock.patch.object(player, "ready", return_value=ready), \
+                mock.patch.object(emulator, "system_copper", return_value=0), \
+                mock.patch.object(emulator, "_uae_config", return_value=(
+                    "sound_output=interrupts\n", ["/copies/one"])), \
+                mock.patch.object(emulator, "_invoke", return_value=(
+                    "", "", 0, False)):
+            runner.record(1, entry, "a500", t, frames=250, sound="exact")
+            uae = (pathlib.Path(t) / "1" / "machine.uae").read_text()
+        self.assertIn("sound_output=exact\n", uae)
+        self.assertNotIn("sound_output=interrupts\n", uae)
+
     def test_new_keys_use_exact_amiga_rawcodes_and_release(self):
         expected = dict(zip("1234567890", range(1, 11)))
         expected.update(dict(zip("qwertyuiop", range(0x10, 0x1a))))
