@@ -3,18 +3,20 @@ sets ask for the next disk.
 
     python3 -m scenemeta c64 sweep [--ids ...] [--limit N] [--jobs N] [--multi]
     python3 -m scenemeta c64 report
+    python3 -m scenemeta c64 shots --out DIR [--ids ...] [--limit N] [--jobs N]
     python3 -m scenemeta c64 manual
     python3 -m scenemeta c64 export
     python3 -m scenemeta c64 migrate [scene.db]
 """
 
 import json
+import os
 import sys
 
 from ..core import cli
 from ..core.errors import CannotPlay
 from ..core.expected import Invalid
-from . import catalog, config, expected, export, gate, migrate, store, sweep
+from . import catalog, config, expected, export, gate, migrate, shots, store, sweep
 
 MANUAL = config.ROOT / "manual.json"
 
@@ -41,12 +43,24 @@ def main(argv=None):
     sub.add_parser("gate-stale", help="list entries to gate again")
     p = sub.add_parser("expected", help="gate the C64 corpus and write its scoreboard")
     p.add_argument("--jobs", type=int, default=1)
+    p = sub.add_parser("shots", help="screenshots of the productions Demozoo"
+                       " has none of")
+    cli.selection(p)
+    p.add_argument("--out", default=os.environ.get("SCENEMETA_SHOTS"),
+                   help="where they go (default $SCENEMETA_SHOTS)")
+    p.add_argument("--jobs", type=int)
     args = ap.parse_args(argv)
     if hasattr(args, "jobs") and args.jobs is not None and args.jobs < 1:
         ap.error("--jobs must be positive")
 
     if args.cmd == "migrate":
         return cli.migrate(migrate.run, args.db or config.RESULTS_DB)
+
+    if args.cmd == "shots":     # plays the media, keeps nothing in the database
+        if not args.out:
+            ap.error("shots needs --out or $SCENEMETA_SHOTS")
+        return shots.run(cli.selected(catalog.productions, args), args.out, jobs=args.jobs,
+                         named=bool(args.ids))
 
     db = cli.open_store("c64", store.Store)
     try:

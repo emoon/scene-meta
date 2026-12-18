@@ -142,7 +142,7 @@ class RunRetries(unittest.TestCase):
         (result, the veto dict of every call)."""
         vetoes, it = [], iter(logs)
         orig = runner._run_once
-        runner._run_once = lambda m, v, b, veto: (vetoes.append(dict(veto)), next(it))[1]
+        runner._run_once = lambda m, v, b, veto, every=0: (vetoes.append(dict(veto)), next(it))[1]
         try:
             return runner.run(None, None, 0), vetoes
         finally:
@@ -163,3 +163,61 @@ class RunRetries(unittest.TestCase):
     def test_plain_run_is_not_repeated(self):
         best, vetoes = self.run_with([chain_log((2, 100, True))])
         self.assertEqual(vetoes, [{}])
+
+    def test_shot_every_forwarded_to_run_once(self):
+        seen = []
+        orig = runner._run_once
+        runner._run_once = lambda m, v, b, veto, every=0: (
+            seen.append(every), chain_log())[1]
+        try:
+            runner.run(None, None, 0, shot_every=5_000_000)
+        finally:
+            runner._run_once = orig
+        self.assertEqual(seen, [5_000_000])
+
+
+class ObserveShotsTest(unittest.TestCase):
+    def _observe(self, frames, shot_every):
+        import pathlib
+        import tempfile
+
+        class FakeVice:
+            def __init__(self, payloads):
+                self._payloads = iter(payloads)
+
+            def peek(self, mem, addr, n=1):
+                return bytes(n)
+
+            def screen_ram(self):
+                return bytes(1000)
+
+            def screenshot(self, path):
+                data = next(self._payloads)
+                if data is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_bytes(data)
+
+        v = FakeVice([p for _, p in frames])
+        log = runner.RunLog([], set(), [])
+        with tempfile.TemporaryDirectory() as d:
+            shot_path = pathlib.Path(d) / "shot.png"
+            for cycles, _ in frames:
+                runner.observe(v, shot_path, log, (cycles, 0x1000), shot_every)
+        return log
+
+    def test_shot_every_zero_records_no_pictures(self):
+        log = self._observe([(100, b"a"), (200, b"b")], shot_every=0)
+        self.assertEqual(log.pictures, [])
+
+    def test_shot_every_records_at_interval_and_skips_empty(self):
+        log = self._observe([
+            (100, None),       # empty -> skipped
+            (200, b"p1"),      # first non-empty -> kept (sample 1)
+            (500, b"p2"),      # 300 < 500 -> skipped
+            (700, b""),        # 500 >= 500, but empty -> skipped
+            (800, b"p3"),      # 600 >= 500 -> kept (sample 4)
+            (1299, b"p4"),     # 499 < 500 -> skipped
+            (1300, b"p5"),     # 500 >= 500 -> kept (sample 6)
+        ], shot_every=500)
+        self.assertEqual(log.pictures, [(1, b"p1"), (4, b"p3"), (6, b"p5")])

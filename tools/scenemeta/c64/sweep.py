@@ -57,14 +57,14 @@ class Attempt:
             log.last_shot)
 
 
-def attempt(machine, variant, cycles):
-    log = runner.run(machine, variant, cycles)
+def attempt(machine, variant, cycles, shot_every=0):
+    log = runner.run(machine, variant, cycles, shot_every)
     v = verdict.classify(log.samples, log.basic, log.crash, log.crash_cycles,
                          log.wants_disk)
     return Attempt(machine.name, cycles, v, log)
 
 
-def climb(variant):
+def climb(variant, shot_every=0):
     """Run ``variant`` up the ladder until a machine works.
 
     Returns ``(attempts, best)``: every Attempt made, and the chosen one.
@@ -77,7 +77,7 @@ def climb(variant):
             continue          # only for a demo that said it needs one
         if reu_asked and not m.reu:
             continue          # a demo that needs a REU fails on the others
-        attempts.append(attempt(m, variant, cycles))
+        attempts.append(attempt(m, variant, cycles, shot_every))
         if attempts[-1].log.needs_reu and not m.reu:
             reu_asked = True
         elif attempts[-1].verdict.works:

@@ -74,6 +74,8 @@ class RunLog:
     asked_disk: int = None    # cycles when the screen first asked for a disk
     last_shot: bytes = b""
     detail: str = ""       # tail of the emulator log when the run crashed
+    pictures: list = dataclasses.field(default_factory=list)
+    # [(sample index, PNG)] of a picture every ``shot_every`` cycles, when asked
 
     @property
     def accepted(self):
@@ -101,18 +103,19 @@ def refused_flip(log):
     return next((f for f in log.flips if not f.accepted and f.disk == done + 2), None)
 
 
-def run(machine, variant, budget):
+def run(machine, variant, budget, shot_every=0):
     """Run ``variant`` on ``machine`` for up to ``budget`` cycles.
 
     When a flip kills the emulator the run is repeated with that disk vetoed
     until the cycle the flip was made at; when a flip deep in a chain was
     ignored, until it would have been taken back out (once per disk). The run
-    that got furthest wins.
+    that got furthest wins. ``shot_every`` keeps a picture of the run every
+    that many cycles (0: none).
     """
     veto = {}                # disk number -> no flip to it before this cycle
     best = None
     for _ in range(RETRIES + 1):
-        log = _run_once(machine, variant, budget, veto)
+        log = _run_once(machine, variant, budget, veto, shot_every)
         if best is None or len(log.accepted) >= len(best.accepted):
             best = log
         flip = crashing_flip(log)
@@ -126,7 +129,7 @@ def run(machine, variant, budget):
     return best
 
 
-def _run_once(machine, variant, budget, veto):
+def _run_once(machine, variant, budget, veto, shot_every=0):
     with tempfile.TemporaryDirectory(prefix="scenemeta-") as t:
         tmp = pathlib.Path(t)
         # The emulator writes disk changes back to the image: use copies.
@@ -142,7 +145,7 @@ def _run_once(machine, variant, budget, veto):
                 try:
                     with vice.Vice(machine, disks[variant.boot_disk:], tmp, vice.free_port(),
                                    variant.boot_file) as v:
-                        _drive(v, disks, variant.boot_disk, budget, tmp, log, veto)
+                        _drive(v, disks, variant.boot_disk, budget, tmp, log, veto, shot_every)
                     break
                 except vice.StartError:
                     # Many instances starting at once can lose the race for
@@ -201,11 +204,11 @@ def answer_key(screen):
     return next((key for rx, key in _ANSWERS if rx.search(text)), None)
 
 
-def _sample(v, shot_path, log):
-    return observe(v, shot_path, log, v.run_for(STEP))
+def _sample(v, shot_path, log, shot_every=0):
+    return observe(v, shot_path, log, v.run_for(STEP), shot_every)
 
 
-def observe(v, shot_path, log, now):
+def observe(v, shot_path, log, now, shot_every=0):
     """Capture a stopped emulator without advancing its clock."""
     cycles, pc = now
     drive = v.peek("8", 0x1C00)[0]
@@ -224,12 +227,15 @@ def observe(v, shot_path, log, now):
             log.needs_reu = True
         if check_ask and asks_for_disk(screen):
             log.asked_disk = cycles
+    if shot_every and data and (not log.pictures or
+                                cycles - log.samples[log.pictures[-1][0]].cycles >= shot_every):
+        log.pictures.append((n, data))
     log.samples.append(s)
     log.last_shot = data
     return s, data
 
 
-def _drive(v, disks, first, budget, tmp, log, veto):
+def _drive(v, disks, first, budget, tmp, log, veto, shot_every=0):
     shot_path = tmp / "shot.png"
     deadline = time.time() + 120 + budget / CYCLES_PER_WALL_SECOND
     cur = first              # index of the disk in the drive
@@ -243,7 +249,7 @@ def _drive(v, disks, first, budget, tmp, log, veto):
     answered = set()         # text screens already answered
     last_answer = 0
     while True:
-        s, data = _sample(v, shot_path, log)
+        s, data = _sample(v, shot_path, log, shot_every)
         if s.cycles >= budget or (done_at and s.cycles >= done_at):
             return
         if time.time() > deadline:

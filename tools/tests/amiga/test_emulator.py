@@ -445,13 +445,6 @@ class SampleCommandsTest(unittest.TestCase):
         return emulator._sample(3, "peek 4 4", pathlib.Path("/s"), False,
                                 emulator.Options(**kw))
 
-    def test_no_kept_shot_unless_asked(self):
-        self.assertFalse([c for c in self.cmds() if c.startswith("shot-new")])
-
-    def test_kept_shot_is_named_after_its_sample(self):
-        self.assertIn("shot-new 20 /keep/0003.png",
-                      self.cmds(keep=pathlib.Path("/keep")))
-
     def test_the_display_is_read_only_when_the_area_is_asked_for(self):
         self.assertNotIn("display status", self.cmds())
         self.assertEqual(self.cmds(area=True)[-1], "display status")
@@ -520,3 +513,39 @@ class InvokeIsolationTest(unittest.TestCase):
         ins_i = cmds.index("disk insert 0 /d/1.adf")
         mv_i = cmds.index("input mouse move 10 20")
         self.assertLess(ins_i, mv_i)
+
+
+class KeepShotsTest(unittest.TestCase):
+    def _run_with_keep(self, keep_dir):
+        def fake_invoke(argv, tmp, timeout):
+            shots_dir = tmp / "shots"
+            (shots_dir / "0000.png").write_bytes(b"png0")
+            (shots_dir / "0001.png").write_bytes(b"png1")
+            return ("", "", 0, False)
+
+        with tempfile.NamedTemporaryFile(suffix=".adf") as adf, \
+                mock.patch.object(emulator.machines, "require_rom"), \
+                mock.patch.object(emulator, "_bare", return_value=(0, 0x420)), \
+                mock.patch.object(emulator, "_invoke", side_effect=fake_invoke):
+            adf.write(b"\0" * 901120)
+            adf.flush()
+            emulator.run(machines.BY_NAME["a500"],
+                         media.Variant("floppy", [adf.name]), 500,
+                         emulator.Options(keep=keep_dir))
+
+    def test_keep_copies_all_sample_pngs(self):
+        with tempfile.TemporaryDirectory() as d:
+            keep = pathlib.Path(d)
+            self._run_with_keep(keep)
+            self.assertEqual(sorted(p.name for p in keep.glob("*.png")),
+                             ["0000.png", "0001.png"])
+            self.assertEqual((keep / "0000.png").read_bytes(), b"png0")
+
+    def test_keep_none_does_not_copy(self):
+        import shutil
+        with mock.patch.object(emulator.shutil, "copyfile",
+                               wraps=shutil.copyfile) as copyfile:
+            self._run_with_keep(None)
+        png_copies = [c for c in copyfile.call_args_list
+                      if str(c.args[0]).endswith(".png")]
+        self.assertEqual(png_copies, [])

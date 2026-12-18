@@ -341,9 +341,7 @@ class Options:
     KEYS.
 
     ``keep`` is a directory that gets a ``NNNN.png`` of each sample (``NNNN``
-    its index) whose picture differs from the last one kept in more than
-    ``keep_permille`` of every thousand pixels: the emulator does the
-    comparing, so the run's samples still say which of them were kept.
+    its index).
 
     ``area`` has the emulator measure where the run shows bitplanes (see
     area.py); the run is the same with it and without.
@@ -360,7 +358,6 @@ class Options:
     seed: int = DEFAULT_SEED
     play: tuple = ()
     keep: pathlib.Path = None
-    keep_permille: int = 20
     area: bool = False
     assign: tuple = ()
 
@@ -406,8 +403,12 @@ def run(machine, variant, frames, opts=Options(), interval=250, timeout=None):
         ran = _invoke(argv, tmp, timeout)
         # Copied path -> the production's 1-based disk number.
         names = {str(d): i + 1 for i, d in enumerate(disks)}
-        return _parse(ran, shots, names, eb, alert_peek,
-                      system_copper(machine, variant.kind))
+        log = _parse(ran, shots, names, eb, alert_peek,
+                     system_copper(machine, variant.kind))
+        if opts.keep:
+            for png in shots.glob("*.png"):
+                shutil.copyfile(png, opts.keep / png.name)
+        return log
 
 
 def _autoswap(opts):
@@ -525,8 +526,6 @@ def _sample(i, alert_peek, shots, disk_status, opts):
     """The commands that record sample ``i`` of a run."""
     cmds = ["status", "peek 4 4", alert_peek,
             f"screenshot {shots / f'{i:04d}.png'}", "disk autoswap status"]
-    if opts.keep:
-        cmds.append(f"shot-new {opts.keep_permille} {opts.keep / f'{i:04d}.png'}")
     if opts.area:
         cmds.append("display status")
     return cmds + ["disk status"] if disk_status else cmds

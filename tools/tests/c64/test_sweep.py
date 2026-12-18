@@ -12,7 +12,7 @@ def fake_attempt(results):
     """``results``: machine name -> (verdict string, needs_reu)."""
     ran = []
 
-    def attempt(machine, variant, cycles):
+    def attempt(machine, variant, cycles, shot_every=0):
         ran.append(machine.name)
         v, reu = results[machine.name]
         log = runner.RunLog([], set(), [])
