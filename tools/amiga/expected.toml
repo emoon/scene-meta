@@ -1208,3 +1208,8 @@ note = "Demokick regression guard: printable ASCII .ksbanner at $FC0034"
 expect = "plays"
 canary = true
 note = "Demokick regression guard: Execute('RUN ...') spawns bg proc in dos_run_lines"
+
+[demozoo.24]  # Chips Don't Lie
+expect = "plays"
+canary = true
+note = "Demokick regression guard: timer.device SendIO(TR_ADDREQUEST) stays pending on PA_SOFTINT ports"
