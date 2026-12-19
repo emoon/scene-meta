@@ -1218,3 +1218,8 @@ note = "Demokick regression guard: timer.device SendIO(TR_ADDREQUEST) stays pend
 expect = "plays"
 canary = true
 note = "Demokick regression guard: pre-DOS KS 1.3 scr_alloc_coplist allocates bottom-up (Photon bootblocks at $7EC00)"
+
+[demozoo.166861]  # Megademo
+expect = "plays"
+canary = true
+note = "Demokick regression guard: _start elevates User-mode $FC00D2 reboot to Supervisor before mach_probe"
