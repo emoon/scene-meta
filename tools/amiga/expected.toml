@@ -1156,8 +1156,7 @@ note = "Demokick regression guard: GB_ROMLOFLIST tracking in LoadView/VERTB"
 
 [demozoo.245600]  # Kikback BBS Intro
 expect = "plays"
-canary = true
-note = "Demokick regression guard: GB_ROMLOFLIST tracking in LoadView/VERTB + deterministic IDE"
+note = "Category C on Demokick a1200/hd (twin of 151368 Reqtools: same $17114 overlay decruncher Hunk 2 overrun copies Hunk 7 over $4/$6c=$14); 227732 guards GB_ROMLOFLIST"
 
 [demozoo.254262]  # Anesthesia
 expect = "plays"
@@ -1233,3 +1232,13 @@ note = "Demokick regression guard: free_node clears corrupt mc_Next without disc
 expect = "plays"
 canary = true
 note = "Demokick regression guard: DOS_COPLIST keeps BPLCON0 at +$8C and WAIT $2C/$FFDF at +$9C/+$A0"
+
+[demozoo.133632]  # oo
+expect = "plays"
+canary = true
+note = "Demokick regression guard: AGA HD boots stage C:AddDataTypes + Devs/Classes DataTypes unconditionally"
+
+[demozoo.183719]  # Techno Breeze
+expect = "plays"
+canary = true
+note = "Demokick regression guard: ivcode_ports/ivcode_exter/VBlank ack safely when low-Chip copy tramples EB_CIAA/EB_INTUI"

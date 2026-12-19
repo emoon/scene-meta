@@ -316,7 +316,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             self.assertEqual((root / "Fonts" / "Topaz" / "11").read_bytes(), b"DEMO-11")
             self.assertEqual((root / "Fonts" / "ruby" / "8").read_bytes(), b"BOOT-RUBY8")
 
-    def test_stage_hd_gates_datatypes_on_requires_workbench(self):
+    def test_stage_hd_stages_datatypes_and_fonts_for_aga_only(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = pathlib.Path(t)
             src = tmp / "src"
@@ -325,17 +325,16 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             v = media.Variant("hd", [], root=str(src), command="demo\n")
             with mock.patch.object(demokick.workbench, "stage_datatypes") as m_dt, \
                     mock.patch.object(demokick.workbench, "stage_fonts") as m_fonts:
-                r_plain = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
+                r_ocs = player.Ready({"title": "T"}, machines.BY_NAME["a500"], v)
                 (tmp / "s1").mkdir()
-                demokick._stage_hd(tmp / "s1" / "hd", r_plain, assign=())
+                demokick._stage_hd(tmp / "s1" / "hd", r_ocs, assign=())
                 m_dt.assert_not_called()
-                m_fonts.assert_called_once_with(tmp / "s1" / "hd")
-                r_wb = player.Ready({"title": "T", "requires": ["workbench"]},
-                                    machines.BY_NAME["a1200"], v)
+                m_fonts.assert_not_called()
+                r_aga = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
                 (tmp / "s2").mkdir()
-                demokick._stage_hd(tmp / "s2" / "hd", r_wb, assign=())
+                demokick._stage_hd(tmp / "s2" / "hd", r_aga, assign=())
                 m_dt.assert_called_once_with(tmp / "s2" / "hd")
-                self.assertEqual(m_fonts.call_count, 2)
+                m_fonts.assert_called_once_with(tmp / "s2" / "hd")
 
     def _floppy_ready(self, entry, machine="a500"):
         v = media.Variant("floppy", ["/tmp/q.adf"])

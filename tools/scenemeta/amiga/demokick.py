@@ -140,9 +140,7 @@ def _stage_hd(root, ready, assign, ffs=True):
     workbench.stage_devs(root, all_libs=True)
     if ready.machine.aga:
         workbench.stage_fonts(root)
-        reqs = ready.entry.get("requires")
-        if reqs and "workbench" in reqs:
-            workbench.stage_datatypes(root)
+        workbench.stage_datatypes(root)
     if ready.variant.command is not None:
         renames = _write_startup_sequence(root, ready.machine, ready.variant.command, assign)
     else:
