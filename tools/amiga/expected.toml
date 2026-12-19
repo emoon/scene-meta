@@ -1213,3 +1213,8 @@ note = "Demokick regression guard: Execute('RUN ...') spawns bg proc in dos_run_
 expect = "plays"
 canary = true
 note = "Demokick regression guard: timer.device SendIO(TR_ADDREQUEST) stays pending on PA_SOFTINT ports"
+
+[demozoo.384810]  # Rubbur
+expect = "plays"
+canary = true
+note = "Demokick regression guard: pre-DOS KS 1.3 scr_alloc_coplist allocates bottom-up (Photon bootblocks at $7EC00)"
