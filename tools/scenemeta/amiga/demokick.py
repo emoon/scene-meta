@@ -141,6 +141,7 @@ def _stage_hd(root, ready, assign, ffs=True):
     if ready.machine.aga:
         workbench.stage_fonts(root)
         workbench.stage_datatypes(root)
+        workbench.stage_ahi(root)
     if ready.variant.command is not None:
         renames = _write_startup_sequence(root, ready.machine, ready.variant.command, assign)
     else:

@@ -298,6 +298,30 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             workbench.stage_datatypes(fresh, boot_dir=boot)
             self.assertEqual((fresh / "c" / "AddDataTypes").read_bytes(), b"ADT")
 
+    def test_stage_ahi_copies_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = pathlib.Path(t)
+            boot = tmp / "boot"
+            (boot / "Devs" / "AHI").mkdir(parents=True)
+            (boot / "Devs" / "AudioModes").mkdir(parents=True)
+            (boot / "Devs" / "ahi.device").write_bytes(b"AHI-DEV")
+            (boot / "Devs" / "AHI" / "paula.audio").write_bytes(b"PAULA-DRV")
+            (boot / "Devs" / "AudioModes" / "PAULA").write_bytes(b"PAULA-MODE")
+            root = tmp / "hd"
+            (root / "devs" / "audiomodes").mkdir(parents=True)
+            (root / "devs" / "ahi.device").write_bytes(b"DEMO-AHI")
+            (root / "devs" / "audiomodes" / "paula").write_bytes(b"DEMO-PAULA")
+            workbench.stage_ahi(root, boot_dir=boot)
+            self.assertEqual((root / "devs" / "ahi.device").read_bytes(), b"DEMO-AHI")
+            self.assertEqual((root / "devs" / "AHI" / "paula.audio").read_bytes(), b"PAULA-DRV")
+            self.assertEqual((root / "devs" / "audiomodes" / "paula").read_bytes(), b"DEMO-PAULA")
+            fresh = tmp / "fresh"
+            fresh.mkdir()
+            workbench.stage_ahi(fresh, boot_dir=boot)
+            self.assertEqual((fresh / "devs" / "ahi.device").read_bytes(), b"AHI-DEV")
+            self.assertEqual((fresh / "devs" / "AHI" / "paula.audio").read_bytes(), b"PAULA-DRV")
+            self.assertEqual((fresh / "devs" / "AudioModes" / "PAULA").read_bytes(), b"PAULA-MODE")
+
     def test_stage_fonts_copies_recursively_without_overwriting(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = pathlib.Path(t)
@@ -324,17 +348,20 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             (src / "demo").write_bytes(b"\x00\x00\x03\xf3" + b"\x00" * 32)
             v = media.Variant("hd", [], root=str(src), command="demo\n")
             with mock.patch.object(demokick.workbench, "stage_datatypes") as m_dt, \
-                    mock.patch.object(demokick.workbench, "stage_fonts") as m_fonts:
+                    mock.patch.object(demokick.workbench, "stage_fonts") as m_fonts, \
+                    mock.patch.object(demokick.workbench, "stage_ahi") as m_ahi:
                 r_ocs = player.Ready({"title": "T"}, machines.BY_NAME["a500"], v)
                 (tmp / "s1").mkdir()
                 demokick._stage_hd(tmp / "s1" / "hd", r_ocs, assign=())
                 m_dt.assert_not_called()
                 m_fonts.assert_not_called()
+                m_ahi.assert_not_called()
                 r_aga = player.Ready({"title": "T"}, machines.BY_NAME["a1200"], v)
                 (tmp / "s2").mkdir()
                 demokick._stage_hd(tmp / "s2" / "hd", r_aga, assign=())
                 m_dt.assert_called_once_with(tmp / "s2" / "hd")
                 m_fonts.assert_called_once_with(tmp / "s2" / "hd")
+                m_ahi.assert_called_once_with(tmp / "s2" / "hd")
 
     def _floppy_ready(self, entry, machine="a500"):
         v = media.Variant("floppy", ["/tmp/q.adf"])

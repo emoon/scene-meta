@@ -1242,3 +1242,8 @@ note = "Demokick regression guard: AGA HD boots stage C:AddDataTypes + Devs/Clas
 expect = "plays"
 canary = true
 note = "Demokick regression guard: ivcode_ports/ivcode_exter/VBlank ack safely when low-Chip copy tramples EB_CIAA/EB_INTUI"
+
+[demozoo.8891]  # Live Axxion - The Showdown
+expect = "plays"
+canary = true
+note = "Demokick regression guard: Int4 dispatches SetIntVector(INTB_AUD0..3) and OpenDevice(ahi.device) prefers real DEVS:ahi.device over ahi_base"

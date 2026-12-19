@@ -381,6 +381,22 @@ def stage_datatypes(root, boot_dir=None):
                       _nested_subdir(root, "libs", "datatypes"), recursive=False)
 
 
+def stage_ahi(root, boot_dir=None):
+    """Stage AHI device, drivers, and audio modes for AGA HD boots."""
+    boot = config.A1200_BOOT if boot_dir is None else pathlib.Path(boot_dir)
+    if not boot.is_dir():
+        return
+    ahi = boot / "Devs" / "ahi.device"
+    devs = subdir(root, "devs")
+    if ahi.is_file() and devs is not None:
+        have = {p.name.lower() for p in devs.iterdir()} if devs.is_dir() else set()
+        _copy_if_missing(ahi, devs, have)
+    copy_missing_tree(boot / "Devs" / "AHI",
+                      _nested_subdir(root, "devs", "AHI"), recursive=False)
+    copy_missing_tree(boot / "Devs" / "AudioModes",
+                      _nested_subdir(root, "devs", "AudioModes"), recursive=False)
+
+
 def _is_scannable_file(path):
     if path.name.lower().endswith(".info"):
         return False
