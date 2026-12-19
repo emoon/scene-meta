@@ -1223,3 +1223,13 @@ note = "Demokick regression guard: pre-DOS KS 1.3 scr_alloc_coplist allocates bo
 expect = "plays"
 canary = true
 note = "Demokick regression guard: _start elevates User-mode $FC00D2 reboot to Supervisor before mach_probe"
+
+[demozoo.3774]  # Multiverse
+expect = "plays"
+canary = true
+note = "Demokick regression guard: free_node clears corrupt mc_Next without discarding valid mc_Bytes tail"
+
+[demozoo.347343]  # Small Workbench Intro
+expect = "plays"
+canary = true
+note = "Demokick regression guard: DOS_COPLIST keeps BPLCON0 at +$8C and WAIT $2C/$FFDF at +$9C/+$A0"
