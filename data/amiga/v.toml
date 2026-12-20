@@ -2158,7 +2158,8 @@ title = "Vittuliukaste -Vittu, pakko kai tää on julkasta ku tuli tehtyä-"
 group = "Poro"
 source = "ai"
 machine = "a1200_060"
-note = "Divide-by-zero (vec5) on 68020/030; runs cleanly through the end on a1200_060."
+result = "crashes-later"
+note = "Hits divide-by-zero (vec5 / divu.w #0,d0) at frame ~5850 on stock KS 3.0 a1200_060 as well as 68020/030 and Demokick."
 
 [demozoo.247637]
 title = "Vitun Munkit"

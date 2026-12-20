@@ -10827,11 +10827,12 @@ area = [320, 284]
 [demozoo.323816]
 title = "Turmoil"
 group = "Zymosis"
-source = "script"
-machine = "a1200_060"
+source = "ai"
+machine = "a500"
 end = 114.3
 ending = "loop"
 area = [320, 178]
+note = "OCS 4K intro previously misfiled under a1200_060 (crashes on both Demokick and KS 3.0); scene.db best machine is a500."
 
 [demozoo.224037]
 title = "Turn Around"

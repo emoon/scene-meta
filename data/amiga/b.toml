@@ -3730,10 +3730,12 @@ area = [352, 276]
 [demozoo.229855]
 title = "Bitch Intro"
 group = "Cabe"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 end = 144.8
 ending = "loop"
 area = [320, 272]
+note = "Hits vec3 on a500 (with slow RAM); passes cleanly on a500_512k."
 
 [demozoo.253717]
 title = "Bitch-tro"

@@ -214,11 +214,12 @@ area = [744, 260]
 [demozoo.19432]
 title = "Yet Another Fourty K (YAFK)"
 group = "Nature"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 end = 169.8
 ending = "exit"
 area = [640, 256]
+note = "Hits vec4 on a1200 (chip only); passes cleanly on a1200_fast."
 
 [demozoo.262507]
 title = "Yet Another Great Disk"

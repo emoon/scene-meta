@@ -3443,9 +3443,10 @@ area = [320, 280]
 [demozoo.224067]
 title = "Guardian Snail"
 group = "Kefrens.."
-source = "script"
+source = "ai"
 machine = "a500_512k"
-area = [640, 266]
+result = "broken"
+note = "Decrunched hunk 3 has a 13.8 KB NOP sled into hardcoded jmp $14000.l with nothing loaded there; fails 10/11 runs on stock KS in scene.db."
 
 [demozoo.279664]
 title = "Gubbstar"

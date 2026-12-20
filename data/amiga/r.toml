@@ -1815,9 +1815,10 @@ area = [368, 247]
 [demozoo.8407]
 title = "Recycled"
 group = "Ephidrena"
-source = "script"
-machine = "a1200_060"
-area = [320, 256]
+source = "ai"
+machine = "a1200"
+result = "broken"
+note = "Archive is missing p61.intro; P61_Init underflows d1=0 to $ffff and wipes the stack (scene.db best machine is a1200)."
 
 [demozoo.270678]
 title = "Recycled aka Arkihuolesi Kaikki Heitae"

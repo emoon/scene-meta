@@ -244,9 +244,9 @@ area = [352, 284]
 [demozoo.229204]
 title = "Pack Preview"
 group = "Psycho"
-source = "script"
-machine = "a500_512k"
+source = "ai"
 area = [320, 256]
+note = "Crashes at $7f7d2 (top of 512K chip) on a500_512k; passes on default a500 (512K chip + 512K slow)."
 
 [demozoo.230927]
 title = "Pack Preview"
@@ -7281,10 +7281,12 @@ area = [320, 256]
 [demozoo.206636]
 title = "Psygnosis Demo"
 group = "Impact Inc."
-source = "script"
+source = "ai"
+machine = "a500_512k"
 end = 534.9
 ending = "loop"
 area = [640, 256]
+note = "Hits vec4 on a500 (with slow RAM); passes cleanly on a500_512k."
 
 [demozoo.41048]
 title = "Psygoworld"

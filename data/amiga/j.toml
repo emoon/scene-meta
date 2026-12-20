@@ -420,9 +420,11 @@ area = [640, 256]
 [demozoo.224778]
 title = "Jergen Puckel"
 group = "CP-Dezajn"
-source = "script"
+source = "ai"
 machine = "a500_ks12"
 boot = "floppy"
+result = "crashes-later"
+note = "Demo bug: c2a6d8 bsr.w $c2a8d0 pushes a stray return address (other paths use beq.w), shifting movem.l (a7)+ by 4 bytes so rts jumps into entry_a5 (vec4). Fails on 15/16 scene.db runs."
 
 [demozoo.214320]
 title = "Jerry the Jolly Giraffe"
@@ -527,10 +529,10 @@ area = [320, 255]
 [demozoo.19049]
 title = "JFK"
 group = "EMS Design"
-source = "script"
+source = "ai"
 machine = "a1200"
-runs_best_on = "a1200_060"
-area = [640, 256]
+result = "crashes-later"
+note = "mt_init zeroes 'FORM' at $63310 on empty sample 22; stock KS 3.0 hits the same trap #0 (vec32) at frame 2393 (parks in timer.device/ReadEClock with bpl_active=1)."
 
 [demozoo.233826]
 title = "Jim Power - Preview"

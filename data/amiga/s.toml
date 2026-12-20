@@ -5427,8 +5427,10 @@ area = [320, 210]
 [demozoo.247870]
 title = "Skunktro 10"
 group = "Skunk"
-source = "script"
+source = "ai"
+machine = "a500_512k"
 area = [319, 172]
+note = "Hits vec3 on a500 (with slow RAM); passes cleanly on a500_512k."
 
 [demozoo.247871]
 title = "Skunktro 2 - Unlimited Erection"
@@ -10715,11 +10717,12 @@ area = [736, 287]
 [demozoo.241798]
 title = "Static Chaos 2 Years of Json - Anniversary Dentro"
 group = "Dreamline Designs"
-source = "script"
-machine = "a1200"
+source = "ai"
+machine = "a1200_fast"
 runs_best_on = "a1200_060"
 run = "2Years"
 area = [320, 256]
+note = "Needs Fast RAM (Twist.exe hunk[7] is 2.50 MB > 2 MB Chip). Verified passing on a1200_fast and a1200_030."
 
 [demozoo.238985]
 title = "Static Electric"
