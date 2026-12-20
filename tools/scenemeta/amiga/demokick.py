@@ -32,7 +32,8 @@ from ..core.expected import parse as parse_expected
 from ..core.export import default_machine
 from . import (config, demokick_telemetry, emulator, hdf,
                machines, media, player, verdict, workbench)
-from .demokick_store import DB, DEFAULT_DB, TestResult, report  # noqa: F401
+from . import demokick_store
+from .demokick_store import DB, DEFAULT_DB, TestResult  # noqa: F401
 from .demokick_telemetry import (  # noqa: F401
     DB_ERR, DB_MAGIC, DB_STEP_RUN, GURU_MAGIC, PARK_PC,
 )
@@ -558,12 +559,24 @@ def _slice_entries(items, limit, sample, seed):
     return items[:limit] if limit else items
 
 
-def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
-                    canary_only=False, assign_only=False, limit=None,
-                    sample=None, seed=1):
+def _playable_entries(data):
     all_e = core_entries.all_entries(data)
     default = default_machine(data)
     playable = {p: e for p, e in all_e.items() if "result" not in e}
+    return all_e, playable, default
+
+
+def report(db_path=DEFAULT_DB, log=print, *, data_dir=None):
+    data_dir = config.DATA_DIR if data_dir is None else data_dir
+    _, playable, default = _playable_entries(data_dir)
+    return demokick_store.report(
+        db_path, log=log, active_entries=playable, default_machine=default)
+
+
+def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
+                    canary_only=False, assign_only=False, limit=None,
+                    sample=None, seed=1):
+    all_e, playable, default = _playable_entries(data)
     if ids:
         todo = {p: playable[p] for p in ids if p in playable}
     elif expected_only or canary_only:
@@ -653,12 +666,16 @@ def _run_pool(work, jobs, db_target, log):
         f" ({100.0 * pass_n / done_n:.1f}%), {fail_n} fail, {err_n} error")
 
 
-def _drop_done(items, db_path, md5, again):
+def _drop_done(items, db_path, md5, again, default=None):
     if again:
         return items
     with DB(db_path) as db:
-        done = db.done_ids(md5)
-    return [(p, e) for p, e in items if p not in done]
+        if default is None:
+            done = db.done_ids(md5)
+            return [(p, e) for p, e in items if p not in done]
+        done = db.done_machines(md5)
+    return [(p, e) for p, e in items
+            if done.get(p) != e.get("machine", default)]
 
 
 def _resolve_rom(rom):
@@ -696,7 +713,7 @@ def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
         expected_only=expected_only, canary_only=canary_only,
         assign_only=assign_only, limit=limit, sample=sample)
     selected_ids = [p for p, _ in selected]
-    items = _drop_done(selected, db_path, md5, again)
+    items = _drop_done(selected, db_path, md5, again, default=default)
     if not items:
         log("Nothing to run (all selected entries already recorded for this ROM).")
         return _strict_exit(selected_ids, db_path, md5, log) if strict else 0

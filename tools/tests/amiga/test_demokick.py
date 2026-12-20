@@ -514,6 +514,38 @@ class DbAndWorkerTest(unittest.TestCase):
         self.assertEqual(res.verdict, "error")
         self.assertIn("RuntimeError: kaboom", res.reason)
 
+    def test_stale_rows_filtered_in_report_and_requeued_on_machine_change(self):
+        def _res(pid, machine, passed=True, reason="pass"):
+            return demokick.TestResult(
+                pid, f"T{pid}", machine, "hd", passed,
+                "works" if passed else "crash", None if passed else "guru:vec4",
+                reason, 36 if passed else 0, 1.0, {})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = pathlib.Path(tmp) / "dk.db"
+            with demokick.DB(p) as db:
+                db.put(_res(1, "a500", passed=True), "md5a")
+                db.put(_res(2, "a1200", passed=False, reason="crash:guru:vec4"), "md5a")
+                db.put(_res(3, "a1200", passed=False, reason="crash:guru:vec4"), "md5a")
+                self.assertEqual(db.done_machines("md5a"),
+                                 {1: "a500", 2: "a1200", 3: "a1200"})
+
+            active = {1: {"title": "T1"}, 2: {"title": "T2", "machine": "a1200_fast"}}
+            todo = demokick._drop_done(
+                sorted(active.items()), p, "md5a", again=False, default="a500")
+            self.assertEqual([pid for pid, _ in todo], [2])
+
+            lines = []
+            demokick.demokick_store.report(
+                p, log=lines.append, active_entries=active, default_machine="a500")
+            out = "\n".join(lines)
+            self.assertIn("1/1 pass (100.0%)", out)
+            self.assertIn("2 stale row(s) skipped", out)
+
+            with demokick.DB(p) as db:
+                self.assertEqual(db.prune_stale(active, "a500"), 2)
+                self.assertEqual([r[0] for r in db.all_rows()], [1])
+
 
 class Copper2VerdictTest(unittest.TestCase):
     def _log(self, count, *, cop2lc=0x70000, shots=None):

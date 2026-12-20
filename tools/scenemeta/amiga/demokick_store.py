@@ -71,6 +71,26 @@ class DB:
             rows = self.con.execute("select prod_id from result")
         return {r[0] for r in rows}
 
+    def done_machines(self, rom_md5):
+        rows = self.con.execute(
+            "select prod_id, machine from result where rom_md5 = ?", (rom_md5,))
+        return {r[0]: r[1] for r in rows}
+
+    def prune_stale(self, active_entries, default_machine):
+        """Delete rows not playable in ``active_entries`` or whose machine changed."""
+        stale = [
+            prod_id for prod_id, machine in self.con.execute(
+                "select prod_id, machine from result")
+            if prod_id not in active_entries
+            or machine != active_entries[prod_id].get("machine", default_machine)
+        ]
+        if stale:
+            self.con.executemany(
+                "delete from result where prod_id = ?",
+                ((pid,) for pid in stale))
+            self.con.commit()
+        return len(stale)
+
     def put(self, res, rom_md5):
         now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         self.con.execute(
@@ -125,18 +145,34 @@ def _log_group_table(log, title, groups, width):
     log("")
 
 
-def report(db_path=DEFAULT_DB, log=print):
+def report(db_path=DEFAULT_DB, log=print, *, active_entries=None,
+           default_machine=None):
     with DB(db_path) as db:
         rows = db.all_rows()
     if not rows:
         log("No results recorded yet.")
         return
+    stale = 0
+    if active_entries is not None:
+        fresh = [
+            r for r in rows
+            if r[0] in active_entries
+            and (default_machine is None
+                 or r[2] == active_entries[r[0]].get("machine", default_machine))
+        ]
+        stale = len(rows) - len(fresh)
+        rows = fresh
+        if not rows:
+            log(f"No current results recorded ({stale} stale row(s) skipped).")
+            return
     total = len(rows)
     passed = sum(r[4] for r in rows)
     errors = sum(1 for r in rows if r[5] == "error")
     failed = total - passed - errors
     log(f"Demokick results ({db_path}): {passed}/{total} pass"
         f" ({100.0 * passed / total:.1f}%), {failed} fail, {errors} error")
+    if stale:
+        log(f"({stale} stale row(s) skipped: quarantined, removed, or machine changed in data/amiga)")
     log("")
 
     by_machine, by_kind, by_reason = _tally_rows(rows)
