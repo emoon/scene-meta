@@ -165,6 +165,7 @@ area = [384, 256]
 title = "Raccadab"
 group = "Defiance"
 source = "script"
+machine = "a500_1mb"
 end = 412.6
 ending = "exit"
 area = [800, 534]

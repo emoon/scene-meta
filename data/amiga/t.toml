@@ -8234,6 +8234,7 @@ group = "Phase Truce"
 source = "script"
 machine = "a1200"
 runs_best_on = "a1200_060"
+run = "Together.exe"
 end = 118.3
 ending = "exit"
 area = [320, 256]

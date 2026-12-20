@@ -7366,6 +7366,7 @@ area = [320, 200]
 title = "From Lap to Lap"
 group = "FiNitY"
 source = "script"
+machine = "a500_1mb"
 end = 165.7
 ending = "exit"
 area = [320, 179]

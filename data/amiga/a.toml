@@ -5313,6 +5313,7 @@ title = "Anger Is A Gift"
 group = "Kiki Productions"
 source = "script"
 machine = "a1200_fast"
+run = "Anger.exe"
 end = 160.8
 ending = "exit"
 area = [320, 255]

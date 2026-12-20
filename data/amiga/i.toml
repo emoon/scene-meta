@@ -617,7 +617,6 @@ area = [352, 275]
 title = "Illusion Pictures"
 group = "Terminators / Fluid Design"
 source = "script"
-machine = "a1200"
 end = 21.0
 ending = "still"
 area = [624, 144]

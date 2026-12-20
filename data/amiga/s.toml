@@ -3666,7 +3666,7 @@ area = [335, 215]
 title = "ShutUp!"
 group = "Jam"
 source = "script"
-machine = "a1200_fast"
+machine = "a1200_030"
 runs_best_on = "a1200_060"
 end = 117.2
 ending = "exit"
@@ -5569,6 +5569,7 @@ area = [320, 249]
 title = "Skyline BBS Intro"
 group = "C.a.s.a.-N.o.v.a."
 source = "script"
+machine = "a500_512k"
 area = [336, 207]
 
 [demozoo.254516]

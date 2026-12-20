@@ -4484,6 +4484,7 @@ area = [352, 248]
 title = "New Stuff"
 group = "Fast Team"
 source = "script"
+machine = "a500_1mb"
 boot = "floppy"
 area = [640, 256]
 
