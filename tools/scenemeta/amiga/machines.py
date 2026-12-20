@@ -146,6 +146,14 @@ LADDER = (
             + _FAST_CPU + "z3mem_size=32\n",
             True, "A1200 68030 + 68882, AGA, KS3.0, 2M chip + 32M fast",
             aga_era=True),
+    # Unthrottled 68030 (cpu_speed=max) for productions whose timing stalls
+    # on paced 50 MHz 030 and fail on 060 (e.g. Twisted).
+    Machine("a1200_030_fast", "kick30.rom",
+            "cpu_type=68030\ncpu_model=68030\nfpu_model=68882\n"
+            "cpu_speed=max\n"
+            + _FAST_CPU + "z3mem_size=32\n",
+            True, "A1200 68030 + 68882 (unthrottled), AGA, KS3.0, 2M chip + 32M fast",
+            aga_era=True),
     Machine("a1200_060", "kick30.rom",
             "cpu_type=68060\ncpu_model=68060\nfpu_model=68060\ncpu_speed=max\n"
             + _FAST_CPU + _JIT + "z3mem_size=64\n",

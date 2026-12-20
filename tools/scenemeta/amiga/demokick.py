@@ -278,7 +278,7 @@ def _with_guru_peeks(cmds):
     return out
 
 
-_SLOW_TIMEOUT_MACHINES = frozenset(("a1200_030", "a1200_060", "a1200_060_ks31"))
+_SLOW_TIMEOUT_MACHINES = frozenset(("a1200_030", "a1200_030_fast", "a1200_060", "a1200_060_ks31"))
 
 
 def _run_timeout(machine, run_frames):

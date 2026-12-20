@@ -96,6 +96,16 @@ chip = "2M"
 drives = 1
 fast = "32M"
 
+[a1200_030_fast]
+description = "A1200 with unthrottled 68030 + 68882, 32M fast"
+cpu = "68030"
+fpu = "68882"
+chipset = "aga"
+kickstart = "3.0"
+chip = "2M"
+drives = 1
+fast = "32M"
+
 [a1200_060]
 description = "A1200 with 68060, 64M fast"
 cpu = "68060"

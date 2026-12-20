@@ -38,7 +38,7 @@ class LadderTest(unittest.TestCase):
 
     def test_aga_only_tries_only_aga_rungs(self):
         n = names(machines.ladder_for(True, self.roms("kick12.rom")))
-        self.assertEqual(n, ["a1200", "a1200_fast", "a1200_030", "a1200_060"])
+        self.assertEqual(n, ["a1200", "a1200_fast", "a1200_030", "a1200_030_fast", "a1200_060"])
 
     def test_chip_only_a500_comes_after_the_slow_ram_ones(self):
         # A new rung must not change what already works further down.
@@ -86,9 +86,9 @@ class LadderTest(unittest.TestCase):
 
     def test_ks31_rungs_are_optional_at_top_of_ladder(self):
         without = names(machines.ladder_for(True, self.roms()))
-        self.assertEqual(without, ["a1200", "a1200_fast", "a1200_030", "a1200_060"])
+        self.assertEqual(without, ["a1200", "a1200_fast", "a1200_030", "a1200_030_fast", "a1200_060"])
         with_31 = names(machines.ladder_for(True, self.roms("kick31.rom")))
-        self.assertEqual(with_31, ["a1200", "a1200_fast", "a1200_030", "a1200_060",
+        self.assertEqual(with_31, ["a1200", "a1200_fast", "a1200_030", "a1200_030_fast", "a1200_060",
                                    "a1200_ks31", "a1200_060_ks31"])
         self.assertIn("chipset_compatible=A1200\n",
                       machines.uae_text(machines.BY_NAME["a1200"]))
@@ -117,6 +117,12 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("cpu_speed=real\n", text)
         self.assertIn("cpu_throttle=500.0\n", text)
         self.assertNotIn("cpu_speed=max\n", text)
+
+    def test_a1200_030_fast_is_unthrottled(self):
+        text = machines.uae_text(machines.BY_NAME["a1200_030_fast"])
+        self.assertIn("cpu_type=68030\n", text)
+        self.assertIn("cpu_speed=max\n", text)
+        self.assertNotIn("cpu_throttle=", text)
 
     def test_a1200_060_presets_enable_jit_keys(self):
         for name in ("a1200_060", "a1200_060_ks31"):
@@ -154,11 +160,11 @@ class StartTest(LadderTest):
 
     def test_the_rungs_above_a_known_machine_stay(self):
         n = names(machines.ladder_for(False, self.roms(), start="a1200"))
-        self.assertEqual(n, ["a1200", "a1200_fast", "a1200_030", "a1200_060"])
+        self.assertEqual(n, ["a1200", "a1200_fast", "a1200_030", "a1200_030_fast", "a1200_060"])
 
     def test_start_follows_the_aga_only_order(self):
         n = names(machines.ladder_for(True, self.roms(), start="a1200_fast"))
-        self.assertEqual(n, ["a1200_fast", "a1200_030", "a1200_060"])
+        self.assertEqual(n, ["a1200_fast", "a1200_030", "a1200_030_fast", "a1200_060"])
 
     def test_an_unknown_start_changes_nothing(self):
         d = self.roms()
