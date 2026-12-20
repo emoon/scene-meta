@@ -3550,6 +3550,8 @@ machine = "a1200_fast"
 end = 144.5
 ending = "still"
 area = [320, 263]
+result = "broken"
+note = "cruncher output overlaps its own code (illegal opcode at $14D4C vs $1F064); crashes on stock KS a500, a500_1mb, and a1200"
 
 [demozoo.262548]
 title = "Extremely Shit"
