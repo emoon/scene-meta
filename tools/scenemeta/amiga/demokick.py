@@ -280,6 +280,25 @@ def _with_guru_peeks(cmds):
 
 _SLOW_TIMEOUT_MACHINES = frozenset(("a1200_030", "a1200_030_fast", "a1200_060", "a1200_060_ks31"))
 
+# Slow-world ExecBase ($C00276) bottoms at $C00000 (-630). Demokick's
+# .chk_linef handler (rom/exec_intr.asm) intercepts Line-F (vec 11) at exact
+# 6-byte LVO slots in [-6*155, -6*106] ($BFFED4..$BFFFFA) and dispatches them
+# to exec_lvo_tail (e.g. CacheControl -648 -> RetZero) without guruing.
+_EXECBASE_SLOW = 0xC00276
+_EXEC_LVO_TAIL_LO = _EXECBASE_SLOW - 6 * 155
+_EXEC_LVO_TAIL_HI = _EXECBASE_SLOW - 6 * 106
+
+
+def _is_handled_slow_exec_linef(event, eb):
+    if eb != _EXECBASE_SLOW or event.get("event") != "exception" or event.get("vec") != 11:
+        return False
+    raw_pc = event.get("pc")
+    try:
+        pc = int(raw_pc, 16) if isinstance(raw_pc, str) else int(raw_pc)
+    except (TypeError, ValueError):
+        return False
+    return _EXEC_LVO_TAIL_LO <= pc <= _EXEC_LVO_TAIL_HI and (_EXECBASE_SLOW - pc) % 6 == 0
+
 
 def _run_timeout(machine, run_frames):
     """Wall-clock timeout (seconds), doubled for heavier 68030/68060 presets."""
@@ -329,6 +348,9 @@ def _run_once(ready, run_frames, acts, opts):
         guru, guru_frame = demokick_telemetry.parse_guru_onset(ran[0])
         if guru is not None and guru_frame is not None:
             guru["frame"] = guru_frame
+        if guru is None and log.events:
+            log.events = [e for e in log.events
+                          if not _is_handled_slow_exec_linef(e, eb)]
         sseq_retry = demokick_telemetry.parse_sseq_retry(ran[0])
         dos_lastrc = demokick_telemetry.parse_dos_lastrc(ran[0])
         db_res = demokick_telemetry.parse_db_results(ran[0])

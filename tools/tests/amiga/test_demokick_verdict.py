@@ -614,5 +614,26 @@ class EntryContextVerdictTest(unittest.TestCase):
         self.assertIsNone(res_crash.crash)
 
 
+class HandledSlowExecLineFTest(unittest.TestCase):
+    def test_matches_only_aligned_slow_world_tail_linef(self):
+        ev = {"event": "exception", "vec": 11, "pc": "bfffee", "frame": 1104}
+        self.assertTrue(demokick._is_handled_slow_exec_linef(ev, 0xC00276))
+        self.assertFalse(demokick._is_handled_slow_exec_linef(ev, 0x1FC000))
+        self.assertFalse(demokick._is_handled_slow_exec_linef(
+            {"event": "exception", "vec": 4, "pc": "bfffee"}, 0xC00276))
+        self.assertFalse(demokick._is_handled_slow_exec_linef(
+            {"event": "exception", "vec": 11, "pc": "bfffef"}, 0xC00276))
+        self.assertFalse(demokick._is_handled_slow_exec_linef(
+            {"event": "exception", "vec": 11, "pc": "bffece"}, 0xC00276))
+        self.assertFalse(demokick._is_handled_slow_exec_linef(
+            {"event": "exception", "vec": 11, "pc": "c00000"}, 0xC00276))
+        self.assertFalse(demokick._is_handled_slow_exec_linef(
+            {"event": "exception", "vec": 11, "pc": None}, 0xC00276))
+        self.assertTrue(demokick._is_handled_slow_exec_linef(
+            {"event": "exception", "vec": 11, "pc": "bffed4"}, 0xC00276))
+        self.assertTrue(demokick._is_handled_slow_exec_linef(
+            {"event": "exception", "vec": 11, "pc": "bffffa"}, 0xC00276))
+
+
 if __name__ == "__main__":
     unittest.main()
