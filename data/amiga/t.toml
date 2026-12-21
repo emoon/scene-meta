@@ -2700,6 +2700,8 @@ source = "script"
 end = 792.3
 ending = "loop"
 area = [320, 256]
+result = "broken"
+note = "bootblock/disk infected (Revenge Bootloader! + IRAK block encryption + l/Disk-Validator hook); excluded from testing"
 
 [demozoo.232431]
 title = "The Deep Dentro"

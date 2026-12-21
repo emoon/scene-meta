@@ -9269,6 +9269,8 @@ source = "script"
 end = 661.1
 ending = "loop"
 area = [320, 272]
+result = "broken"
+note = "infected disk (same IRAK block encryption + 1848 B l/Disk-Validator hook as 194537); excluded from testing"
 
 [demozoo.190487]
 title = "Spidy"
