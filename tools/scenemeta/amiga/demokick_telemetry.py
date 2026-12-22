@@ -1,5 +1,8 @@
 """Demokick ROM low-memory telemetry parsing and active-loader heuristics."""
 
+import functools
+import pathlib
+import re
 import struct
 
 from . import emulator, verdict
@@ -183,3 +186,39 @@ def active_cpu_precalc(log):
     if len(tail_pcs) < 2:
         return False
     return any(not verdict.in_rom(pc) and pc != PARK_PC for pc in tail_pcs)
+
+
+_MAP_SYM_RE = re.compile(r"^\s+0x([0-9a-fA-F]+)\s+(\S+):")
+
+
+@functools.lru_cache(maxsize=8)
+def hd_wait_drq_range(rom_path):
+    """Return ``(start, end)`` of ``hd_wait_drq`` from sibling ``demokick.map``, or None."""
+    if not rom_path:
+        return None
+    map_path = pathlib.Path(rom_path).with_suffix(".map")
+    if not map_path.is_file():
+        return None
+    syms = []
+    try:
+        text = map_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        m = _MAP_SYM_RE.match(line)
+        if m:
+            syms.append((int(m.group(1), 16), m.group(2)))
+    syms.sort()
+    for i, (addr, name) in enumerate(syms):
+        if name == "hd_wait_drq":
+            end = next((a for a, _ in syms[i + 1:] if a > addr), None)
+            return (addr, end) if end is not None else None
+    return None
+
+
+def active_hd_loader(log, hd_drq_range):
+    """True when recent samples sit inside Demokick's ``hd_wait_drq`` loop."""
+    if not hd_drq_range:
+        return False
+    lo, hi = hd_drq_range
+    return any(lo <= s.pc < hi for s in log.samples[-8:])

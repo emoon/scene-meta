@@ -69,6 +69,63 @@ class BoundedLoadExtensionTest(unittest.TestCase):
             _outcome(self._log(), v, run_frames=demokick.EXTENDED_LOAD_FRAMES, db_res=db_res),
             demokick.EXTENDED_LOAD_FRAMES))
 
+    def test_extends_active_hd_wait_drq_from_sibling_map(self):
+        with tempfile.TemporaryDirectory() as td:
+            rom = pathlib.Path(td) / "demokick.rom"
+            rom.write_bytes(b"")
+            (pathlib.Path(td) / "demokick.map").write_text(
+                "  0x00f8db58 hd_wait_ready: local reloc, size 0\n"
+                "  0x00f8db7a hd_wait_drq: local reloc, size 0\n"
+                "  0x00f8dba2 hd_probe_board: local reloc, size 0\n",
+                encoding="utf-8",
+            )
+            v = verdict.Verdict("no-activity", 0)
+            # Half-open [lo, hi): lo included, hi excluded.
+            self.assertTrue(demokick._should_extend_outcome(
+                _outcome(self._log(last_dma=-1, pc=0x00F8DB7A), v),
+                demokick.EXTENDED_LOAD_FRAMES,
+                rom_path=str(rom),
+            ))
+            self.assertFalse(demokick._should_extend_outcome(
+                _outcome(self._log(last_dma=-1, pc=0x00F8DBA2), v),
+                demokick.EXTENDED_LOAD_FRAMES,
+                rom_path=str(rom),
+            ))
+            # Only the last 8 samples are checked.
+            old_only = self._log(last_dma=-1, pc=0x00F8DB58)
+            old_only.samples[-9] = old_only.samples[-9].__class__(
+                **{**old_only.samples[-9].__dict__, "pc": 0x00F8DB84})
+            self.assertFalse(demokick._should_extend_outcome(
+                _outcome(old_only, v),
+                demokick.EXTENDED_LOAD_FRAMES,
+                rom_path=str(rom),
+            ))
+            in_window = self._log(last_dma=-1, pc=0x00F8DB58)
+            in_window.samples[-8] = in_window.samples[-8].__class__(
+                **{**in_window.samples[-8].__dict__, "pc": 0x00F8DB84})
+            self.assertTrue(demokick._should_extend_outcome(
+                _outcome(in_window, v),
+                demokick.EXTENDED_LOAD_FRAMES,
+                rom_path=str(rom),
+            ))
+
+    def test_run_with_extensions_forwards_rom_path(self):
+        v = verdict.Verdict("no-activity", 0)
+        out = _outcome(self._log(last_dma=-1, pc=0x00F8DB84), v)
+        ready = player.Ready(
+            {"title": "T", "machine": "a1200_060"},
+            machines.BY_NAME["a1200_060"],
+            media.Variant("hd", []),
+        )
+        opts = mock.Mock(
+            rom_path="/tmp/demokick.rom", no_jit=False,
+            early_probe=False, interval=demokick.DEFAULT_INTERVAL,
+        )
+        with mock.patch.object(demokick, "_run_attempt", return_value=out), \
+                mock.patch.object(demokick, "_should_extend_outcome", return_value=False) as ext:
+            demokick._run_with_extensions(ready, (), opts, 9000)
+        ext.assert_called_once_with(out, demokick.EXTENDED_LOAD_FRAMES, rom_path="/tmp/demokick.rom")
+
 
 class AdaptUaeAndJitTest(unittest.TestCase):
     def test_no_jit_keeps_fpu_strict_and_pins_deterministic_pacing(self):

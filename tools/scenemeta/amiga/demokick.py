@@ -225,7 +225,7 @@ def _extended_load_limit(machine, opts):
     return EXTENDED_LOAD_FRAMES
 
 
-def _should_extend_outcome(out, max_frames):
+def _should_extend_outcome(out, max_frames, rom_path=None):
     if out.verdict_obj.verdict != "no-activity" or out.crash is not None:
         return False
     if out.run_frames >= max_frames or not out.log.samples:
@@ -233,6 +233,9 @@ def _should_extend_outcome(out, max_frames):
     if out.log.samples[-1].pc == PARK_PC or out.sseq_retry > 0:
         return False
     return (demokick_telemetry.active_floppy_loader(out.log, out.run_frames, out.db_res)
+            or demokick_telemetry.active_hd_loader(
+                out.log,
+                demokick_telemetry.hd_wait_drq_range(rom_path) if rom_path else None)
             or demokick_telemetry.active_cpu_precalc(out.log))
 
 
@@ -436,7 +439,7 @@ def _run_with_extensions(ready, acts, opts, base_frames):
     if _early_probe_window(out, opts, has_inserts):
         return _probe_early_park(ready, acts, opts, out)
     max_frames = _extended_load_limit(ready.machine, opts)
-    if not has_inserts and _should_extend_outcome(out, max_frames):
+    if not has_inserts and _should_extend_outcome(out, max_frames, rom_path=opts.rom_path):
         return dataclasses.replace(
             _run_attempt(ready, max_frames, acts, opts), extended=True)
     return out

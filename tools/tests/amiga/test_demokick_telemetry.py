@@ -1,7 +1,9 @@
 """Unit tests for Demokick low-memory telemetry decoding and clean-park checks."""
 
 import json
+import pathlib
 import struct
+import tempfile
 import unittest
 
 from scenemeta.amiga import demokick_telemetry
@@ -122,6 +124,45 @@ class BootCountersAndCleanParkTest(unittest.TestCase):
         self.assertFalse(demokick_telemetry.is_clean_park(err, 0))
 
         self.assertFalse(demokick_telemetry.is_clean_park(None, 0))
+
+
+class HdWaitDrqRangeTest(unittest.TestCase):
+    def _rom_with_map(self, td, map_text):
+        rom = pathlib.Path(td) / "demokick.rom"
+        rom.write_bytes(b"")
+        if map_text is not None:
+            pathlib.Path(td).joinpath("demokick.map").write_text(map_text, encoding="utf-8")
+        return str(rom)
+
+    def test_empty_or_missing_rom_path_returns_none(self):
+        self.assertIsNone(demokick_telemetry.hd_wait_drq_range(None))
+        self.assertIsNone(demokick_telemetry.hd_wait_drq_range(""))
+
+    def test_missing_map_and_missing_symbol_return_none(self):
+        with tempfile.TemporaryDirectory() as td:
+            rom = self._rom_with_map(td, None)
+            self.assertIsNone(demokick_telemetry.hd_wait_drq_range(rom))
+        with tempfile.TemporaryDirectory() as td:
+            rom = self._rom_with_map(td, "  0x00f8db58 hd_wait_ready: local reloc, size 0\n")
+            self.assertIsNone(demokick_telemetry.hd_wait_drq_range(rom))
+
+    def test_last_symbol_returns_none(self):
+        with tempfile.TemporaryDirectory() as td:
+            rom = self._rom_with_map(td, "  0x00f8db7a hd_wait_drq: local reloc, size 0\n")
+            self.assertIsNone(demokick_telemetry.hd_wait_drq_range(rom))
+
+    def test_skips_alias_at_same_address(self):
+        with tempfile.TemporaryDirectory() as td:
+            rom = self._rom_with_map(
+                td,
+                "  0x00f8db7a hd_wait_drq: local reloc, size 0\n"
+                "  0x00f8db7a hd_wait_drq_alias: local reloc, size 0\n"
+                "  0x00f8dba2 hd_probe_board: local reloc, size 0\n",
+            )
+            self.assertEqual(
+                demokick_telemetry.hd_wait_drq_range(rom),
+                (0x00F8DB7A, 0x00F8DBA2),
+            )
 
 
 if __name__ == "__main__":
