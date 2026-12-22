@@ -7533,8 +7533,10 @@ area = [352, 280]
 [demozoo.7242]
 title = "Mint"
 group = "Teenage Crime"
-source = "script"
+source = "ai"
 machine = "a1200"
+result = "unsupported"
+note = "Requires unshipped AMOS.library (V2.00 or over): tcm-mint.dat extracts main.bin and mathtrans.library, and TCM-Mint.adf has an empty libs/ directory."
 area = [736, 568]
 
 [demozoo.34512]
