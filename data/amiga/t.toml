@@ -11126,8 +11126,9 @@ group = "Tristar and Red Sector Inc."
 source = "ai"
 machine = "a1200_030"
 boot = "hd"
-run = "Tp.exe"
+run = "TwinPeaks/TwinPeaks"
 area = [656, 256]
+note = "TRSI-TwinPeaksTP.lha is an incomplete beta missing chrome.exe and other parts; TwinPeaks/TwinPeaks selects the complete trsi-tp1..3.lha set"
 
 [demozoo.262959]
 title = "Twin Peaks Vol. 4 Intro"
