@@ -463,11 +463,19 @@ def _had_prepark_audio(log, idle_pc):
                for s in log.samples[:-1])
 
 
+def _sustained_prepark_audio(log, idle_pc):
+    return sum(
+        not s.box and not _at_idle(s.pc, idle_pc) and audio_on(s.dmacon)
+        for s in log.samples[:-1]) >= WORKS_ALIVE
+
+
 def _clean_park_activity(log, flags, alive_before, clean_park):
     if _had_custom_prepark_frame(log, clean_park):
         return True
     if alive_before >= 2 and any(audio_on(s.dmacon)
                                  for f, s in zip(flags, log.samples) if f):
+        return True
+    if _sustained_prepark_audio(log, clean_park):
         return True
     return alive_before >= CONSOLE_SHORT_ALIVE and log.stdout_bytes >= CONSOLE_SHORT_STDOUT
 

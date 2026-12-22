@@ -161,6 +161,19 @@ class SystemCopperFalsePositiveTest(unittest.TestCase):
             s.pc = 0x500
         self.assertEqual(classify_verdict(lg_park), "no-activity")
 
+        # Sustained blank system-copper audio (>= WORKS_ALIVE) before a clean park
+        # is an intentional audio-only executable music demo (136068 Do It - You Do It!).
+        lg_mus = shown("." + "a" * 10 + "." * 3)
+        lg_mus.system_copper = frozenset((0xF00, 0xA9E8))
+        lg_mus.park_pc, lg_mus.park_ok = 0x500, True
+        for s in lg_mus.samples:
+            s.cop1lc = 0xA9E8
+        for s in lg_mus.samples[1:11]:
+            s.dmacon, s.bplcon0, s.bpl_active, s.shot = 0x3CF, 0x200, False, "blue"
+        for s in lg_mus.samples[11:]:
+            s.pc = 0x500
+        self.assertEqual(classify_verdict(lg_mus), "works-short")
+
     def test_has_os_precalc_progress_distinguishes_ram_loader_from_rom_cursor(self):
         ram_loader = shown("c" * 12).samples
         for s in ram_loader:
