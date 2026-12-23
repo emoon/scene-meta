@@ -1,8 +1,9 @@
 """Unit tests for Demokick HD/floppy staging, bounded loading extensions,
 and canary/strict regression gates."""
 
+import json
 import pathlib
-import sqlite3
+import signal
 import tempfile
 import unittest
 from unittest import mock
@@ -553,16 +554,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
                 demokick._stage_hd(staged, ready, assign=())
 
 
-class DbAndWorkerTest(unittest.TestCase):
-    def test_db_uses_wal_and_context_manager(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            p = pathlib.Path(tmp) / "dk.db"
-            with demokick.DB(p) as db:
-                mode = db.con.execute("pragma journal_mode").fetchone()[0]
-                self.assertEqual(mode.lower(), "wal")
-            with self.assertRaises(sqlite3.ProgrammingError):
-                db.con.execute("select 1")
-
+class SummaryAndWorkerTest(unittest.TestCase):
     def test_worker_isolates_unexpected_exceptions(self):
         opts = demokick._RunOpts("/rom.rom")
         with mock.patch.object(demokick, "play_one", side_effect=RuntimeError("kaboom")):
@@ -571,37 +563,34 @@ class DbAndWorkerTest(unittest.TestCase):
         self.assertEqual(res.verdict, "error")
         self.assertIn("RuntimeError: kaboom", res.reason)
 
-    def test_stale_rows_filtered_in_report_and_requeued_on_machine_change(self):
-        def _res(pid, machine, passed=True, reason="pass"):
-            return demokick.TestResult(
-                pid, f"T{pid}", machine, "hd", passed,
-                "works" if passed else "crash", None if passed else "guru:vec4",
-                reason, 36 if passed else 0, 1.0, {})
+    def test_log_summary_tallies_pass_fail_error_and_reasons(self):
+        results = [
+            demokick.TestResult(1, "A", "a500", "adf", True, "works", None, "pass", 10, 1.0, {}),
+            demokick.TestResult(2, "B", "a1200", "hd", False, "crash", "guru:vec4", "crash:guru:vec4@00010000", 0, 1.0, {}),
+            demokick.TestResult(3, "C", "a1200", "hd", False, "error", None, "worker-error:boom", 0, 1.0, {}),
+        ]
+        lines = []
+        demokick.demokick_report.log_summary(results, 2.5, lines.append)
+        out = "\n".join(lines)
+        self.assertIn("1/3 pass (33.3%), 1 fail, 1 error", out)
+        self.assertIn("crash:guru:vec4", out)
+        self.assertNotIn("@00010000", out)
+        self.assertIn("error:worker-error:boom", out)
+        self.assertRegex(out, r"adf\s+1/1")
+        self.assertRegex(out, r"hd\s+0/2")
+        self.assertRegex(out, r"a500\s+1/1")
+        self.assertRegex(out, r"a1200\s+0/2")
 
-        with tempfile.TemporaryDirectory() as tmp:
-            p = pathlib.Path(tmp) / "dk.db"
-            with demokick.DB(p) as db:
-                db.put(_res(1, "a500", passed=True), "md5a")
-                db.put(_res(2, "a1200", passed=False, reason="crash:guru:vec4"), "md5a")
-                db.put(_res(3, "a1200", passed=False, reason="crash:guru:vec4"), "md5a")
-                self.assertEqual(db.done_machines("md5a"),
-                                 {1: "a500", 2: "a1200", 3: "a1200"})
-
-            active = {1: {"title": "T1"}, 2: {"title": "T2", "machine": "a1200_fast"}}
-            todo = demokick._drop_done(
-                sorted(active.items()), p, "md5a", again=False, default="a500")
-            self.assertEqual([pid for pid, _ in todo], [2])
-
-            lines = []
-            demokick.demokick_store.report(
-                p, log=lines.append, active_entries=active, default_machine="a500")
-            out = "\n".join(lines)
-            self.assertIn("1/1 pass (100.0%)", out)
-            self.assertIn("2 stale row(s) skipped", out)
-
-            with demokick.DB(p) as db:
-                self.assertEqual(db.prune_stale(active, "a500"), 2)
-                self.assertEqual([r[0] for r in db.all_rows()], [1])
+    def test_install_sigterm_handler_raises_system_exit(self):
+        prev = signal.getsignal(signal.SIGTERM)
+        try:
+            demokick.demokick_report._install_sigterm_handler()
+            handler = signal.getsignal(signal.SIGTERM)
+            with self.assertRaises(SystemExit) as cm:
+                handler(signal.SIGTERM, None)
+            self.assertEqual(cm.exception.code, 128 + signal.SIGTERM)
+        finally:
+            signal.signal(signal.SIGTERM, prev)
 
 
 class Copper2VerdictTest(unittest.TestCase):
@@ -677,23 +666,6 @@ class VerifiedEntryFixesTest(unittest.TestCase):
 
 
 class CanaryAndStrictGateTest(unittest.TestCase):
-    def test_strict_exit_requires_recorded_pass_for_every_selected_id(self):
-        with tempfile.TemporaryDirectory() as td:
-            db_path = pathlib.Path(td) / "dk.db"
-            with demokick.DB(db_path) as db:
-                db.put(demokick.TestResult(1, "A", "a500", "adf", True, "works", None, "ok", 10, 1.0, {}), "aaa")
-                db.put(demokick.TestResult(2, "B", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {}), "aaa")
-                db.put(demokick.TestResult(3, "C", "a500", "adf", True, "works", None, "ok", 10, 1.0, {}), "bbb")
-            logs = []
-            self.assertEqual(demokick._strict_exit([1], db_path, "aaa", logs.append), 0)
-            self.assertEqual(demokick._strict_exit([1, 2], db_path, "aaa", logs.append), 1)
-            # ID 3 has a pass only for a different ROM md5 -> must fail strict for "aaa".
-            self.assertEqual(demokick._strict_exit([1, 3], db_path, "aaa", logs.append), 1)
-            # Missing/unrecorded ID 99 and empty selection must also fail strict.
-            self.assertEqual(demokick._strict_exit([1, 99], db_path, "aaa", logs.append), 1)
-            self.assertEqual(demokick._strict_exit([], db_path, "aaa", logs.append), 1)
-            self.assertTrue(any("2" in m for m in logs))
-
     def test_select_entries_wires_canary_expected_and_ids(self):
         all_e = {
             1: {"title": "A"},
@@ -730,50 +702,111 @@ class CanaryAndStrictGateTest(unittest.TestCase):
             _, playable, _ = demokick._playable_entries(".")
         self.assertEqual(sorted(playable), [1, 2])
 
-    def test_run_strict_early_return_and_post_pool_checks_all_selected_ids(self):
+    def test_run_strict_out_jsonl_and_fail_fast(self):
+        res_pass = lambda pid: demokick.TestResult(
+            pid, f"T{pid}", "a500", "adf", True, "works", None, "pass", 10, 1.0, {})
+        res_fail = lambda pid: demokick.TestResult(
+            pid, f"T{pid}", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {})
+
+        class FakePool:
+            def __init__(self, results):
+                self._results = results
+                self.terminated = False
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def imap_unordered(self, fn, work, chunksize=1):
+                for item in work:
+                    yield self._results[item[0]]
+
+            def terminate(self):
+                self.terminated = True
+
         with tempfile.TemporaryDirectory() as td:
             rom = pathlib.Path(td) / "demokick.rom"
             rom.write_bytes(b"ROM")
             md5 = demokick._rom_md5(rom)
-            db_path = pathlib.Path(td) / "dk.db"
-            selected = [(1, {"title": "A"}), (2, {"title": "B"})]
-            res_pass = lambda pid: demokick.TestResult(
-                pid, "T", "a500", "adf", True, "works", None, "ok", 10, 1.0, {})
-            res_fail = lambda pid: demokick.TestResult(
-                pid, "T", "a500", "adf", False, "no-activity", None, "bad", 0, 1.0, {})
-
-            def fake_pool(work, jobs, db_target, log):
-                with demokick.DB(db_target.path) as db:
-                    for pid, *_ in work:
-                        db.put(res_pass(pid), db_target.rom_md5)
+            selected = [(1, {"title": "A"}), (2, {"title": "B"}), (3, {"title": "C"})]
 
             with mock.patch.object(demokick.media, "require_mirror"), \
                     mock.patch.object(demokick.workbench, "require_libs"), \
-                    mock.patch.object(demokick, "_select_entries", return_value=(selected, "a500")), \
                     mock.patch.object(demokick, "_prewarm_bare"):
-                # (a) All selected IDs already recorded in DB, one failed:
-                # strict=True returns 1, strict=False returns 0.
-                with demokick.DB(db_path) as db:
-                    db.put(res_pass(1), md5)
-                    db.put(res_fail(2), md5)
-                with mock.patch.object(demokick, "_run_pool") as pool:
-                    self.assertEqual(demokick.run(rom=rom, db_path=db_path, strict=True, log=lambda *a, **k: None), 1)
-                    self.assertEqual(demokick.run(rom=rom, db_path=db_path, strict=False, log=lambda *a, **k: None), 0)
-                    pool.assert_not_called()
+                # Empty selection fails strict=True, passes strict=False.
+                with mock.patch.object(demokick, "_select_entries", return_value=([], "a500")):
+                    self.assertEqual(demokick.run(rom=rom, strict=True, log=lambda *a, **k: None), 1)
+                    self.assertEqual(demokick.run(rom=rom, strict=False, log=lambda *a, **k: None), 0)
 
-                # (b) ID 1 already failed in DB; ID 2 is not yet recorded and passes in _run_pool:
-                # strict=True must still fail because _strict_exit checks all selected_ids.
-                db_path2 = pathlib.Path(td) / "dk2.db"
-                with demokick.DB(db_path2) as db:
-                    db.put(res_fail(1), md5)
-                with mock.patch.object(demokick, "_run_pool", side_effect=fake_pool) as pool:
-                    self.assertEqual(demokick.run(rom=rom, db_path=db_path2, strict=True, log=lambda *a, **k: None), 1)
-                    self.assertEqual([w[0] for w in pool.call_args.args[0]], [2])
+                with mock.patch.object(demokick, "_select_entries", return_value=(selected, "a500")):
+                    # All pass + JSONL output in a nested directory that does not exist yet.
+                    out_file = pathlib.Path(td) / "sub" / "out.jsonl"
+                    with mock.patch.object(
+                        demokick.demokick_report.multiprocessing, "Pool",
+                        return_value=FakePool({1: res_pass(1), 2: res_pass(2), 3: res_pass(3)}),
+                    ) as pool_cls:
+                        rc = demokick.run(rom=rom, out_path=out_file, strict=True,
+                                          log=lambda *a, **k: None)
+                    self.assertEqual(rc, 0)
+                    self.assertIs(pool_cls.call_args.kwargs["initializer"],
+                                  demokick.demokick_report._install_sigterm_handler)
+                    rows = [json.loads(line) for line in out_file.read_text().splitlines()]
+                    self.assertEqual([r["prod_id"] for r in rows], [1, 2, 3])
+                    want_keys = {
+                        "prod_id", "title", "machine", "kind", "passed",
+                        "verdict", "crash", "reason", "alive", "rom_md5",
+                        "duration_s", "detail", "at",
+                    }
+                    self.assertTrue(all(
+                        set(r) == want_keys and r["rom_md5"] == md5 and r["passed"]
+                        for r in rows))
 
-                # When all selected IDs pass (with again=True), strict=True returns 0.
-                with mock.patch.object(demokick, "_run_pool", side_effect=fake_pool):
-                    self.assertEqual(
-                        demokick.run(rom=rom, db_path=db_path2, again=True, strict=True, log=lambda *a, **k: None), 0)
+                    # Failure returns 1 under strict=True (naming ID 2), 0 without strict or fail_fast.
+                    strict_logs = []
+                    strict_pool = FakePool({1: res_pass(1), 2: res_fail(2), 3: res_pass(3)})
+                    with mock.patch.object(
+                        demokick.demokick_report.multiprocessing, "Pool",
+                        return_value=strict_pool,
+                    ):
+                        self.assertEqual(
+                            demokick.run(rom=rom, strict=True,
+                                         log=lambda *a, **k: strict_logs.append(a[0])), 1)
+                    self.assertFalse(strict_pool.terminated)
+                    self.assertTrue(any("FAIL (--strict)" in m and "2" in m for m in strict_logs))
+
+                    with mock.patch.object(
+                        demokick.demokick_report.multiprocessing, "Pool",
+                        return_value=FakePool({1: res_pass(1), 2: res_fail(2), 3: res_pass(3)}),
+                    ):
+                        self.assertEqual(
+                            demokick.run(rom=rom, strict=False, log=lambda *a, **k: None), 0)
+
+                    # Empty --out string is treated as omitted (no IsADirectoryError).
+                    with mock.patch.object(
+                        demokick.demokick_report.multiprocessing, "Pool",
+                        return_value=FakePool({1: res_pass(1), 2: res_pass(2), 3: res_pass(3)}),
+                    ):
+                        self.assertEqual(
+                            demokick.run(rom=rom, out_path="", strict=True,
+                                         log=lambda *a, **k: None), 0)
+
+                    # fail_fast stops on first failure, terminates pool, writes failing row.
+                    ff_out = pathlib.Path(td) / "ff.jsonl"
+                    ff_logs = []
+                    ff_pool = FakePool({1: res_pass(1), 2: res_fail(2), 3: res_pass(3)})
+                    with mock.patch.object(
+                        demokick.demokick_report.multiprocessing, "Pool", return_value=ff_pool
+                    ):
+                        rc = demokick.run(rom=rom, out_path=ff_out, fail_fast=True,
+                                          log=lambda *a, **k: ff_logs.append(a[0]))
+                    self.assertEqual(rc, 1)
+                    self.assertTrue(ff_pool.terminated)
+                    self.assertTrue(any("(stopped early: --fail-fast)" in m for m in ff_logs))
+                    self.assertTrue(any("FAIL (--fail-fast): stopped on 2" in m for m in ff_logs))
+                    ff_rows = [json.loads(line) for line in ff_out.read_text().splitlines()]
+                    self.assertEqual([r["prod_id"] for r in ff_rows], [1, 2])
 
 
 if __name__ == "__main__":

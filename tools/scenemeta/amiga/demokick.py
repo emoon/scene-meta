@@ -15,7 +15,6 @@ executable/script ``run``, ``assign``, disk order, and timed swap/key
 
 import dataclasses
 import hashlib
-import multiprocessing
 import os
 import pathlib
 import random
@@ -30,13 +29,26 @@ from ..core import entries as core_entries
 from ..core.errors import BadEntry, CannotPlay
 from ..core.expected import parse as parse_expected
 from ..core.export import default_machine
-from . import (config, demokick_telemetry, emulator, hdf,
+from . import (config, demokick_report, demokick_telemetry, emulator, hdf,
                machines, media, player, verdict, workbench)
-from . import demokick_store
-from .demokick_store import DB, DEFAULT_DB, TestResult  # noqa: F401
 from .demokick_telemetry import (  # noqa: F401
     DB_ERR, DB_MAGIC, DB_STEP_RUN, GURU_MAGIC, PARK_PC,
 )
+
+
+@dataclasses.dataclass
+class TestResult:
+    prod_id: int
+    title: str
+    machine: str
+    kind: str
+    passed: bool
+    verdict: str
+    crash: str
+    reason: str
+    alive: int
+    duration_s: float
+    detail: dict
 
 DEFAULT_ROM = config.DEMOKICK_ROM
 
@@ -283,25 +295,6 @@ def _with_guru_peeks(cmds):
 
 _SLOW_TIMEOUT_MACHINES = frozenset(("a1200_030", "a1200_030_fast", "a1200_060", "a1200_060_ks31"))
 
-# Slow-world ExecBase ($C00276) bottoms at $C00000 (-630). Demokick's
-# .chk_linef handler (rom/exec_intr.asm) intercepts Line-F (vec 11) at exact
-# 6-byte LVO slots in [-6*155, -6*106] ($BFFED4..$BFFFFA) and dispatches them
-# to exec_lvo_tail (e.g. CacheControl -648 -> RetZero) without guruing.
-_EXECBASE_SLOW = 0xC00276
-_EXEC_LVO_TAIL_LO = _EXECBASE_SLOW - 6 * 155
-_EXEC_LVO_TAIL_HI = _EXECBASE_SLOW - 6 * 106
-
-
-def _is_handled_slow_exec_linef(event, eb):
-    if eb != _EXECBASE_SLOW or event.get("event") != "exception" or event.get("vec") != 11:
-        return False
-    raw_pc = event.get("pc")
-    try:
-        pc = int(raw_pc, 16) if isinstance(raw_pc, str) else int(raw_pc)
-    except (TypeError, ValueError):
-        return False
-    return _EXEC_LVO_TAIL_LO <= pc <= _EXEC_LVO_TAIL_HI and (_EXECBASE_SLOW - pc) % 6 == 0
-
 
 def _run_timeout(machine, run_frames):
     """Wall-clock timeout (seconds), doubled for heavier 68030/68060 presets."""
@@ -353,7 +346,7 @@ def _run_once(ready, run_frames, acts, opts):
             guru["frame"] = guru_frame
         if guru is None and log.events:
             log.events = [e for e in log.events
-                          if not _is_handled_slow_exec_linef(e, eb)]
+                          if not demokick_telemetry.is_handled_slow_exec_linef(e, eb)]
         sseq_retry = demokick_telemetry.parse_sseq_retry(ran[0])
         dos_lastrc = demokick_telemetry.parse_dos_lastrc(ran[0])
         db_res = demokick_telemetry.parse_db_results(ran[0])
@@ -592,13 +585,6 @@ def _playable_entries(data):
     return all_e, playable, default
 
 
-def report(db_path=DEFAULT_DB, log=print, *, data_dir=None):
-    data_dir = config.DATA_DIR if data_dir is None else data_dir
-    _, playable, default = _playable_entries(data_dir)
-    return demokick_store.report(
-        db_path, log=log, active_entries=playable, default_machine=default)
-
-
 def _select_entries(data, *, ids=None, machine_filter=None, expected_only=False,
                     canary_only=False, assign_only=False, limit=None,
                     sample=None, seed=1):
@@ -643,67 +629,6 @@ def _prewarm_bare(items, default, rom_path, no_jit):
             _bare(m, "hd", str(rom_path), no_jit=True)
 
 
-@dataclasses.dataclass(frozen=True)
-class _PoolStats:
-    done: int
-    passed: int
-    total: int
-
-
-@dataclasses.dataclass(frozen=True)
-class _DbTarget:
-    path: object
-    rom_md5: str
-
-
-def _should_log_progress(done_n, total, res):
-    return done_n <= 50 or not res.passed or done_n % 50 == 0 or done_n == total
-
-
-def _log_progress(log, res, stats, t0):
-    tag = "PASS" if res.passed else ("ERR " if res.verdict == "error" else "FAIL")
-    pct = 100.0 * stats.passed / stats.done
-    rate = stats.done / max(1e-3, time.monotonic() - t0)
-    eta_m = (stats.total - stats.done) / max(1e-3, rate) / 60.0
-    log(f"[{stats.done}/{stats.total} {pct:4.1f}% eta {eta_m:4.1f}m]"
-        f" {tag} {res.prod_id} {res.title}"
-        f" ({res.machine}/{res.kind}): {res.reason}"
-        f" [alive={res.alive}, {res.duration_s:.1f}s]", flush=True)
-
-
-def _run_pool(work, jobs, db_target, log):
-    t0 = time.monotonic()
-    done_n = pass_n = fail_n = err_n = 0
-    total = len(work)
-    with multiprocessing.Pool(processes=jobs) as pool, DB(db_target.path) as db:
-        for res in pool.imap_unordered(_worker, work, chunksize=1):
-            db.put(res, db_target.rom_md5)
-            done_n += 1
-            if res.passed:
-                pass_n += 1
-            elif res.verdict == "error":
-                err_n += 1
-            else:
-                fail_n += 1
-            if _should_log_progress(done_n, total, res):
-                _log_progress(log, res, _PoolStats(done_n, pass_n, total), t0)
-    elapsed = time.monotonic() - t0
-    log(f"Done in {elapsed:.1f}s: {pass_n}/{done_n} pass"
-        f" ({100.0 * pass_n / done_n:.1f}%), {fail_n} fail, {err_n} error")
-
-
-def _drop_done(items, db_path, md5, again, default=None):
-    if again:
-        return items
-    with DB(db_path) as db:
-        if default is None:
-            done = db.done_ids(md5)
-            return [(p, e) for p, e in items if p not in done]
-        done = db.done_machines(md5)
-    return [(p, e) for p, e in items
-            if done.get(p) != e.get("machine", default)]
-
-
 def _resolve_rom(rom):
     rom_path = pathlib.Path(rom or DEFAULT_ROM).resolve()
     if not rom_path.is_file():
@@ -711,24 +636,10 @@ def _resolve_rom(rom):
     return rom_path
 
 
-def _strict_exit(selected_ids, db_path, md5, log):
-    if not selected_ids:
-        log("FAIL (--strict): no entries matched selection")
-        return 1
-    with DB(db_path) as db:
-        passed = db.passed_ids(md5)
-    bad = sorted(set(selected_ids) - passed)
-    if bad:
-        log(f"FAIL (--strict): {len(bad)} selected entry(s) did not pass for ROM"
-            f" {md5[:8]}: {', '.join(str(p) for p in bad)}")
-        return 1
-    return 0
-
-
-def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
+def run(*, rom=None, out_path=None, ids=None, machines_filter=None,
         expected_only=False, canary_only=False, assign_only=False, limit=None,
-        sample=None, jobs=None, frames=None, again=False, patient=False,
-        ffs=True, no_jit=False, strict=False, log=print):
+        sample=None, jobs=None, frames=None, patient=False,
+        ffs=True, no_jit=False, strict=False, fail_fast=False, log=print):
     rom_path = _resolve_rom(rom)
     media.require_mirror()
     workbench.require_libs()
@@ -738,19 +649,30 @@ def run(*, rom=None, db_path=DEFAULT_DB, ids=None, machines_filter=None,
         config.DATA_DIR, ids=ids, machine_filter=machines_filter,
         expected_only=expected_only, canary_only=canary_only,
         assign_only=assign_only, limit=limit, sample=sample)
-    selected_ids = [p for p, _ in selected]
-    items = _drop_done(selected, db_path, md5, again, default=default)
-    if not items:
-        log("Nothing to run (all selected entries already recorded for this ROM).")
-        return _strict_exit(selected_ids, db_path, md5, log) if strict else 0
+    if not selected:
+        log("Nothing to run (no entries matched selection).")
+        if strict:
+            log("FAIL (--strict): no entries matched selection")
+            return 1
+        return 0
 
     jobs = jobs or max(1, (os.cpu_count() or 4) // 2)
-    log(f"Testing {len(items)} demos with {rom_path.name} (md5={md5[:8]})"
+    log(f"Testing {len(selected)} demos with {rom_path.name} (md5={md5[:8]})"
         f" using {jobs} jobs (ffs={ffs}, jit={not no_jit})...", flush=True)
 
-    _prewarm_bare(items, default, rom_path, no_jit)
+    _prewarm_bare(selected, default, rom_path, no_jit)
     run_opts = _RunOpts(str(rom_path), frames, emulator.DEFAULT_SEED,
                         patient, ffs, no_jit)
-    work = [(p, e, default, run_opts) for p, e in items]
-    _run_pool(work, jobs, _DbTarget(db_path, md5), log)
-    return _strict_exit(selected_ids, db_path, md5, log) if strict else 0
+    work = [(p, e, default, run_opts) for p, e in selected]
+    results = demokick_report.run_pool(
+        _worker, work, jobs, md5, log, out_path=out_path, fail_fast=fail_fast)
+    bad = sorted(r.prod_id for r in results if not r.passed)
+    if bad:
+        if fail_fast:
+            log(f"FAIL (--fail-fast): stopped on {bad[0]} for ROM {md5[:8]}")
+            return 1
+        if strict:
+            log(f"FAIL (--strict): {len(bad)} selected entry(s) did not pass for ROM"
+                f" {md5[:8]}: {', '.join(str(p) for p in bad)}")
+            return 1
+    return 0

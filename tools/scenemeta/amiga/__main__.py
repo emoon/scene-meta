@@ -45,8 +45,8 @@ def _add_demokick_parser(sub):
     p = sub.add_parser("demokick", help="test data-file entries under the Demokick ROM")
     p.add_argument("--rom", default=str(demokick.DEFAULT_ROM),
                    help=f"path to demokick.rom (default {demokick.DEFAULT_ROM})")
-    p.add_argument("--db", default=str(demokick.DEFAULT_DB),
-                   help=f"SQLite results DB (default {demokick.DEFAULT_DB})")
+    p.add_argument("--out",
+                   help="optional JSONL file to write per-entry results")
     cli.selection(p)
     p.add_argument("--machine", dest="machines", action="append",
                    choices=list(machines.BY_NAME),
@@ -57,21 +57,19 @@ def _add_demokick_parser(sub):
                    help="only playable canary entries in tools/amiga/expected.toml")
     p.add_argument("--strict", action="store_true",
                    help="exit non-zero if any selected entry fails or errors")
+    p.add_argument("--fail-fast", action="store_true",
+                   help="stop immediately and exit non-zero on the first failure")
     p.add_argument("--assign", action="store_true",
                    help="only entries with assign=")
     p.add_argument("--sample", type=int,
                    help="deterministic random sample of N entries")
     p.add_argument("--jobs", type=int)
     p.add_argument("--frames", type=int)
-    p.add_argument("--again", action="store_true",
-                   help="re-test entries already recorded for this ROM")
     p.add_argument("--patient", action="store_true")
     p.add_argument("--ofs", action="store_true",
                    help="pack HD images as OFS (DOS\\0) instead of FFS (DOS\\1)")
     p.add_argument("--no-jit", action="store_true",
                    help="disable JIT on 68060 presets")
-    p.add_argument("--report", action="store_true",
-                   help="print summary of stored results without running")
 
 
 def main(argv=None):
@@ -219,16 +217,14 @@ def _command(args):
                             reuse_songs=args.reuse_songs)
         return 0
     if args.cmd == "demokick":
-        if args.report:
-            demokick.report(args.db)
-            return 0
         return demokick.run(
-            rom=args.rom, db_path=args.db, ids=args.ids,
+            rom=args.rom, out_path=args.out, ids=args.ids,
             machines_filter=args.machines, expected_only=args.expected,
             canary_only=args.canary, assign_only=args.assign,
             limit=args.limit, sample=args.sample, jobs=args.jobs,
-            frames=args.frames, again=args.again, patient=args.patient,
-            ffs=not args.ofs, no_jit=args.no_jit, strict=args.strict)
+            frames=args.frames, patient=args.patient,
+            ffs=not args.ofs, no_jit=args.no_jit, strict=args.strict,
+            fail_fast=args.fail_fast)
     if args.cmd == "migrate":
         return cli.migrate(migrate.run, args.db or config.RESULTS_DB)
 

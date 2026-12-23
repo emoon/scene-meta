@@ -161,12 +161,21 @@ class GateCommandsTest(unittest.TestCase):
         judge.assert_called_once_with("/tmp/rec", "/tmp/out.json",
                                       jobs=8, reuse_songs=True)
 
-    def test_demokick_forwards_canary_and_strict_and_propagates_exit_code(self):
+    def test_demokick_forwards_flags_and_rejects_removed_db_flags(self):
         with mock.patch.object(cli.demokick, "run", return_value=1) as run:
-            code, _ = self.main("demokick", "--canary", "--strict")
+            code, _ = self.main(
+                "demokick", "--canary", "--strict", "--fail-fast",
+                "--out", "/tmp/dk.jsonl")
         self.assertEqual(code, 1)
-        self.assertTrue(run.call_args.kwargs["canary_only"])
-        self.assertTrue(run.call_args.kwargs["strict"])
+        kw = run.call_args.kwargs
+        self.assertTrue(kw["canary_only"])
+        self.assertTrue(kw["strict"])
+        self.assertTrue(kw["fail_fast"])
+        self.assertEqual(kw["out_path"], "/tmp/dk.jsonl")
+        for removed in (("--db", "/tmp/x.db"), ("--again",), ("--report",)):
+            with self.assertRaises(SystemExit) as cm:
+                self.main("demokick", *removed)
+            self.assertEqual(cm.exception.code, 2)
 
 
 if __name__ == "__main__":

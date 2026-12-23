@@ -222,3 +222,23 @@ def active_hd_loader(log, hd_drq_range):
         return False
     lo, hi = hd_drq_range
     return any(lo <= s.pc < hi for s in log.samples[-8:])
+
+
+# Slow-world ExecBase ($C00276) bottoms at $C00000 (-630). Demokick's
+# .chk_linef handler (rom/exec_intr.asm) intercepts Line-F (vec 11) at exact
+# 6-byte LVO slots in [-6*155, -6*106] ($BFFED4..$BFFFFA) and dispatches them
+# to exec_lvo_tail (e.g. CacheControl -648 -> RetZero) without guruing.
+_EXECBASE_SLOW = 0xC00276
+_EXEC_LVO_TAIL_LO = _EXECBASE_SLOW - 6 * 155
+_EXEC_LVO_TAIL_HI = _EXECBASE_SLOW - 6 * 106
+
+
+def is_handled_slow_exec_linef(event, eb):
+    if eb != _EXECBASE_SLOW or event.get("event") != "exception" or event.get("vec") != 11:
+        return False
+    raw_pc = event.get("pc")
+    try:
+        pc = int(raw_pc, 16) if isinstance(raw_pc, str) else int(raw_pc)
+    except (TypeError, ValueError):
+        return False
+    return _EXEC_LVO_TAIL_LO <= pc <= _EXEC_LVO_TAIL_HI and (_EXECBASE_SLOW - pc) % 6 == 0
