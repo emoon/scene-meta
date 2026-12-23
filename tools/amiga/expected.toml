@@ -1247,3 +1247,7 @@ note = "Demokick regression guard: ivcode_ports/ivcode_exter/VBlank ack safely w
 expect = "plays"
 canary = true
 note = "Demokick regression guard: Int4 dispatches SetIntVector(INTB_AUD0..3) and OpenDevice(ahi.device) prefers real DEVS:ahi.device over ahi_base"
+
+[demozoo.20370]  # Family Business
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_20370 fixes hunk 8 +$0F9A/+$0FA6 cmpi.l/subi.l typo (overflowed chunky buffer into hunk 8 code)"
