@@ -93,6 +93,7 @@ appears once per platform, as a key or as a cross-reference.
 | `ending` | `exit`, `loop`, `still`, `crash` (deliberate crash-art ending), or `interactive` (waits for input, with no end) |
 | `area` | `[width, height]` of the part of the screen the production draws into, when it was measured (see below) |
 | `aspect` | `16:9` when that part of the screen has that shape, whatever the pixels: 320x180, and 640x180 in hires; no other shape is said |
+| `works_on_demokick` | optional boolean (`false` to exclude the entry from Demokick sweeps and reports; defaults to `true` when omitted) |
 | `note` | free text |
 | `variant` | see below |
 

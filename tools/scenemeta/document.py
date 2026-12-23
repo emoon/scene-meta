@@ -11,7 +11,7 @@ import re
 _HEAD = ("title", "group", "source", "demozoo", "csdb", "machine", "runs_best_on")
 _TAIL = ("boot", "kind", "result", "disks", "events", "run",
          "boot_disk", "boot_file", "assign", "requires", "start", "end",
-         "ending", "area", "aspect", "note")
+         "ending", "area", "aspect", "works_on_demokick", "note")
 _VARIANT_HEAD = ("file", "sha256", "machine", "runs_best_on")
 
 _HEADER = re.compile(r"\[(demozoo|csdb)\.(\d+)\]\s*(#.*)?")
@@ -30,6 +30,8 @@ def _key(k):
 
 
 def _value(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
     if isinstance(v, str):
         return _string(v)
     if isinstance(v, dict):

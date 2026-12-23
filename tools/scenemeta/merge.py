@@ -75,8 +75,7 @@ def merge(directory, new):
                                      for d in _differences(old[0], entry)]
             continue
         if old and settings(old[0]) == settings(entry):
-            # A fresh sweep of the same playback must keep its known timing
-            # and runs_best_on annotations.
+            # A fresh sweep of the same playback must keep its preserved annotations.
             entry = _preserve_annotations(old[0], entry)
         block = document.render(namespace, id_, entry)
         if not old:

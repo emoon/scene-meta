@@ -718,6 +718,18 @@ class CanaryAndStrictGateTest(unittest.TestCase):
         self.assertEqual([p for p, _ in expected_items], [1, 2])
         self.assertEqual([p for p, _ in id_items], [2, 3])
 
+    def test_playable_entries_skips_works_on_demokick_false(self):
+        all_e = {
+            1: {"title": "Omitted"},
+            2: {"title": "True", "works_on_demokick": True},
+            3: {"title": "False", "works_on_demokick": False},
+            4: {"title": "Broken", "result": "broken"},
+        }
+        with mock.patch.object(demokick.core_entries, "all_entries", return_value=all_e), \
+                mock.patch.object(demokick, "default_machine", return_value="a500"):
+            _, playable, _ = demokick._playable_entries(".")
+        self.assertEqual(sorted(playable), [1, 2])
+
     def test_run_strict_early_return_and_post_pool_checks_all_selected_ids(self):
         with tempfile.TemporaryDirectory() as td:
             rom = pathlib.Path(td) / "demokick.rom"

@@ -25,8 +25,8 @@ ASPECTS = (ASPECT_16_9,)
 
 # Measurements describe playback; they never change how an entry is run.
 TIMING_FIELDS = ("start", "end", "ending")
-ANNOTATIONS = ("area", "aspect", "runs_best_on") + TIMING_FIELDS
-PRESERVED_ANNOTATIONS = TIMING_FIELDS + ("runs_best_on",)
+ANNOTATIONS = ("area", "aspect", "runs_best_on", "works_on_demokick") + TIMING_FIELDS
+PRESERVED_ANNOTATIONS = TIMING_FIELDS + ("runs_best_on", "works_on_demokick")
 ENDINGS = ("exit", "loop", "still", "interactive", "crash")
 
 

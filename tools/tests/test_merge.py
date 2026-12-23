@@ -17,7 +17,7 @@ class DocumentTest(unittest.TestCase):
         entry = {"note": 'say "hi"\\ there\n', "title": "Désert", "source": "ai",
                  "events": [{"at": 536.9, "disk": 2}, {"at": 541.9, "key": "lmb"}], "fast": "4M",
                  "machine": "a1200", "assign": {"Killer": "SYS:", "my dir": "x"},
-                 "disks": ["a.adf", "b.adf"], "drives": 2,
+                 "disks": ["a.adf", "b.adf"], "drives": 2, "works_on_demokick": False,
                  "variant": [{"sha256": "ab" * 32, "file": "x.lha", "machine": "a500"}]}
         text = document.render("demozoo", 142, entry)
         self.assertEqual(tomllib.loads(text)["demozoo"]["142"], entry)
@@ -98,6 +98,20 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(r.files, 2)
         self.assertFalse((self.dir / "d.toml").exists())
         self.assertTrue((self.dir / "t.toml").exists())
+
+    def test_works_on_demokick_preserved_and_ignored_in_diff(self):
+        (self.dir / "d.toml").write_text(
+            '[demozoo.5]\ntitle = "Desert Dream"\nsource = "script"\n'
+            'works_on_demokick = false\n')
+        r = self.merge(("demozoo", 5, script("Desert Dream")))
+        self.assertEqual((r.replaced, r.disagreements), (0, []))
+        self.assertIn("works_on_demokick = false", (self.dir / "d.toml").read_text())
+
+        (self.dir / "d.toml").write_text(
+            '[demozoo.5]\ntitle = "Desert Dream"\nsource = "ai"\n'
+            'works_on_demokick = false\n')
+        r = self.merge(("demozoo", 5, script("Desert Dream")))
+        self.assertEqual((r.kept, r.disagreements), (1, []))
 
 
 if __name__ == "__main__":

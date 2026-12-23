@@ -587,7 +587,8 @@ def _slice_entries(items, limit, sample, seed):
 def _playable_entries(data):
     all_e = core_entries.all_entries(data)
     default = default_machine(data)
-    playable = {p: e for p, e in all_e.items() if "result" not in e}
+    playable = {p: e for p, e in all_e.items()
+                if "result" not in e and e.get("works_on_demokick") is not False}
     return all_e, playable, default
 
 

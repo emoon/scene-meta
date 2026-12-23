@@ -17,6 +17,11 @@ MACHINES = machines.FILE
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
+def _bool(v):
+    if not isinstance(v, bool):
+        return "must be true or false"
+
+
 def _text(v):
     if not isinstance(v, str) or not v:
         return "must be a non-empty string"
@@ -158,6 +163,7 @@ SETTINGS = {
     "ending": _one_of(schema.ENDINGS),
     "area": _pixels,
     "aspect": _one_of(schema.ASPECTS),
+    "works_on_demokick": _bool,
     "note": _text,
 }
 

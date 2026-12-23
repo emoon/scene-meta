@@ -2193,6 +2193,8 @@ source = "ai"
 machine = "a1200_060"
 events = [{ at = 84.0, key = "lmb", pos = [124, 162] }, { at = 88.0, key = "lmb", pos = [68, 398] }]
 area = [640, 256]
+works_on_demokick = false
+note = "requires AHI"
 
 [demozoo.155046]
 title = "Hello Sofa"

@@ -2,7 +2,7 @@ import pathlib
 import tempfile
 import unittest
 
-from scenemeta import machines, schema, validate
+from scenemeta import document, machines, schema, validate
 
 MACHINES = """\
 default = "a500"
@@ -227,6 +227,20 @@ class ValidateTest(unittest.TestCase):
             path = pathlib.Path(tmp) / "machines.toml"
             path.write_text('default = "a600"\n[a500]\ncpu = "68000"\n')
             self.assertEqual(machines.load(path)[2], ["default must name a preset"])
+
+    def test_works_on_demokick_is_optional_bool(self):
+        for val in ("false", "true"):
+            self.assertEqual(
+                self.one(f'[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nworks_on_demokick = {val}\n'),
+                [])
+        for bad in ('"no"', "0", "1"):
+            self.assertEqual(
+                self.one(f'[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nworks_on_demokick = {bad}\n'),
+                ["[demozoo.5] works_on_demokick must be true or false"])
+        for val, text in ((False, "false"), (True, "true")):
+            rendered = document.render("demozoo", 5, {
+                "title": "Dz", "source": "ai", "works_on_demokick": val, "note": "requires AHI"})
+            self.assertIn(f"works_on_demokick = {text}\nnote =", rendered)
 
 
 if __name__ == "__main__":

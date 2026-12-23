@@ -255,6 +255,8 @@ boot = "hd"
 events = [{ at = 35, key = "lmb2", pos = [91, 180] }]
 run = "vauxhall"
 area = [640, 256]
+works_on_demokick = false
+note = "requires AHI"
 
 [demozoo.232774]
 title = "VecBalls"
