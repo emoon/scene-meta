@@ -1251,3 +1251,7 @@ note = "Demokick regression guard: Int4 dispatches SetIntVector(INTB_AUD0..3) an
 [demozoo.20370]  # Family Business
 expect = "plays"
 note = "Demokick regression guard: patches.asm hook_20370 fixes hunk 8 +$0F9A/+$0FA6 cmpi.l/subi.l typo (overflowed chunky buffer into hunk 8 code)"
+
+[demozoo.227192]  # Nonsens
+expect = "plays"
+note = "Demokick regression guard: GadTools CreateMenusA/FreeMenus/LayoutMenu* return 0 under ADR-0009 (fake Menu traps RunLame-wrapped 227192/37725/8578/57277)"
