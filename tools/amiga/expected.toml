@@ -1275,3 +1275,35 @@ note = "Demokick regression guard: patches.asm hook_346083 changes buggy move.w 
 [demozoo.212290]  # Greili
 expect = "plays"
 note = "Demokick regression guard: patches.asm hook_212290 enables VERTB ($C020) after mt_init so register-clobbering $6C handler does not corrupt sample-clear loop"
+
+[demozoo.6960]  # Syndrome
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_6960 bounds-checks seg14+$898 8,000 B polygon buffer filler before seg14+$280C code"
+
+[demozoo.33870]  # Session
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_33870 clamps hunk 23+$AC2 backward clear from 75,400 B ($0121) to 63,960 B ($00F5) inside Hunk 11+$FA00"
+
+[demozoo.202458]  # Electromathesis
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_202458 fixes hunk 0+$13ABC move.b d0,(a3) typo to (a1) so IRQ vectors $64..$77 are preserved"
+
+[demozoo.225247]  # Betoniporsas
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_225247 bounds-checks h1+$360A..$3892 copper-list table loop at 367 entries"
+
+[demozoo.233027]  # Delicious Fruits 73 Menu
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_233027 bounds-checks 30-entry particle scan at $306DE so it stops overwriting VBlank code at $30E5E"
+
+[demozoo.247088]  # Optical Race
+expect = "plays"
+note = "Demokick regression guard: patches.asm patch_247088 keeps INTENA off ($4000) across hunk 12+$250 jmp $2E000 so pending VERTB does not overwrite unpacked code at $2E238"
+
+[demozoo.248093]  # LCS
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_248093 redirects LOFlist BPL1PTH/L check from +$78/+$7A to Demokick's +$6C/+$6E"
+
+[demozoo.323816]  # Turmoil
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_323816 NOPs unbalanced move.l d0,-(a7) at h0+$6E2 in palette rotation loop"
