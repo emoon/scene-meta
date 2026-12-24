@@ -1255,3 +1255,23 @@ note = "Demokick regression guard: patches.asm hook_20370 fixes hunk 8 +$0F9A/+$
 [demozoo.227192]  # Nonsens
 expect = "plays"
 note = "Demokick regression guard: GadTools CreateMenusA/FreeMenus/LayoutMenu* return 0 under ADR-0009 (fake Menu traps RunLame-wrapped 227192/37725/8578/57277)"
+
+[demozoo.70690]  # The Mask
+expect = "plays"
+note = "Demokick regression guard: EXECBASE_AGA=$1318 keeps CloseDevice ($1156) above $1000 so sp=$1000 Int6 push does not clobber it"
+
+[demozoo.42072]  # Moments
+expect = "plays"
+note = "Demokick regression guard: EXECBASE_AGA=$1318 puts overwritten btst +$129(a6) at $1441 (0x00, matching KS 3.0 $15C5)"
+
+[demozoo.136827]  # Come Together
+expect = "plays"
+note = "Demokick regression guard: EXECBASE_FAST (FASTBASE+$400) keeps ExecBase in 32-bit Fast RAM on a1200_fast boots"
+
+[demozoo.346083]  # First Demo
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_346083 changes buggy move.w $dff096.l read to DMACONR ($dff002.l)"
+
+[demozoo.212290]  # Greili
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_212290 enables VERTB ($C020) after mt_init so register-clobbering $6C handler does not corrupt sample-clear loop"
