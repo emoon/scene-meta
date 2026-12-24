@@ -1307,3 +1307,7 @@ note = "Demokick regression guard: patches.asm hook_248093 redirects LOFlist BPL
 [demozoo.323816]  # Turmoil
 expect = "plays"
 note = "Demokick regression guard: patches.asm hook_323816 NOPs unbalanced move.l d0,-(a7) at h0+$6E2 in palette rotation loop"
+
+[demozoo.17995]  # Disaster
+expect = "plays"
+note = "Demokick regression guard: patches.asm hook_17995 fixes exit BEAMCON0 PC-rel disp -$222 -> -$224 so it restores saved $0020 instead of opcode $33E8 (VARBEAMEN 3x slowdown)"
