@@ -27,6 +27,22 @@ extern int dbgproto_exit_code;
  * of dbgproto_active — usable without any --dbg command. */
 extern int dbgproto_warp_until_audio;
 
+/* Non-zero pointer while ROM PC coverage tracking (`romcov on`) is active.
+ * Points to a 32 KB bitmap covering $F80000..$FFFFFF (2-byte aligned, 1 bit
+ * per word). Independent of dbgproto_instr_gate so JIT stays enabled. */
+extern uae_u8 *dbgproto_romcov_bits;
+static inline void dbgproto_note_romcov(uaecptr pc)
+{
+	uae_u8 *b = dbgproto_romcov_bits;
+	if (b) {
+		uae_u32 rel = pc - 0x00f80000u;
+		if (rel < 0x00080000u) {
+			uae_u32 bit = rel >> 1;
+			b[bit >> 3] |= (uae_u8)(1u << (bit & 7));
+		}
+	}
+}
+
 void dbgproto_add_command(const char *cmd);   /* from --dbg argv parsing */
 void dbgproto_instr(uaecptr pc);              /* per instruction when gated */
 void dbgproto_vsync(void);                    /* once per emulated frame */

@@ -5182,6 +5182,7 @@ static void m68k_run_1_ce ()
 				r->instruction_pc = m68k_getpc ();
 				if (dbgproto_instr_gate)
 					dbgproto_instr(r->instruction_pc);
+				dbgproto_note_romcov(r->instruction_pc);
 #ifdef DEBUGGER
 				if (debug_dma) {
 					record_dma_event_data(DMA_EVENT_CPUINS, r->opcode);
@@ -5696,6 +5697,7 @@ void exec_nostats (void)
 	for (;;)
 	{
 		r->instruction_pc = m68k_getpc();
+		dbgproto_note_romcov(r->instruction_pc);
 		r->opcode = get_jit_opcode();
 
 		(*cpufunctbl[r->opcode])(r->opcode);
@@ -5743,6 +5745,7 @@ void execute_normal(void)
 	for (;;) {
 		/* Take note: This is the do-it-normal loop */
 		r->instruction_pc = m68k_getpc();
+		dbgproto_note_romcov(r->instruction_pc);
 		r->opcode = get_jit_opcode();
 
 #if defined(JIT) && defined(CPU_x86_64)
@@ -5977,6 +5980,7 @@ static void m68k_run_jit(void)
 					TRY(prb2) {
 						while (!exit && (regs.t0 || regs.t1 || regs.m)) {
 							r->instruction_pc = m68k_getpc();
+							dbgproto_note_romcov(r->instruction_pc);
 							r->opcode = x_get_iword(0);
 							(*cpufunctbl[r->opcode])(r->opcode);
 							count_instr(r->opcode);
@@ -6531,6 +6535,7 @@ static void m68k_run_2ce ()
 				// (a1200 config) free-runs and never processes --dbg commands.
 				if (dbgproto_instr_gate)
 					dbgproto_instr(r->instruction_pc);
+				dbgproto_note_romcov(r->instruction_pc);
 
 #if 0
 				if (regs.irc == 0xfffb) {
@@ -6675,6 +6680,7 @@ static void m68k_run_2p ()
 				r->instruction_pc = m68k_getpc ();
 				if (dbgproto_instr_gate)
 					dbgproto_instr(r->instruction_pc);
+				dbgproto_note_romcov(r->instruction_pc);
 				r->opcode = regs.irc;
 
 #if DEBUG_CD32CDTVIO
@@ -6879,6 +6885,7 @@ static void m68k_run_2_020()
 				// (a1200_060 machine), which free-ran without it.
 				if (dbgproto_instr_gate)
 					dbgproto_instr(r->instruction_pc);
+				dbgproto_note_romcov(r->instruction_pc);
 
 				r->opcode = x_get_iword(0);
 				count_instr(r->opcode);

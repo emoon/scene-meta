@@ -856,7 +856,7 @@ extern const struct cputbl op_smalltbl_0[];
 extern const struct comptbl op_smalltbl_0_comp_nf[];
 extern const struct comptbl op_smalltbl_0_comp_ff[];
 
-static void flush_icache_hard(int);
+void flush_icache_hard(int);
 static void flush_icache_lazy(int);
 static void flush_icache_none(int);
 //void (*flush_icache)(int) = flush_icache_none;

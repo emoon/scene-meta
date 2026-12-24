@@ -39,6 +39,7 @@ int dbgproto_active = 0;
 int dbgproto_instr_gate = 0;
 int dbgproto_exit_code = 0;
 int dbgproto_warp_until_audio = 0;
+uae_u8 *dbgproto_romcov_bits = NULL;
 
 extern void warpmode(int mode);          /* inputdevice.cpp */
 extern bool create_screenshot(void);     /* osdep/amiberry_gfx.cpp */
@@ -382,12 +383,14 @@ static std::string kv(const std::vector<std::string> &t, const char *key)
 /* ---- command implementations ---------------------------------------- */
 
 static void trace_close(void);
+static void romcov_flush(void);
 
 static void quit_batch(void)
 {
 	finished = true;
 	dbgproto_instr_gate = 0;
 	trace_close();
+	romcov_flush();
 	uae_quit();
 	/* make the CPU inner loop yield promptly */
 	set_special(SPCFLAG_BRK | SPCFLAG_MODE_CHANGE);
@@ -1386,6 +1389,113 @@ static void cmd_state_save(int s, const std::string &cmd, const std::string &pat
 static bool trace_needs_instr(void) { return trace_fp != NULL && !trace_vsync_only; }
 /* ---- end per-frame trace ---------------------------------------------- */
 
+/* ---- ROM PC coverage bitmap ($F80000..$FFFFFF, 2-byte aligned) -------- */
+#ifdef JIT
+extern void flush_icache_hard(int);
+#endif
+#define ROMCOV_BYTES (0x00080000u / 16u) /* 262144 bits = 32768 bytes */
+static uae_u8 *romcov_buf = NULL;
+static std::string romcov_auto_path;
+
+static unsigned long romcov_popcount(void)
+{
+	unsigned long n = 0;
+	if (!romcov_buf)
+		return 0;
+	for (size_t i = 0; i < ROMCOV_BYTES; i++)
+		n += (unsigned long)__builtin_popcount(romcov_buf[i]);
+	return n;
+}
+
+static bool romcov_write_file(const std::string &path)
+{
+	if (!romcov_buf || path.empty())
+		return false;
+	FILE *fp = fopen(path.c_str(), "wb");
+	if (!fp)
+		return false;
+	bool ok = fwrite(romcov_buf, 1, ROMCOV_BYTES, fp) == ROMCOV_BYTES;
+	if (fclose(fp) != 0)
+		ok = false;
+	return ok;
+}
+
+static void romcov_flush(void)
+{
+	if (!romcov_auto_path.empty()) {
+		if (!romcov_write_file(romcov_auto_path))
+			fprintf(stderr, "dbgproto: romcov auto-dump failed: %s\n",
+				romcov_auto_path.c_str());
+		romcov_auto_path.clear();
+	}
+}
+
+static void romcov_flush_jit(void)
+{
+	/* comp_flushmode=soft turns flush_icache() into a checksum check that
+	 * keeps read-only ROM blocks compiled; only a hard flush forces them
+	 * back through exec_nostats/execute_normal. */
+	if (currprefs.cachesize)
+		flush_icache_hard(3);
+}
+
+static std::string romcov_rest_arg(const std::string &cmd, const std::vector<std::string> &t)
+{
+	size_t p = cmd.find_first_not_of(' ', 0);
+	if (p == std::string::npos)
+		return "";
+	p = cmd.find_first_not_of(' ', p + t[0].size());
+	if (p == std::string::npos)
+		return "";
+	p = cmd.find_first_not_of(' ', p + t[1].size());
+	return p == std::string::npos ? "" : cmd.substr(p);
+}
+
+static void cmd_romcov(int s, const std::string &cmd, const std::vector<std::string> &t)
+{
+	if (t.size() < 2) {
+		emit_error(s, cmd, "usage: romcov on [PATH] | off | reset | dump PATH");
+		return;
+	}
+	if (t[1] == "on") {
+		if (!romcov_buf) {
+			romcov_buf = (uae_u8 *)calloc(ROMCOV_BYTES, 1);
+			if (!romcov_buf) {
+				emit_error(s, cmd, "out of memory");
+				return;
+			}
+		}
+		bool was_off = (dbgproto_romcov_bits == NULL);
+		dbgproto_romcov_bits = romcov_buf;
+		if (was_off)
+			romcov_flush_jit();
+		if (t.size() >= 3)
+			romcov_auto_path = romcov_rest_arg(cmd, t);
+		emit(s, cmd, "{\"ok\":true}");
+	} else if (t[1] == "off") {
+		dbgproto_romcov_bits = NULL;
+		emit(s, cmd, "{\"ok\":true}");
+	} else if (t[1] == "reset") {
+		if (romcov_buf)
+			memset(romcov_buf, 0, ROMCOV_BYTES);
+		romcov_flush_jit();
+		emit(s, cmd, "{\"ok\":true}");
+	} else if (t[1] == "dump" && t.size() >= 3) {
+		std::string path = romcov_rest_arg(cmd, t);
+		if (!romcov_write_file(path)) {
+			emit_error(s, cmd, "romcov dump failed");
+			return;
+		}
+		char body[96];
+		snprintf(body, sizeof body, "{\"ok\":true,\"bytes\":%u,\"pcs\":%lu}",
+			(unsigned)ROMCOV_BYTES, romcov_popcount());
+		emit(s, cmd, body);
+	} else {
+		emit_error(s, cmd, "usage: romcov on [PATH] | off | reset | dump PATH");
+	}
+}
+/* ---- end ROM PC coverage bitmap --------------------------------------- */
+
 static void dispatch(void)
 {
 	while (run_active == RUN_NONE && !finished) {
@@ -1458,6 +1568,8 @@ static void dispatch(void)
 			cmd_trace(s, cmd, cmd.substr(cmd.find(' ') + 1), false);
 		} else if (t[0] == "vtrace" && t.size() >= 2) {
 			cmd_trace(s, cmd, cmd.substr(cmd.find(' ') + 1), true);
+		} else if (t[0] == "romcov") {
+			cmd_romcov(s, cmd, t);
 		} else if (t[0] == "state" && t.size() >= 3 && t[1] == "save") {
 			size_t p = cmd.find("save");
 			p = cmd.find_first_not_of(' ', p + 4);
