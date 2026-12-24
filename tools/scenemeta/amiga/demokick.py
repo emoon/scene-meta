@@ -13,6 +13,7 @@ executable/script ``run``, ``assign``, disk order, and timed swap/key
   (``ide0_mainboard`` + ``chipset_compatible=A600``/``A1200``).
 """
 
+import base64
 import dataclasses
 import hashlib
 import os
@@ -24,6 +25,7 @@ import tempfile
 import threading
 import time
 import traceback
+import zlib
 
 from ..core import entries as core_entries
 from ..core.errors import BadEntry, CannotPlay
@@ -49,6 +51,10 @@ class TestResult:
     alive: int
     duration_s: float
     detail: dict
+    romcov_z: str = None
+
+
+ROMCOV_BYTES = 32768
 
 DEFAULT_ROM = config.DEMOKICK_ROM
 
@@ -260,6 +266,7 @@ class _RunOpts:
     ffs: bool = True
     no_jit: bool = False
     interval: int = DEFAULT_INTERVAL
+    romcov: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -277,6 +284,7 @@ class _AttemptOutcome:
     jit_retried: bool = False
     seed_retried: bool = False
     crash_frame: object = None
+    romcov: bytes = None
 
     def is_clean(self):
         return self.crash is None and self.verdict_str in player.RAN
@@ -329,13 +337,23 @@ def _run_once(ready, run_frames, acts, opts):
         swaps = disks[min(drives, len(disks)):]
         play_cmds = emulator._play(
             run_frames, opts.interval, alert_peek, shots, disks, emu_opts)
-        cmds = ["warp on", emulator._autoswap(emu_opts)] + _with_guru_peeks(play_cmds)
+        cmds = ["warp on"]
+        cov_path = None
+        if opts.romcov:
+            cov_path = tmp / "romcov.bin"
+            cmds.append(f"romcov on {cov_path}")
+        cmds += [emulator._autoswap(emu_opts)] + _with_guru_peeks(play_cmds)
         cmds += list(demokick_telemetry.END_PEEK_CMDS)
         argv = [str(config.AMIBERRY), "-f", str(cfg)]
         argv += [f"-diskswapper={d}" for d in swaps]
         for c in cmds:
             argv += ["--dbg", c]
         ran = emulator._invoke(argv, tmp, timeout)
+        romcov_raw = None
+        if cov_path is not None and cov_path.is_file():
+            data = cov_path.read_bytes()
+            if len(data) == ROMCOV_BYTES:
+                romcov_raw = data
         names = {str(d): i + 1 for i, d in enumerate(disks)}
         dos_cop = demokick_telemetry.parse_dos_coplist(ran[0])
         syscops, syscops2 = _system_coppers(syscop, syscop2, dos_cop)
@@ -355,7 +373,7 @@ def _run_once(ready, run_frames, acts, opts):
         log.fast_boot = (ready.variant.kind == "hd")
         log.stdout_bytes = db_res["stdout_bytes"] if db_res else 0
         log.shortened = renames
-        return log, guru, sseq_retry, dos_lastrc, db_res
+        return log, guru, sseq_retry, dos_lastrc, db_res, romcov_raw
 
 
 def _effective_opts(opts, machine, kind):
@@ -396,14 +414,14 @@ def _early_probe_window(out, opts, has_inserts):
 def _probe_early_park(ready, acts, opts, fallback):
     probe_frames = _early_probe_window(fallback, opts, False)
     probe_opts = dataclasses.replace(opts, interval=EARLY_PROBE_INTERVAL)
-    log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
+    log, guru, sseq_retry, dos_lastrc, db_res, romcov_raw = _run_once(
         ready, probe_frames, acts, probe_opts)
     v = verdict.classify_early_park(log)
     if v is None or guru is not None:
         return fallback
     return _AttemptOutcome(
         log, v, v.verdict, None, None, sseq_retry,
-        dos_lastrc, db_res, probe_frames, False)
+        dos_lastrc, db_res, probe_frames, False, romcov=romcov_raw)
 
 
 def _can_retry_no_jit(machine, opts):
@@ -411,7 +429,7 @@ def _can_retry_no_jit(machine, opts):
 
 
 def _run_attempt(ready, run_frames, acts, opts):
-    log, guru, sseq_retry, dos_lastrc, db_res = _run_once(
+    log, guru, sseq_retry, dos_lastrc, db_res, romcov_raw = _run_once(
         ready, run_frames, acts, opts)
     expected = max(1, (run_frames + opts.interval - 1) // opts.interval)
     v = verdict.classify(log, expected)
@@ -423,7 +441,8 @@ def _run_attempt(ready, run_frames, acts, opts):
         resolved, log, ready.entry, kind=ready.variant.kind)
     return _AttemptOutcome(
         log, adjusted, adjusted.verdict, adjusted.crash, guru, sseq_retry,
-        dos_lastrc, db_res, run_frames, False, crash_frame=adjusted.crash_frame)
+        dos_lastrc, db_res, run_frames, False, crash_frame=adjusted.crash_frame,
+        romcov=romcov_raw)
 
 
 def _run_with_extensions(ready, acts, opts, base_frames):
@@ -494,7 +513,7 @@ def _failure_reason(out, passed, inserts, took):
 def _build_detail(out, ready, acts, took):
     last_s = out.log.samples[-1] if out.log.samples else None
     halt_ev = next((e for e in out.log.events if e.get("event") == "halt"), None)
-    return {
+    detail = {
         "frames": out.run_frames,
         "extended": out.extended,
         "jit_retried": out.jit_retried,
@@ -523,17 +542,20 @@ def _build_detail(out, ready, acts, took):
         "run": ready.entry.get("run"),
         "shortened": [[o, n] for o, n in getattr(out.log, "shortened", ())],
     }
+    if out.romcov is not None:
+        detail["romcov_pcs"] = int.from_bytes(out.romcov, "little").bit_count()
+    return detail
 
 
 def play_one(prod_id, entry, default, rom_path, *, frames=None,
              seed=emulator.DEFAULT_SEED, patient=False, ffs=True,
-             no_jit=False, interval=DEFAULT_INTERVAL):
+             no_jit=False, interval=DEFAULT_INTERVAL, romcov=False):
     """Run one production entry under Demokick and return a ``TestResult``."""
     t0 = time.monotonic()
     title = entry.get("title", "")
     machine_name = entry.get("machine", default)
     kind = "unknown"
-    opts = _RunOpts(str(rom_path), frames, seed, patient, ffs, no_jit, interval)
+    opts = _RunOpts(str(rom_path), frames, seed, patient, ffs, no_jit, interval, romcov)
     try:
         ready = ready_demokick(prod_id, entry, default)
         machine_name, kind = ready.machine.name, ready.variant.kind
@@ -549,9 +571,12 @@ def play_one(prod_id, entry, default, rom_path, *, frames=None,
     passed = out.verdict_str in player.RAN and out.crash is None and all(took)
     reason = _failure_reason(out, passed, inserts, took)
     detail = _build_detail(out, ready, acts, took)
+    romcov_z = (base64.b64encode(zlib.compress(out.romcov, level=6)).decode("ascii")
+                if out.romcov is not None else None)
     return TestResult(
         prod_id, title, machine_name, kind, passed, out.verdict_str,
-        out.crash, reason, out.verdict_obj.alive, time.monotonic() - t0, detail)
+        out.crash, reason, out.verdict_obj.alive, time.monotonic() - t0, detail,
+        romcov_z=romcov_z)
 
 
 def _expected_todo(all_e, playable, canary_only):
@@ -604,7 +629,7 @@ def _worker(args):
     try:
         return play_one(prod_id, entry, default, opts.rom_path, frames=opts.frames,
                         seed=opts.seed, patient=opts.patient, ffs=opts.ffs,
-                        no_jit=opts.no_jit, interval=opts.interval)
+                        no_jit=opts.no_jit, interval=opts.interval, romcov=opts.romcov)
     except Exception as e:  # noqa: BLE001 - isolate single bad entry in pool
         return TestResult(
             prod_id, entry.get("title", ""), entry.get("machine", default),
@@ -636,7 +661,7 @@ def _resolve_rom(rom):
     return rom_path
 
 
-def run(*, rom=None, out_path=None, ids=None, machines_filter=None,
+def run(*, rom=None, out_path=None, romcov_path=None, ids=None, machines_filter=None,
         expected_only=False, canary_only=False, assign_only=False, limit=None,
         sample=None, jobs=None, frames=None, patient=False,
         ffs=True, no_jit=False, strict=False, fail_fast=False, log=print):
@@ -662,10 +687,11 @@ def run(*, rom=None, out_path=None, ids=None, machines_filter=None,
 
     _prewarm_bare(selected, default, rom_path, no_jit)
     run_opts = _RunOpts(str(rom_path), frames, emulator.DEFAULT_SEED,
-                        patient, ffs, no_jit)
+                        patient, ffs, no_jit, romcov=bool(romcov_path))
     work = [(p, e, default, run_opts) for p, e in selected]
     results = demokick_report.run_pool(
-        _worker, work, jobs, md5, log, out_path=out_path, fail_fast=fail_fast)
+        _worker, work, jobs, md5, log, out_path=out_path,
+        romcov_path=romcov_path, fail_fast=fail_fast)
     bad = sorted(r.prod_id for r in results if not r.passed)
     if bad:
         if fail_fast:

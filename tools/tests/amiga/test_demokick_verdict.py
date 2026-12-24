@@ -202,7 +202,7 @@ class DemokickHarnessHandlingTest(unittest.TestCase):
 
         def fake_run_once(r, rf, acts, opts):
             calls.append(opts.no_jit)
-            return log, guru, 0, 0, None
+            return log, guru, 0, 0, None, None
 
         with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                 mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
@@ -221,8 +221,8 @@ class DemokickHarnessHandlingTest(unittest.TestCase):
         def fake_run_once(r, rf, acts, opts):
             seen.append((rf, opts.interval))
             if opts.interval == demokick.EARLY_PROBE_INTERVAL:
-                return fine, fine_guru, 0, 0, None
-            return coarse, None, 0, 0, None
+                return fine, fine_guru, 0, 0, None, None
+            return coarse, None, 0, 0, None, None
 
         with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                 mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
@@ -582,7 +582,7 @@ class EntryContextVerdictTest(unittest.TestCase):
 
         def fake_still(r, rf, acts, opts):
             calls.append((rf, opts.interval))
-            return lg_still, None, 0, 0, {"programs_run": 1, "last_rc": 0, "stdout_bytes": 118}
+            return lg_still, None, 0, 0, {"programs_run": 1, "last_rc": 0, "stdout_bytes": 118}, None
 
         with mock.patch.object(demokick, "ready_demokick", return_value=ready_still), \
                 mock.patch.object(demokick, "_run_once", side_effect=fake_still):
@@ -607,7 +607,7 @@ class EntryContextVerdictTest(unittest.TestCase):
         guru = {"vec": 4, "vec_hex": "00000004", "kind": "vec",
                 "pc": "00000008", "sr": "2004", "addr": "00000000", "frame": 2762}
         with mock.patch.object(demokick, "ready_demokick", return_value=ready_crash), \
-                mock.patch.object(demokick, "_run_once", return_value=(lg_crash, guru, 0, 0, None)):
+                mock.patch.object(demokick, "_run_once", return_value=(lg_crash, guru, 0, 0, None, None)):
             res_crash = demokick.play_one(250551, crash_entry, "a500", "/rom.rom")
         self.assertTrue(res_crash.passed)
         self.assertEqual(res_crash.verdict, "works-short")

@@ -75,6 +75,23 @@ def _write_jsonl(fh, res, rom_md5):
         "duration_s": round(res.duration_s, 2),
         "at": now,
     }
+    row.pop("romcov_z", None)
+    fh.write(json.dumps(row, sort_keys=True) + "\n")
+    fh.flush()
+
+
+def _write_romcov_jsonl(fh, res, rom_md5):
+    if res.romcov_z is None:
+        return
+    row = {
+        "prod_id": res.prod_id,
+        "machine": res.machine,
+        "kind": res.kind,
+        "passed": res.passed,
+        "pcs": res.detail.get("romcov_pcs", 0),
+        "rom_md5": rom_md5,
+        "romcov_z": res.romcov_z,
+    }
     fh.write(json.dumps(row, sort_keys=True) + "\n")
     fh.flush()
 
@@ -94,7 +111,8 @@ def _log_progress(log, res, done_n, pass_n, total, t0):
         f" [alive={res.alive}, {res.duration_s:.1f}s]", flush=True)
 
 
-def run_pool(worker, work, jobs, rom_md5, log, *, out_path=None, fail_fast=False):
+def run_pool(worker, work, jobs, rom_md5, log, *, out_path=None,
+             romcov_path=None, fail_fast=False):
     t0 = time.monotonic()
     done_n = pass_n = 0
     total = len(work)
@@ -106,12 +124,19 @@ def run_pool(worker, work, jobs, rom_md5, log, *, out_path=None, fail_fast=False
             dest = pathlib.Path(out_path)
             dest.parent.mkdir(parents=True, exist_ok=True)
             fh = stack.enter_context(dest.open("w", encoding="utf-8"))
+        romcov_fh = None
+        if romcov_path:
+            cdest = pathlib.Path(romcov_path)
+            cdest.parent.mkdir(parents=True, exist_ok=True)
+            romcov_fh = stack.enter_context(cdest.open("w", encoding="utf-8"))
         pool = stack.enter_context(
             multiprocessing.Pool(processes=jobs, initializer=_install_sigterm_handler))
         for res in pool.imap_unordered(worker, work, chunksize=1):
             results.append(res)
             if fh is not None:
                 _write_jsonl(fh, res, rom_md5)
+            if romcov_fh is not None:
+                _write_romcov_jsonl(romcov_fh, res, rom_md5)
             done_n += 1
             if res.passed:
                 pass_n += 1

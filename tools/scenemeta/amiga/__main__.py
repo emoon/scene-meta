@@ -47,6 +47,8 @@ def _add_demokick_parser(sub):
                    help=f"path to demokick.rom (default {demokick.DEFAULT_ROM})")
     p.add_argument("--out",
                    help="optional JSONL file to write per-entry results")
+    p.add_argument("--romcov",
+                   help="optional JSONL file to write per-entry compressed ROM PC coverage bitmaps")
     cli.selection(p)
     p.add_argument("--machine", dest="machines", action="append",
                    choices=list(machines.BY_NAME),
@@ -218,7 +220,7 @@ def _command(args):
         return 0
     if args.cmd == "demokick":
         return demokick.run(
-            rom=args.rom, out_path=args.out, ids=args.ids,
+            rom=args.rom, out_path=args.out, romcov_path=args.romcov, ids=args.ids,
             machines_filter=args.machines, expected_only=args.expected,
             canary_only=args.canary, assign_only=args.assign,
             limit=args.limit, sample=args.sample, jobs=args.jobs,

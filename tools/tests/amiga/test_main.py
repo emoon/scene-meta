@@ -172,6 +172,11 @@ class GateCommandsTest(unittest.TestCase):
         self.assertTrue(kw["strict"])
         self.assertTrue(kw["fail_fast"])
         self.assertEqual(kw["out_path"], "/tmp/dk.jsonl")
+        self.assertIsNone(kw["romcov_path"])
+        with mock.patch.object(cli.demokick, "run", return_value=0) as run:
+            code, _ = self.main("demokick", "--romcov", "/tmp/dk.romcov.jsonl")
+        self.assertEqual(code, 0)
+        self.assertEqual(run.call_args.kwargs["romcov_path"], "/tmp/dk.romcov.jsonl")
         for removed in (("--db", "/tmp/x.db"), ("--again",), ("--report",)):
             with self.assertRaises(SystemExit) as cm:
                 self.main("demokick", *removed)

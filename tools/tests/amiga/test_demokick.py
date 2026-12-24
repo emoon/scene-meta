@@ -150,7 +150,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
 
         def fake_run_once(r, rf, acts, opts):
             seen["run_no_jit"] = opts.no_jit
-            return log, None, 0, 0, None
+            return log, None, 0, 0, None, None
 
         with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                 mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
@@ -184,7 +184,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
         db_no_prog = {"magic": demokick.DB_MAGIC, "programs_run": 0, "last_rc": 0, "step": 11}
         with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                 mock.patch.object(demokick, "_run_once",
-                                  return_value=(log, None, 0, 0, db_no_prog)):
+                                  return_value=(log, None, 0, 0, db_no_prog, None)):
             res = demokick.play_one(1, ready.entry, "a1200", "/rom.rom")
         self.assertEqual(res.reason, "park:no-program")
 
@@ -199,7 +199,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
                 "pc": "00002000", "sr": "2000", "addr": "00000000"}
         with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                 mock.patch.object(demokick, "_run_once",
-                                  return_value=(works_log, guru, 0, 0, None)):
+                                  return_value=(works_log, guru, 0, 0, None, None)):
             res2 = demokick.play_one(1, ready.entry, "a1200", "/rom.rom")
         self.assertFalse(res2.passed)
         self.assertEqual(res2.verdict, "works-then-crash")
@@ -214,7 +214,7 @@ class AdaptUaeAndJitTest(unittest.TestCase):
 
         def fake_run_once(r, rf, acts, opts):
             seen["run_frames"] = rf
-            return RunLog([], [], 0, False, ""), None, 0, 0, None
+            return RunLog([], [], 0, False, ""), None, 0, 0, None, None
 
         with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                 mock.patch.object(demokick, "_run_once", side_effect=fake_run_once):
@@ -500,13 +500,13 @@ class AdaptUaeAndJitTest(unittest.TestCase):
             # Verify play_one / _build_detail serializes shortened into detail["shortened"].
             with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                     mock.patch.object(demokick, "_run_once",
-                                      return_value=(log, None, 0, 0, None)):
+                                      return_value=(log, None, 0, 0, None, None)):
                 res = demokick.play_one(1, ready.entry, "a1200_060", "/rom.rom")
             self.assertEqual(res.detail["shortened"], [[log.shortened[0][0], log.shortened[0][1]]])
             plain_log = RunLog([], [], 0, False, "")
             with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
                     mock.patch.object(demokick, "_run_once",
-                                      return_value=(plain_log, None, 0, 0, None)):
+                                      return_value=(plain_log, None, 0, 0, None, None)):
                 res2 = demokick.play_one(1, ready.entry, "a1200_060", "/rom.rom")
             self.assertEqual(res2.detail["shortened"], [])
 
@@ -807,6 +807,98 @@ class CanaryAndStrictGateTest(unittest.TestCase):
                     self.assertTrue(any("FAIL (--fail-fast): stopped on 2" in m for m in ff_logs))
                     ff_rows = [json.loads(line) for line in ff_out.read_text().splitlines()]
                     self.assertEqual([r["prod_id"] for r in ff_rows], [1, 2])
+
+    def test_romcov_pipeline_run_once_play_one_and_report(self):
+        import base64
+        import zlib
+
+        m = machines.BY_NAME["a1200"]
+        ready = player.Ready({"title": "Cov", "machine": "a1200"}, m,
+                             media.Variant("floppy", ["a.adf"]))
+        raw = bytearray(demokick.ROMCOV_BYTES)
+        raw[0] = 0b00000101  # $F80000 and $F80004
+        raw[-1] = 0b10000000  # $FFFFFE
+        raw_bytes = bytes(raw)
+
+        for label, enabled, payload, want in (
+            ("disabled", False, raw_bytes, None),
+            ("missing", True, None, None),
+            ("wrong-len", True, b"\x01" * 16, None),
+            ("valid", True, raw_bytes, raw_bytes),
+        ):
+            with self.subTest(case=label):
+                seen = {}
+
+                def fake_invoke(argv, cwd, timeout, _p=payload):
+                    seen["argv"] = argv
+                    for i, tok in enumerate(argv):
+                        if tok == "--dbg" and argv[i + 1].startswith("romcov on "):
+                            seen["cov_cmd"] = argv[i + 1]
+                            if _p is not None:
+                                pathlib.Path(argv[i + 1].removeprefix("romcov on ")).write_bytes(_p)
+                    return ("", "", 0, False)
+
+                opts = demokick._RunOpts("/rom.rom", romcov=enabled)
+                with mock.patch.object(demokick, "_bare", return_value=(0xC00000, 0, 0)), \
+                        mock.patch.object(demokick, "_uae_config",
+                                          return_value=("", [pathlib.Path("/tmp/a.adf")], [])), \
+                        mock.patch.object(demokick.emulator, "_invoke", side_effect=fake_invoke):
+                    *_, got = demokick._run_once(ready, 500, [], opts)
+                self.assertEqual("cov_cmd" in seen, enabled)
+                self.assertEqual(got, want)
+
+        log = RunLog([], [], 0, False, "")
+        with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                mock.patch.object(demokick, "_run_once",
+                                  return_value=(log, None, 0, 0, None, raw_bytes)):
+            res_cov = demokick.play_one(7, ready.entry, "a1200", "/rom.rom", romcov=True)
+        self.assertEqual(res_cov.detail["romcov_pcs"], 3)
+        self.assertEqual(zlib.decompress(base64.b64decode(res_cov.romcov_z)), raw_bytes)
+
+        with mock.patch.object(demokick, "ready_demokick", return_value=ready), \
+                mock.patch.object(demokick, "_run_once",
+                                  return_value=(log, None, 0, 0, None, None)):
+            res_nocov = demokick.play_one(8, ready.entry, "a1200", "/rom.rom", romcov=False)
+        self.assertNotIn("romcov_pcs", res_nocov.detail)
+        self.assertIsNone(res_nocov.romcov_z)
+
+        class FakePool:
+            def __init__(self, rows):
+                self._rows = rows
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def imap_unordered(self, fn, work, chunksize=1):
+                return iter(self._rows)
+
+            def terminate(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as td:
+            out_file = pathlib.Path(td) / "out.jsonl"
+            cov_file = pathlib.Path(td) / "nested" / "cov.jsonl"
+            with mock.patch.object(
+                demokick.demokick_report.multiprocessing, "Pool",
+                return_value=FakePool([res_cov, res_nocov]),
+            ):
+                demokick.demokick_report.run_pool(
+                    None, [7, 8], 1, "deadbeef", lambda *a, **k: None,
+                    out_path=out_file, romcov_path=cov_file)
+            out_rows = [json.loads(line) for line in out_file.read_text().splitlines()]
+            self.assertTrue(all("romcov_z" not in r for r in out_rows))
+            cov_rows = [json.loads(line) for line in cov_file.read_text().splitlines()]
+            self.assertEqual(len(cov_rows), 1)
+            self.assertEqual(set(cov_rows[0]), {
+                "prod_id", "machine", "kind", "passed", "pcs", "rom_md5", "romcov_z",
+            })
+            self.assertEqual(cov_rows[0]["prod_id"], 7)
+            self.assertEqual(cov_rows[0]["pcs"], 3)
+            self.assertEqual(cov_rows[0]["rom_md5"], "deadbeef")
+            self.assertEqual(cov_rows[0]["romcov_z"], res_cov.romcov_z)
 
 
 if __name__ == "__main__":

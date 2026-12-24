@@ -61,7 +61,7 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
 
         def fake_run_once(r, rf, acts, opts):
             calls.append((rf, opts.no_jit))
-            return (_works_log(), None if opts.no_jit else guru, 0, 0, None)
+            return (_works_log(), None if opts.no_jit else guru, 0, 0, None, None)
 
         res = _play_mocked("a1200_060", "hd", fake_run_once)
         self.assertEqual([nj for _, nj in calls], [False, True])
@@ -83,8 +83,8 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
             with self.subTest(case=label):
                 def fake_run_once(r, rf, acts, opts, _rl=retry_log, _rg=retry_guru):
                     if opts.no_jit:
-                        return _rl, _rg, 0, 0, None
-                    return _works_log(), jit_guru, 0, 0, None
+                        return _rl, _rg, 0, 0, None, None
+                    return _works_log(), jit_guru, 0, 0, None, None
 
                 res = _play_mocked("a1200_060", "hd", fake_run_once)
                 self.assertFalse(res.passed)
@@ -105,7 +105,7 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
 
                 def fake_run_once(r, rf, acts, opts, _g=g):
                     calls.append(opts.no_jit)
-                    return _works_log(), _g, 0, 0, None
+                    return _works_log(), _g, 0, 0, None, None
 
                 res = _play_mocked(mname, kind, fake_run_once, no_jit=explicit_no_jit, seed=2)
                 self.assertEqual(calls, [want_no_jit])
@@ -124,8 +124,8 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
                 def fake_run_once(r, rf, acts, opts, _l=s1_log, _g=s1_guru):
                     seeds.append(opts.seed)
                     if opts.seed == demokick.FLOPPY_RETRY_SEED:
-                        return _works_log(), None, 0, 0, None
-                    return _l, _g, 0, 0, None
+                        return _works_log(), None, 0, 0, None, None
+                    return _l, _g, 0, 0, None, None
 
                 res = _play_mocked("a500", "floppy", fake_run_once)
                 self.assertEqual(seeds, [1, demokick.FLOPPY_RETRY_SEED])
@@ -146,7 +146,7 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
 
                 def fake_run_once(r, rf, acts, opts, _l=log, _g=g):
                     seeds.append(opts.seed)
-                    return _l, _g, 0, 0, None
+                    return _l, _g, 0, 0, None, None
 
                 res = _play_mocked("a500", kind, fake_run_once, seed=seed)
                 self.assertEqual(seeds, [seed])
@@ -167,8 +167,8 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
                 def fake_run_once(r, rf, acts, opts, _l=s2_log, _g=s2_g):
                     seeds.append(opts.seed)
                     if opts.seed == demokick.FLOPPY_RETRY_SEED:
-                        return _l, _g, 0, 0, None
-                    return _works_log(), s1_guru, 0, 0, None
+                        return _l, _g, 0, 0, None, None
+                    return _works_log(), s1_guru, 0, 0, None, None
 
                 res = _play_mocked("a500", "floppy", fake_run_once)
                 self.assertEqual(seeds, [1, demokick.FLOPPY_RETRY_SEED])
@@ -190,7 +190,7 @@ class DemokickFastRamAndJitTest(unittest.TestCase):
                 def fake_run_once(r, rf, acts, opts):
                     seen_frames.append(rf)
                     log = precalc_log if len(seen_frames) == 1 else _works_log(40)
-                    return log, None, 0, 0, None
+                    return log, None, 0, 0, None, None
 
                 res = _play_mocked(mname, kind, fake_run_once, no_jit=explicit_no_jit)
                 self.assertEqual(seen_frames, [9000, want_frames])
