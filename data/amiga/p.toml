@@ -2548,10 +2548,12 @@ title = "Passengers"
 group = "3 Little Elks"
 source = "script"
 machine = "a1200_fast"
+result = "broken"
 run = "Passengers"
 end = 59.9
 ending = "loop"
 area = [640, 256]
+note = "incomplete archive: only [1/2] (0-3le-psn1.lha) present; missing 6 .Elk files from [2/2]"
 
 [demozoo.89972]
 title = "Passengers 2 - The Tale of Sir Henry"

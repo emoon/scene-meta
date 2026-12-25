@@ -2246,6 +2246,7 @@ area = [352, 251]
 title = "Cintustrial"
 group = "Curt Cool"
 source = "script"
+kind = "audio"
 end = 355.1
 ending = "still"
 area = [640, 256]

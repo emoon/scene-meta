@@ -4984,6 +4984,8 @@ events = [{ at = 80.0, key = "f2" }]
 end = 119.3
 ending = "exit"
 area = [704, 576]
+works_on_demokick = false
+note = "ADR-0011: interactive Shell keymap menu (setmap main, expects f2)"
 
 [demozoo.216973]
 title = "It's Never Too Late"

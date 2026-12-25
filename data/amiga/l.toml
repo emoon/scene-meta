@@ -1826,6 +1826,8 @@ machine = "a1200_060_ks31"
 boot = "floppy"
 events = [{ at = 14, key = "lmb2", pos = [36, 122] }, { at = 28, key = "lmb2", pos = [288, 191] }]
 area = [640, 256]
+works_on_demokick = false
+note = "ADR-0011: calls LoadWB and expects Workbench icon double-clicks"
 
 [demozoo.233731]
 title = "Let the Base Kick"

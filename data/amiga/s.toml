@@ -363,6 +363,7 @@ area = [320, 212]
 title = "Sail Ho, Spaceship"
 group = "Curt Cool"
 source = "script"
+kind = "audio"
 area = [640, 256]
 
 [demozoo.180203]

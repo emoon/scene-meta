@@ -3412,6 +3412,7 @@ area = [320, 215]
 title = "Demodisk 05 - intro"
 group = "European Software Agency"
 source = "script"
+machine = "a500_512k"
 area = [674, 306]
 
 [demozoo.266353]
@@ -5095,6 +5096,7 @@ area = [640, 261]
 title = "Dino Rider"
 group = "Voicer"
 source = "script"
+kind = "audio"
 end = 247.2
 ending = "still"
 area = [640, 256]

@@ -350,6 +350,7 @@ title = "Back In Space"
 group = "Curt Cool"
 source = "script"
 machine = "a1200_fast"
+kind = "audio"
 area = [640, 256]
 
 [demozoo.130185]
