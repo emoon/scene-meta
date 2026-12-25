@@ -1311,3 +1311,15 @@ note = "Demokick regression guard: patches.asm hook_323816 NOPs unbalanced move.
 [demozoo.17995]  # Disaster
 expect = "plays"
 note = "Demokick regression guard: patches.asm hook_17995 fixes exit BEAMCON0 PC-rel disp -$222 -> -$224 so it restores saved $0020 instead of opcode $33E8 (VARBEAMEN 3x slowdown)"
+
+[demozoo.312792]  # New Stuff
+expect = "plays"
+note = "Demokick regression guard: scr_default_palette seeds KS 1.3 default pens 4..31 (16-step grey ramp at 16..31 used after LoadRGB4(vp, tbl, 8))"
+
+[demozoo.59625]  # Brain Overdrive
+expect = "plays"
+note = "Demokick regression guard: patch_hooks.asm hook_59625 fixes S404 entry+$F1E move.l (d0.w),-(a7) typo to move.l d0,-(a7); nop (EXECBASE_FAST infinite loop)"
+
+[demozoo.89551]  # The Breath of the Muse
+expect = "plays"
+note = "Demokick regression guard: patch_hooks.asm patch_89551 fixes h0+$A66 jsr -$1CA(a6) typo to OwnBlitter (-$1C8)"
