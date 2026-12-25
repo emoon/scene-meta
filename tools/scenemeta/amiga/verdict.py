@@ -730,15 +730,45 @@ def _is_still_works(v, log, entry):
             and _still_execution_ok(v, log))
 
 
+def _audio_tail_ok(log):
+    if len(log.samples) < WORKS_ALIVE:
+        return False
+    last = log.samples[-1]
+    return all(
+        not s.box and s.resets == last.resets and audio_on(s.dmacon)
+        for s in log.samples[-WORKS_ALIVE:])
+
+
+def _audio_execution_ok(log):
+    last = log.samples[-1]
+    if log.park_pc and last.pc == log.park_pc:
+        return bool(log.park_ok)
+    return not in_rom(last.pc)
+
+
+def _is_audio_works(v, log, entry):
+    if entry.get("kind") != "audio":
+        return False
+    if v.verdict != "no-activity" or v.crash is not None:
+        return False
+    return _audio_tail_ok(log) and _audio_execution_ok(log)
+
+
 SUSTAINED_OS_TEXT_MIN = 40  # distinct small-diff OS frames across an extended run
+SHORT_OS_EXIT_MIN = 2      # alive samples for measured short exit intros (end <= 30s)
+SHORT_OS_EXIT_MAX_END = 30.0
 
 
 def _is_clean_os_exit(v, log, entry):
-    return (entry.get("ending") == "exit"
-            and v.verdict == "no-activity"
-            and v.crash is None
-            and bool(log.park_ok)
-            and v.alive >= SHORT_ALIVE)
+    if (entry.get("ending") != "exit" or v.verdict != "no-activity"
+            or v.crash is not None or not log.park_ok):
+        return False
+    if v.alive >= SHORT_ALIVE:
+        return True
+    end = _valid_end(entry)
+    return (end is not None and end <= SHORT_OS_EXIT_MAX_END
+            and v.alive >= SHORT_OS_EXIT_MIN
+            and len({s.shot for s in log.samples if s.shot}) >= 3)
 
 
 def _is_sustained_os_text(v, log):
@@ -750,7 +780,7 @@ def _is_sustained_os_text(v, log):
 
 def apply_entry(v, log, entry, kind="floppy"):
     """Apply curated catalog metadata (post-end teardown crashes, intentional
-    crash-art endings, and static/text/DisplayAlert productions) to ``v``."""
+    crash-art endings, and static/audio/text/DisplayAlert productions) to ``v``."""
     if not entry:
         return v
     if is_post_end_crash(v, entry, kind):
@@ -758,7 +788,8 @@ def apply_entry(v, log, entry, kind="floppy"):
     if _is_intentional_crash(v, log, entry, kind):
         verdict_str = "works" if v.alive >= WORKS_ALIVE else "works-short"
         return dataclasses.replace(v, verdict=verdict_str, crash=None, crash_frame=None)
-    if _is_still_works(v, log, entry) or _is_clean_os_exit(v, log, entry):
+    if (_is_still_works(v, log, entry) or _is_audio_works(v, log, entry)
+            or _is_clean_os_exit(v, log, entry)):
         return dataclasses.replace(v, verdict="works-short")
     if _is_sustained_os_text(v, log):
         return dataclasses.replace(v, verdict="works")

@@ -8,7 +8,7 @@ SOURCES = ("script", "ai", "verified")
 
 RESULTS = ("broken", "crashes-later", "unknown", "unsupported")
 
-KINDS = ("collection", "standalone", "separate-disks", "menu", "boot_fresh", "still")
+KINDS = ("collection", "standalone", "separate-disks", "menu", "boot_fresh", "still", "audio")
 
 # What the production is started from, when it is not the first thing its
 # download offers.

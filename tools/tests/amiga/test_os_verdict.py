@@ -1,5 +1,6 @@
 """Regression tests for silent system-copper and blank-screen verdict guards."""
 
+import dataclasses
 import unittest
 
 from scenemeta.amiga import verdict
@@ -73,6 +74,135 @@ class SystemCopperFalsePositiveTest(unittest.TestCase):
         self.assertEqual(v_txt.verdict, "no-activity")
         got_txt = verdict.apply_entry(v_txt, lg_txt, {"ending": "loop"})
         self.assertEqual(got_txt.verdict, "works")
+
+        # 238080 / 238320: short exit intro (end <= 30s) finishes in 2 alive transitions
+        # across 3 distinct frames before parking cleanly (park_ok=True).
+        lg_short = shown("cc" + "." * 14)
+        lg_short.system_copper = 0x1980
+        lg_short.park_pc = 0x500
+        lg_short.park_ok = True
+        for i, s in enumerate(lg_short.samples):
+            s.cop1lc = 0x1980
+            s.bpl_active = True
+            s.shot = ("f1", "f2", "park")[min(i, 2)]
+            s.diff_permille = 20.0
+        v_short = verdict.classify(lg_short, len(lg_short.samples))
+        self.assertEqual((v_short.verdict, v_short.alive), ("no-activity", 2))
+        self.assertEqual(
+            verdict.apply_entry(v_short, lg_short, {"ending": "exit", "end": 26.4}).verdict,
+            "works-short")
+        self.assertEqual(
+            verdict.apply_entry(v_short, lg_short, {"ending": "exit", "end": 60.0}).verdict,
+            "no-activity")
+        # Missing or invalid end stays no-activity when alive < SHORT_ALIVE.
+        for bad_entry in (
+            {"ending": "exit"},
+            {"ending": "exit", "end": True},
+            {"ending": "exit", "end": -1.0},
+            {"ending": "exit", "end": "26.4"},
+        ):
+            self.assertEqual(
+                verdict.apply_entry(v_short, lg_short, bad_entry).verdict,
+                "no-activity", bad_entry)
+        # Fewer than 3 distinct shots stays no-activity.
+        lg_two = shown("cc" + "." * 14)
+        lg_two.system_copper = 0x1980
+        lg_two.park_pc = 0x500
+        lg_two.park_ok = True
+        for i, s in enumerate(lg_two.samples):
+            s.cop1lc = 0x1980
+            s.bpl_active = True
+            s.shot = "f1" if i == 0 else "f2"
+            s.diff_permille = 20.0
+        v_two = verdict.classify(lg_two, len(lg_two.samples))
+        self.assertEqual(
+            verdict.apply_entry(v_two, lg_two, {"ending": "exit", "end": 26.4}).verdict,
+            "no-activity")
+        # alive < SHORT_OS_EXIT_MIN (2) stays no-activity even with end <= 30s.
+        v_one = dataclasses.replace(v_short, alive=1)
+        self.assertEqual(
+            verdict.apply_entry(v_one, lg_short, {"ending": "exit", "end": 26.4}).verdict,
+            "no-activity")
+
+    def test_audio_kind_passes_when_audio_dma_active_outside_rom(self):
+        def make_audio(pattern="a" * 16, pc=0xC08C2C, dmacon=0x20F):
+            lg = log(pattern)
+            lg.system_copper = 0x420
+            for s in lg.samples:
+                s.cop1lc = 0x420
+                s.pc = pc
+                s.dmacon = dmacon
+                s.bplcon0 = 0x200
+                s.bpl_active = False
+                s.shot = "blue"
+            return lg
+
+        lg = make_audio()
+        raw = verdict.classify(lg, len(lg.samples))
+        self.assertEqual(raw.verdict, "no-activity")
+        self.assertEqual(verdict.apply_entry(raw, lg, {"kind": "audio"}).verdict, "works-short")
+        self.assertEqual(verdict.apply_entry(raw, lg, {}).verdict, "no-activity")
+
+        # Reject if v.crash is set.
+        raw_crash = dataclasses.replace(raw, crash="guru:vec4")
+        self.assertEqual(verdict.apply_entry(raw_crash, lg, {"kind": "audio"}).verdict, "no-activity")
+
+        # Respect park_pc / park_ok when the last sample stopped at park_pc.
+        lg_park_ok = make_audio()
+        lg_park_ok.park_pc, lg_park_ok.park_ok = 0x500, True
+        lg_park_ok.samples[-1].pc = 0x500
+        self.assertEqual(
+            verdict.apply_entry(verdict.classify(lg_park_ok, len(lg_park_ok.samples)),
+                                lg_park_ok, {"kind": "audio"}).verdict,
+            "works-short")
+
+        lg_park_bad = make_audio()
+        lg_park_bad.park_pc, lg_park_bad.park_ok = 0x500, False
+        lg_park_bad.samples[-1].pc = 0x500
+        self.assertEqual(
+            verdict.apply_entry(verdict.classify(lg_park_bad, len(lg_park_bad.samples)),
+                                lg_park_bad, {"kind": "audio"}).verdict,
+            "no-activity")
+
+        # Reject if PC stays in ROM, audio stops, run is shorter than WORKS_ALIVE,
+        # or tail contains a box / silence / reset.
+        lg_rom = make_audio(pc=0xF85FB8)
+        raw_rom = verdict.classify(lg_rom, len(lg_rom.samples))
+        self.assertEqual(raw_rom.verdict, "no-activity")
+        self.assertEqual(verdict.apply_entry(raw_rom, lg_rom, {"kind": "audio"}).verdict, "no-activity")
+
+        lg_silent = make_audio(pattern="." * 16, dmacon=0x200)
+        raw_silent = verdict.classify(lg_silent, len(lg_silent.samples))
+        self.assertEqual(raw_silent.verdict, "no-activity")
+        self.assertEqual(verdict.apply_entry(raw_silent, lg_silent, {"kind": "audio"}).verdict, "no-activity")
+
+        lg_short = make_audio(pattern="a" * (verdict.WORKS_ALIVE - 1))
+        raw_short = verdict.classify(lg_short, len(lg_short.samples))
+        self.assertEqual(raw_short.verdict, "no-activity")
+        self.assertEqual(verdict.apply_entry(raw_short, lg_short, {"kind": "audio"}).verdict, "no-activity")
+
+        lg_box = make_audio()
+        lg_box.samples[-2].box = "guru"
+        raw_box = verdict.classify(lg_box, len(lg_box.samples))
+        self.assertEqual(raw_box.verdict, "crash")
+        self.assertEqual(verdict.apply_entry(raw_box, lg_box, {"kind": "audio"}).verdict, "crash")
+        self.assertEqual(verdict.apply_entry(raw, lg_box, {"kind": "audio"}).verdict, "no-activity")
+
+        lg_tail_silent = make_audio()
+        lg_tail_silent.samples[-2].dmacon = 0x200
+        raw_tail_silent = verdict.classify(lg_tail_silent, len(lg_tail_silent.samples))
+        self.assertEqual(raw_tail_silent.verdict, "no-activity")
+        self.assertEqual(
+            verdict.apply_entry(raw_tail_silent, lg_tail_silent, {"kind": "audio"}).verdict,
+            "no-activity")
+
+        lg_tail_reset = make_audio()
+        lg_tail_reset.samples[-1].resets = 1
+        raw_tail_reset = verdict.classify(lg_tail_reset, len(lg_tail_reset.samples))
+        self.assertEqual(raw_tail_reset.verdict, "no-activity")
+        self.assertEqual(
+            verdict.apply_entry(raw_tail_reset, lg_tail_reset, {"kind": "audio"}).verdict,
+            "no-activity")
 
     def test_looping_real_silent_os_animation_still_works(self):
         # >= WORKS_ALIVE distinct silent OS frames looping still counts as works.

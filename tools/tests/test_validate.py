@@ -120,6 +120,7 @@ class ValidateTest(unittest.TestCase):
 
     def test_still_kind_and_crash_ending_validate(self):
         self.assertEqual(self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nkind = "still"\n'), [])
+        self.assertEqual(self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nkind = "audio"\n'), [])
         self.assertEqual(
             self.one('[demozoo.5]\ntitle = "Dz"\nsource = "ai"\nend = 63.9\nending = "crash"\n'),
             [])
