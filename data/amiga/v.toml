@@ -2430,7 +2430,7 @@ area = [704, 280]
 [demozoo.118024]
 title = "Voxelnoid Theme"
 group = "Triace"
-source = "script"
+source = "ai"
 kind = "audio"
 area = [320, 200]
 

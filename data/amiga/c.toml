@@ -2245,7 +2245,7 @@ area = [352, 251]
 [demozoo.170689]
 title = "Cintustrial"
 group = "Curt Cool"
-source = "script"
+source = "ai"
 kind = "audio"
 end = 355.1
 ending = "still"

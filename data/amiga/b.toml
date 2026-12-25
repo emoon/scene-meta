@@ -348,7 +348,7 @@ area = [704, 280]
 [demozoo.154972]
 title = "Back In Space"
 group = "Curt Cool"
-source = "script"
+source = "ai"
 machine = "a1200_fast"
 kind = "audio"
 area = [640, 256]

@@ -6086,7 +6086,7 @@ area = [640, 268]
 [demozoo.244798]
 title = "Another Crack Intro"
 group = "Genesis Project"
-source = "script"
+source = "ai"
 machine = "a1200"
 runs_best_on = "a1200_060"
 end = 112.4
@@ -10113,7 +10113,7 @@ area = [640, 512]
 [demozoo.158236]
 title = "Automatic"
 group = "JazzCat"
-source = "script"
+source = "ai"
 kind = "audio"
 end = 232.2
 ending = "still"

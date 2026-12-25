@@ -757,6 +757,7 @@ def _is_audio_works(v, log, entry):
 SUSTAINED_OS_TEXT_MIN = 40  # distinct small-diff OS frames across an extended run
 SHORT_OS_EXIT_MIN = 2      # alive samples for measured short exit intros (end <= 30s)
 SHORT_OS_EXIT_MAX_END = 30.0
+SHORT_OS_EXIT_MIN_SHOTS = 3
 
 
 def _is_clean_os_exit(v, log, entry):
@@ -768,7 +769,7 @@ def _is_clean_os_exit(v, log, entry):
     end = _valid_end(entry)
     return (end is not None and end <= SHORT_OS_EXIT_MAX_END
             and v.alive >= SHORT_OS_EXIT_MIN
-            and len({s.shot for s in log.samples if s.shot}) >= 3)
+            and len({s.shot for s in log.samples if s.shot}) >= SHORT_OS_EXIT_MIN_SHOTS)
 
 
 def _is_sustained_os_text(v, log):

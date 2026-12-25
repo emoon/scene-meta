@@ -92,7 +92,25 @@ class SystemCopperFalsePositiveTest(unittest.TestCase):
             verdict.apply_entry(v_short, lg_short, {"ending": "exit", "end": 26.4}).verdict,
             "works-short")
         self.assertEqual(
+            verdict.apply_entry(v_short, lg_short, {"ending": "exit", "end": 30.0}).verdict,
+            "works-short")
+        self.assertEqual(
             verdict.apply_entry(v_short, lg_short, {"ending": "exit", "end": 60.0}).verdict,
+            "no-activity")
+        # park_ok=False stays no-activity even with end <= 30.0 and alive == 2.
+        lg_unparked = shown("cc" + "." * 14)
+        lg_unparked.system_copper = 0x1980
+        lg_unparked.park_pc = 0x500
+        lg_unparked.park_ok = False
+        for i, s in enumerate(lg_unparked.samples):
+            s.cop1lc = 0x1980
+            s.bpl_active = True
+            s.shot = ("f1", "f2", "park")[min(i, 2)]
+            s.diff_permille = 20.0
+        v_unparked = verdict.classify(lg_unparked, len(lg_unparked.samples))
+        self.assertEqual((v_unparked.verdict, v_unparked.alive), ("no-activity", 2))
+        self.assertEqual(
+            verdict.apply_entry(v_unparked, lg_unparked, {"ending": "exit", "end": 26.4}).verdict,
             "no-activity")
         # Missing or invalid end stays no-activity when alive < SHORT_ALIVE.
         for bad_entry in (
@@ -104,17 +122,18 @@ class SystemCopperFalsePositiveTest(unittest.TestCase):
             self.assertEqual(
                 verdict.apply_entry(v_short, lg_short, bad_entry).verdict,
                 "no-activity", bad_entry)
-        # Fewer than 3 distinct shots stays no-activity.
-        lg_two = shown("cc" + "." * 14)
+        # Fewer than 3 distinct shots stays no-activity (even with alive == 2).
+        lg_two = shown("c" * 16)
         lg_two.system_copper = 0x1980
         lg_two.park_pc = 0x500
         lg_two.park_ok = True
         for i, s in enumerate(lg_two.samples):
             s.cop1lc = 0x1980
             s.bpl_active = True
-            s.shot = "f1" if i == 0 else "f2"
+            s.shot = ("f1", "f2")[i % 2]
             s.diff_permille = 20.0
         v_two = verdict.classify(lg_two, len(lg_two.samples))
+        self.assertEqual((v_two.verdict, v_two.alive), ("no-activity", 2))
         self.assertEqual(
             verdict.apply_entry(v_two, lg_two, {"ending": "exit", "end": 26.4}).verdict,
             "no-activity")
@@ -148,21 +167,44 @@ class SystemCopperFalsePositiveTest(unittest.TestCase):
         self.assertEqual(verdict.apply_entry(raw_crash, lg, {"kind": "audio"}).verdict, "no-activity")
 
         # Respect park_pc / park_ok when the last sample stopped at park_pc.
-        lg_park_ok = make_audio()
+        # Exact length == WORKS_ALIVE leaves only WORKS_ALIVE - 1 pre-park samples
+        # so classify() stays "no-activity" (avoiding _sustained_prepark_audio).
+        lg_park_ok = make_audio(pattern="a" * verdict.WORKS_ALIVE)
         lg_park_ok.park_pc, lg_park_ok.park_ok = 0x500, True
         lg_park_ok.samples[-1].pc = 0x500
+        raw_park_ok = verdict.classify(lg_park_ok, len(lg_park_ok.samples))
+        self.assertEqual(raw_park_ok.verdict, "no-activity")
         self.assertEqual(
-            verdict.apply_entry(verdict.classify(lg_park_ok, len(lg_park_ok.samples)),
-                                lg_park_ok, {"kind": "audio"}).verdict,
+            verdict.apply_entry(raw_park_ok, lg_park_ok, {"kind": "audio"}).verdict,
             "works-short")
 
-        lg_park_bad = make_audio()
+        lg_park_bad = make_audio(pattern="a" * verdict.WORKS_ALIVE)
         lg_park_bad.park_pc, lg_park_bad.park_ok = 0x500, False
         lg_park_bad.samples[-1].pc = 0x500
+        raw_park_bad = verdict.classify(lg_park_bad, len(lg_park_bad.samples))
+        self.assertEqual(raw_park_bad.verdict, "no-activity")
         self.assertEqual(
-            verdict.apply_entry(verdict.classify(lg_park_bad, len(lg_park_bad.samples)),
-                                lg_park_bad, {"kind": "audio"}).verdict,
+            verdict.apply_entry(raw_park_bad, lg_park_bad, {"kind": "audio"}).verdict,
             "no-activity")
+
+        # When park_pc is set but last.pc != park_pc, fall through to not in_rom(last.pc).
+        lg_other_rom = make_audio(pattern="a" * verdict.WORKS_ALIVE)
+        lg_other_rom.park_pc, lg_other_rom.park_ok = 0x500, True
+        lg_other_rom.samples[-1].pc = 0xF85FB8
+        raw_other_rom = verdict.classify(lg_other_rom, len(lg_other_rom.samples))
+        self.assertEqual(raw_other_rom.verdict, "no-activity")
+        self.assertEqual(
+            verdict.apply_entry(raw_other_rom, lg_other_rom, {"kind": "audio"}).verdict,
+            "no-activity")
+
+        lg_other_ram = make_audio(pattern="a" * verdict.WORKS_ALIVE)
+        lg_other_ram.park_pc, lg_other_ram.park_ok = 0x500, False
+        lg_other_ram.samples[-1].pc = 0xC08C2C
+        raw_other_ram = verdict.classify(lg_other_ram, len(lg_other_ram.samples))
+        self.assertEqual(raw_other_ram.verdict, "no-activity")
+        self.assertEqual(
+            verdict.apply_entry(raw_other_ram, lg_other_ram, {"kind": "audio"}).verdict,
+            "works-short")
 
         # Reject if PC stays in ROM, audio stops, run is shorter than WORKS_ALIVE,
         # or tail contains a box / silence / reset.
