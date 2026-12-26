@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from scenemeta import document, merge, validate
-from scenemeta.amiga import framerate, gate, replay, store
+from scenemeta.amiga import framerate, gate, player, replay, store
 from scenemeta.core import gatelog
 from scenemeta.core.errors import CannotPlay
 
@@ -182,6 +182,7 @@ class StoreFramerateTest(unittest.TestCase):
         cap = lambda msg, **_: logs.append(msg)
         with mock.patch.object(replay, "all_entries", return_value={42: entry}), \
              mock.patch.object(framerate, "default_machine", return_value="a500"), \
+             mock.patch.object(player.media, "require_mirror"), \
              mock.patch.object(framerate, "measure", side_effect=fake_measure) as m:
             # Duplicate ids should run once, and base result must be saved even if compare fails.
             errs = framerate.run(db, ids=[42, 42], jobs=1, frames=9000, log=cap)
